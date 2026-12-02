@@ -1,5 +1,5 @@
 # Big Yikes Valheim mods installer (Yikesheim)
-# Installs BepInEx 5.4.2360 + Valheim Plus 10.4.0 (Grantapher) + Runic Character Vault 1.0.4 into your Steam copy of Valheim.
+# Installs BepInEx 5.4.2360 + Valheim Plus 10.4.0 (Grantapher) + Runic Character Vault 1.0.5 into your Steam copy of Valheim.
 # Runic Character Vault keeps your Yikesheim character on the server; the server only accepts brand-new characters.
 # Run it from PowerShell:   irm https://yikesgaming.com/install | iex
 # Turn the mods off again:  irm https://yikesgaming.com/uninstall | iex
@@ -15,7 +15,7 @@
   $mods = @(
     @{ Name = 'BepInEx 5.4.2360'; Url = 'https://thunderstore.io/package/download/denikson/BepInExPack_Valheim/5.4.2360/'; Sha256 = '6BCA77B1016ACFE0FFAEBB6534C84B12AE8D12E5A96ABBF59EC6E4526204FC6F' },
     @{ Name = 'Valheim Plus 10.4.0'; Url = 'https://thunderstore.io/package/download/Grantapher/ValheimPlus_Grantapher_Temporary/10.4.0/'; Sha256 = 'F76356BAD4358A6FFACE7479912FF82F4EFD131870042B4E7B334672F588D7EA' },
-    @{ Name = 'Runic Character Vault 1.0.4'; Url = 'https://thunderstore.io/package/download/Chazman/RunicCharacterVault/1.0.4/'; Sha256 = '87E22C85238CA91308AE4418F4296EE7D83A07B35429754A486AE9BB7A7C432C' }
+    @{ Name = 'Runic Character Vault 1.0.5'; Url = 'https://thunderstore.io/package/download/Chazman/RunicCharacterVault/1.0.5/'; Sha256 = 'B248A3AD1635A92DDEEECADEAFDDDE8BA4B63334B4C276827B80FD48D774FE5D' }
   )
 
   # Plain-language replacements for Runic Character Vault's join messages (keys from its English.json)

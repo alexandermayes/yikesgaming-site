@@ -10,7 +10,7 @@ New-Item -ItemType Directory -Force $stage | Out-Null
 $mods = @(
   @{ Key = 'bep';  Url = 'https://thunderstore.io/package/download/denikson/BepInExPack_Valheim/5.4.2360/'; Sha256 = '6BCA77B1016ACFE0FFAEBB6534C84B12AE8D12E5A96ABBF59EC6E4526204FC6F' },
   @{ Key = 'vp';   Url = 'https://thunderstore.io/package/download/Grantapher/ValheimPlus_Grantapher_Temporary/10.4.0/'; Sha256 = 'F76356BAD4358A6FFACE7479912FF82F4EFD131870042B4E7B334672F588D7EA' },
-  @{ Key = 'rcv';  Url = 'https://thunderstore.io/package/download/Chazman/RunicCharacterVault/1.0.4/'; Sha256 = '87E22C85238CA91308AE4418F4296EE7D83A07B35429754A486AE9BB7A7C432C' }
+  @{ Key = 'rcv';  Url = 'https://thunderstore.io/package/download/Chazman/RunicCharacterVault/1.0.5/'; Sha256 = 'B248A3AD1635A92DDEEECADEAFDDDE8BA4B63334B4C276827B80FD48D774FE5D' }
 )
 foreach ($m in $mods) {
   $zip = Join-Path $work "$($m.Key).zip"
@@ -54,7 +54,7 @@ Unmodified releases of the following, repackaged for one-step install:
   Source: https://github.com/BepInEx/BepInEx  Package: https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/
 - Valheim Plus 10.4.0 (Grantapher fork). Licensed under AGPL-3.0.
   Source: https://github.com/Grantapher/ValheimPlus  Package: https://thunderstore.io/c/valheim/p/Grantapher/ValheimPlus_Grantapher_Temporary/
-- Runic Character Vault 1.0.4 (Chazman). MIT License, see RunicCharacterVault-LICENSE.txt and -NOTICE.md.
+- Runic Character Vault 1.0.5 (Chazman). MIT License, see RunicCharacterVault-LICENSE.txt and -NOTICE.md.
   Source: https://github.com/ChazmanMods/ValheimMods  Package: https://thunderstore.io/c/valheim/p/Chazman/RunicCharacterVault/
   The only change: three join messages in Translations/RunicCharacterVault/English.json are reworded for Yikesheim.
 
