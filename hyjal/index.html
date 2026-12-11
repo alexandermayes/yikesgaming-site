@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyjal Summit raid night | Big Yikes</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://yikesgaming.com/hyjal/">
+<meta name="description" content="Big Yikes raid-night sheet for Hyjal Summit: the call for all 13 bosses, mechanics, positioning and who is on what, for both teams.">
+<meta property="og:title" content="Hyjal Summit raid night | Big Yikes">
+<meta property="og:description" content="Pick your team and your toon. Every fight opens on your job.">
+<meta property="og:url" content="https://yikesgaming.com/hyjal/">
+<meta name="theme-color" content="#0d0c0b">
+<link rel="icon" href="/assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+/* Design plan: two typefaces, one accent.
+   Marcellus (a display serif close to WoW's zone text) sets the boss name, page titles and section heads. Archivo sets everything else.
+   Gold means "this is yours" or "you are here", plus the one page title. One muted red is kept for warnings. Class colours appear only on player names.
+   Hard corners and hairline rows, no cards, no glows, no gradients. */
+:root{
+  --bg:#0d0c0b; --panel:#181715; --ink:#ebe8e0; --dim:#9b978d; --rule:#2b2926; --line:#4a4640;
+  --gold:#e9bb4a; --gold-dim:#6e5c2b; --warn:#e0705e;
+  --sans:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --disp:"Marcellus","Palatino Linotype",Georgia,serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15.5px/1.55 var(--sans);-webkit-text-size-adjust:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.lab{font:600 11.5px/1.4 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin:0}
+.hv{font:600 18px/1.2 var(--sans)}
+
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:stretch;background:var(--bg);border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:baseline;gap:12px;margin-right:auto;padding:15px 16px 0;min-height:52px;text-decoration:none;color:var(--ink);font:400 20px/1 var(--disp);letter-spacing:.01em}
+.brand span{font:600 11.5px/1 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim)}
+.seg{display:flex}
+.seg button{min-height:52px;padding:0 16px;border:0;border-left:1px solid var(--rule);background:none;color:var(--dim);font:600 11.5px/1 var(--sans);text-transform:uppercase;letter-spacing:.09em;cursor:pointer}
+.seg button:hover{color:var(--ink);background:var(--panel)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.pick{display:flex;align-items:center;gap:10px;padding:0 14px;border-left:1px solid var(--rule);font:600 11.5px/1 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim)}
+select{min-height:36px;max-width:52vw;padding:0 8px;border:1px solid var(--line);border-radius:0;background:var(--bg);color:var(--ink);font:600 14px var(--sans);letter-spacing:0;text-transform:none}
+
+.shell{display:grid;grid-template-columns:252px minmax(0,1fr)}
+#rail{position:sticky;top:53px;align-self:start;height:calc(100vh - 53px);overflow:auto;border-right:1px solid var(--rule)}
+#rail .wing{font:600 11px/1 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim);padding:20px 14px 8px}
+#rail a{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;min-height:40px;padding:0 14px;text-decoration:none;font-weight:500;font-size:14.5px;color:var(--ink)}
+#rail a .n{font:600 11.5px/1 var(--sans);color:var(--dim)}
+#rail a:hover{background:var(--panel)}
+#rail a[aria-current="page"]{background:var(--panel);box-shadow:inset 2px 0 0 var(--gold);font-weight:600}
+#rail a[aria-current="page"] .n{color:var(--gold)}
+#rail .dot{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+main{padding:30px 36px 96px;min-width:0;max-width:1060px}
+@media (max-width:860px){
+  .top{position:static;flex-wrap:wrap}
+  .brand{flex:1 0 100%;border-bottom:1px solid var(--rule)}
+  .seg button:first-child{border-left:0}
+  .pick{flex:1}
+  .shell{grid-template-columns:minmax(0,1fr)}
+  #rail{position:static;height:auto;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--rule)}
+  #rail .wing{display:none}
+  #rail a{display:flex;gap:8px;white-space:nowrap;min-height:44px;border-right:1px solid var(--rule)}
+  #rail a[aria-current="page"]{box-shadow:inset 0 -2px 0 var(--gold)}
+  main{padding:22px 16px 72px}
+}
+
+h1{margin:10px 0 0;font:400 clamp(34px,5.4vw,60px)/1.05 var(--disp);letter-spacing:.01em;color:var(--gold);text-wrap:balance}
+.bh{display:flex;gap:18px;align-items:center;margin-top:12px}
+.bh h1{margin:0}
+.sig{flex:none;display:grid;place-items:center;width:clamp(52px,7vw,72px);height:clamp(52px,7vw,72px);border-radius:50%;border:1px solid var(--gold-dim)}
+.sig svg{width:54%;height:54%;fill:none;stroke:var(--gold);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.sig.s{width:36px;height:36px;align-self:center}
+.sig.s svg{stroke:var(--dim)}
+.plan{font:500 clamp(18px,2.1vw,22px)/1.38 var(--sans);max-width:34em;margin:18px 0 0;text-wrap:balance}
+.plan.rw::before{content:"Raid warning";display:block;margin-bottom:6px;font:600 11.5px/1.4 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid var(--rule);padding-top:16px;margin:48px 0 6px}
+.sec h2{margin:0;font:400 23px/1.1 var(--disp);letter-spacing:.01em}
+.sec span{font:600 11.5px/1 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim);white-space:nowrap}
+p{max-width:66ch}
+
+.mine{background:var(--panel);border-left:2px solid var(--gold);padding:14px 18px 8px;margin:26px 0 0;max-width:780px}
+.mine .lab{color:var(--gold)}
+.mine ul{list-style:none;margin:10px 0 0;padding:0}
+.mine li{font:600 19px/1.3 var(--sans);padding:9px 0;border-top:1px solid var(--rule)}
+.mine li.none{font:400 15.5px/1.5 var(--sans);color:var(--dim)}
+.hot{display:flex;gap:16px;align-items:baseline;border-bottom:1px solid var(--rule);padding:12px 0;margin-top:22px;font-size:14.5px;color:var(--dim);max-width:780px}
+.hot b{font:600 11.5px/1.5 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim);white-space:nowrap}
+.hot span{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.seg.b{border:1px solid var(--line)}
+.seg.b button{min-height:40px;border-left:1px solid var(--line)}
+.seg.b button:first-child{border-left:0}
+.btn,.btn.y{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border:1px solid var(--line);background:none;color:var(--ink);text-decoration:none;font:600 11.5px/1 var(--sans);text-transform:uppercase;letter-spacing:.09em}
+.btn:hover,.btn.y:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.keys{margin-left:auto}
+@media (max-width:860px){.keys{display:none}}
+
+.ab{display:grid;grid-template-columns:96px minmax(0,1.45fr) minmax(0,1fr);gap:6px 20px;padding:14px 0;border-bottom:1px solid var(--rule);transition:opacity .12s}
+.tg{font:600 11.5px/2 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim);white-space:nowrap}
+.ab h3{margin:0;font:600 16.5px/1.35 var(--sans)}
+.ab .what{margin:2px 0 0;color:var(--dim);font-size:14.5px}
+.ab .do{margin:0;font-weight:600;display:grid;grid-template-columns:22px minmax(0,1fr)}
+.ab .do::before{content:"\2192";color:var(--dim);font-weight:400}
+body[data-role="T"] .ab:not([data-who="T"]):not([data-who="A"]),
+body[data-role="H"] .ab:not([data-who="H"]):not([data-who="A"]),
+body[data-role="D"] .ab:not([data-who="D"]):not([data-who="A"]){opacity:.3}
+@media (max-width:700px){.ab{grid-template-columns:minmax(0,1fr)}}
+
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px 20px;padding:12px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.row .l{color:var(--ink)}
+.whos{display:flex;flex-wrap:wrap;gap:4px 16px}
+.who{font-weight:600;white-space:nowrap}
+.who.me{color:var(--gold)!important;background:rgba(233,187,74,.14);padding:1px 7px;margin:-1px -7px}
+.note{border:1px solid var(--rule);border-left:2px solid var(--warn);padding:12px 14px;margin:14px 0 6px;max-width:780px;font-size:14.5px}
+.note .lab{color:var(--warn);margin-bottom:4px}
+@media (max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+.role{padding:14px 18px 18px 0;transition:opacity .12s}
+.role+.role{border-left:1px solid var(--rule);padding-left:18px}
+.role ul{list-style:none;margin:8px 0 0;padding:0}
+.role li{position:relative;padding:5px 0 5px 18px}
+.role li::before{content:"";position:absolute;left:0;top:16px;width:8px;height:1px;background:var(--dim)}
+body[data-role="T"] .role:not([data-who="T"]),body[data-role="H"] .role:not([data-who="H"]),body[data-role="D"] .role:not([data-who="D"]){opacity:.3}
+@media (max-width:760px){.roles{grid-template-columns:minmax(0,1fr)}.role+.role{border-left:0;border-top:1px solid var(--rule);padding-left:0}}
+
+ol.fl{list-style:none;counter-reset:f;margin:0;padding:0;max-width:860px}
+ol.fl li{counter-increment:f;display:grid;grid-template-columns:38px minmax(0,1fr);padding:11px 0;border-bottom:1px solid var(--rule)}
+ol.fl li::before{content:counter(f,decimal-leading-zero);font:600 11.5px/2.1 var(--sans);letter-spacing:.06em;color:var(--dim)}
+ol.fl a{color:var(--ink);text-underline-offset:3px}
+
+.fr{display:grid;grid-template-columns:36px 36px minmax(0,1fr) minmax(0,1.15fr);gap:4px 18px;align-items:center;padding:14px 12px;margin:0 -12px;border-bottom:1px solid var(--rule);text-decoration:none}
+.fr .n{font:600 11.5px/1 var(--sans);letter-spacing:.06em;color:var(--dim)}
+.fr h3{margin:0;font:400 22px/1.1 var(--disp);letter-spacing:.01em}
+.fr .p{margin:0;font:400 14.5px/1.4 var(--sans);color:var(--dim)}
+.fr .j{grid-column:3/-1;font:500 13.5px/1.5 var(--sans);color:var(--ink)}
+.fr .j b{margin-right:10px;font:600 11px/1 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--gold)}
+.fr:hover{background:var(--panel)}
+@media (max-width:700px){.fr{grid-template-columns:28px 36px minmax(0,1fr)}.fr .p{grid-column:3}.bh{gap:14px}}
+
+.dia{border:1px solid var(--rule);padding:18px;display:flex;flex-wrap:wrap;gap:22px;align-items:center;margin-top:10px}
+.dia>svg{flex:1 1 300px;max-width:500px;min-width:0;height:auto}
+.dia.wide{display:block;overflow-x:auto}
+.dia.wide>svg{min-width:600px;max-width:none;width:100%}
+.dia text{fill:#ebe8e0;font:500 12px "Archivo","Helvetica Neue",Arial,sans-serif;letter-spacing:.06em}
+.dia .q{fill:#9b978d}
+.legend{flex:1 1 220px;margin:0;padding:0;list-style:none;font-size:14.5px}
+.legend li{display:grid;grid-template-columns:24px minmax(0,1fr);padding:7px 0;border-bottom:1px solid var(--rule)}
+.sw{width:12px;height:12px;margin-top:5px}
+.mkr{width:20px;height:20px;flex:none}
+.flow{stroke-dasharray:7 7;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.split{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:center;width:100%}
+.zone{border:1px solid var(--line);padding:14px}
+.zone p{margin:4px 0 0;font-size:14.5px;color:var(--dim)}
+.zone .b{display:flex;gap:10px;align-items:center;margin-top:12px;font:600 17px/1.2 var(--sans)}
+.gap{text-align:center;color:var(--ink);font:600 18px/1.1 var(--sans)}
+.gap span{display:block;margin-top:6px;font:600 11.5px/1.3 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim)}
+@media (max-width:700px){.split{grid-template-columns:minmax(0,1fr)}}
+.hp{display:flex;width:100%;border:1px solid var(--line)}
+.hp div{padding:0 14px 14px;min-width:0}
+.hp div+div{border-left:1px solid var(--line)}
+.hp i{display:block;height:4px;margin:0 -14px 12px;background:var(--dim)}
+.hp b{display:block;font:600 18px/1.2 var(--sans)}
+.hp .lab{margin:4px 0 8px}
+.hp p{margin:0;font-size:14.5px}
+.hp .wipe{margin-top:8px;font-weight:600;color:var(--warn)}
+@media (max-width:700px){.hp{flex-direction:column}.hp div{width:auto!important}.hp div+div{border-left:0;border-top:1px solid var(--line)}}
+
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--rule)}
+.cols section{padding:14px 18px 18px 0}
+.cols section+section{border-left:1px solid var(--rule);padding-left:18px}
+.cols h3{margin:0;font:400 22px/1.1 var(--disp);letter-spacing:.01em}
+.cols .lab{margin:16px 0 6px}
+.cols .whos{flex-direction:column;gap:2px}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.cols section+section{border-left:0;border-top:1px solid var(--rule);padding-left:0}}
+.small{color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top" id="run-sheet">
+  <a class="brand" href="#run-sheet">Hyjal Summit<span>raid night</span></a>
+  <div class="seg" role="group" aria-label="Team">
+    <button type="button" data-team="1" aria-pressed="true">Team 1</button>
+    <button type="button" data-team="2" aria-pressed="false">Team 2</button>
+  </div>
+  <label class="pick" for="me">I am<select id="me"><option value="">everyone</option></select></label>
+</header>
+<div class="shell">
+  <nav id="rail" aria-label="Bosses"></nav>
+  <main id="view"><h1>Hyjal Summit</h1></main>
+</div>
+<script>
+const VID = "https://www.youtube.com/watch?v=itCVJvogAM0";
+const CC = {Warrior:"#c69b6d",Druid:"#ff7c0a",Hunter:"#aad372",Rogue:"#fff468",Shaman:"#4d9dff",Warlock:"#a3a4f5",Priest:"#ffffff",Paladin:"#f48cba",Mage:"#3fc7eb"};
+/* name, class, spec, team (0 = bench), role: T tank, H healer, M melee, R ranged */
+const ROSTER = [
+["Zev Zev","Warrior","Protection",1,"T"],["Kort Oht","Druid","Feral",1,"M"],["Daddy Loot","Hunter","Marksmanship",1,"R"],["Aureyanna Therogue","Rogue","Combat",1,"M"],["Jeefy Shock","Shaman","Enhancement",1,"M"],
+["Rev Kara","Warrior","Fury",1,"M"],["Jokk Strap","Warrior","Fury",1,"M"],["Alistar Qwer","Druid","Feral",1,"M"],["Backstab Md","Rogue","Combat",1,"M"],["Stormz Acomin","Shaman","Elemental",1,"R"],
+["Ayaheera Andobei","Warrior","Arms",1,"M"],["Gfb Hank","Hunter","Beast Mastery",1,"R"],["Flesh Craft","Rogue","Combat",1,"M"],["Bountyhunter Fedmaestro","Rogue","Combat",1,"M"],["Drat Bros","Shaman","Restoration",1,"H"],
+["Gorvash Felbinder","Warlock","Affliction",1,"R"],["Vik Tigidoux","Hunter","Survival",1,"R"],["Skii Heals","Priest","Holy",1,"H"],["Heal Api","Priest","Holy",1,"H"],["Kylian Kilcannon","Paladin","Holy",1,"H"],
+["Seven Starblade","Warrior","Protection",2,"T"],["Check Myspeed","Druid","Guardian",2,"T"],["Evocati Evo","Paladin","Retribution",2,"M"],["Rahaji Drakuun","Rogue","Combat",2,"M"],["Aero Bullet","Shaman","Enhancement",2,"M"],
+["Drambolreg Firefrog","Warrior","Fury",2,"M"],["Lama Rhodes","Rogue","Combat",2,"M"],["Cutof Dajib","Hunter","Marksmanship",2,"R"],["Benny Dabaked","Hunter","Survival",2,"R"],["Aratiri Stormcaller","Shaman","Elemental",2,"R"],
+["Elite Peon","Warrior","Fury",2,"M"],["Tusk Hidestalker","Hunter","Beast Mastery",2,"R"],["Asatsuo Grimwolf","Rogue","Subtlety",2,"M"],["Finn Thehuman","Rogue","Assassination",2,"M"],["Shuck Luck","Shaman","Restoration",2,"H"],
+["Haelyn Harken","Priest","Holy",2,"H"],["Barf Bagger","Priest","Holy",2,"H"],["Frosty Arcane","Mage","Arcane",2,"R"],["Dontsthap Believin","Druid","Restoration",2,"H"],["Garr Thundersmack","Shaman","Enhancement",2,"M"],
+["Slaying Forever","Paladin","Protection",0,"T"],["Lerch Charlos","Priest","Holy",0,"H"],["Kring Mcstabby","Rogue","Combat",0,"M"],["Pewpew Kachow","Hunter","Beast Mastery",0,"R"],["Tzk Zuk","Warrior","Fury",0,"M"]
+];
+const RMAP = {}; ROSTER.forEach(r => RMAP[r[0]] = r);
+
+/* Who fills each job, per team. Boss rows below only name the job. */
+const TEAMS = {
+1:{MT:["Zev Zev"],OT:["Kort Oht"],OT2:["Alistar Qwer"],BOSS2:["Alistar Qwer"],ADD:["Kort Oht"],
+ H1:["Skii Heals"],H2:["Heal Api"],H3:["Kylian Kilcannon"],H4:["Drat Bros"],
+ MAGIC:["Skii Heals","Heal Api","Kylian Kilcannon"],DISEASE:["Skii Heals","Heal Api","Kylian Kilcannon","Drat Bros"],POISON:["Drat Bros","Kylian Kilcannon","Jeefy Shock"],CURSE:["Alistar Qwer","Kort Oht"],
+ KICK:["Aureyanna Therogue","Backstab Md","Flesh Craft"],KICK2:["Bountyhunter Fedmaestro","Rev Kara"],STUN:["Bountyhunter Fedmaestro","Flesh Craft","Kylian Kilcannon","Gfb Hank"],
+ HUNT:["Daddy Loot","Gfb Hank","Vik Tigidoux"],TRANQ:["Gfb Hank"],TRAP:["Vik Tigidoux","Daddy Loot"],SLOW:["Stormz Acomin"],
+ TREMOR:["Jeefy Shock","Drat Bros"],GROUND:["Jeefy Shock","Stormz Acomin","Drat Bros"],NR:["Stormz Acomin"],WILD:["Daddy Loot"],
+ PEARL:["Kort Oht","Alistar Qwer","Aureyanna Therogue"],HOLYW:["Kylian Kilcannon"],RANGED:["Daddy Loot","Gfb Hank","Vik Tigidoux","Gorvash Felbinder","Stormz Acomin"],
+ C_STAR:["Alistar Qwer"],C_MAVE:["Ayaheera Andobei"],C_SEND:["Kort Oht"],C_HDOWN:["Drat Bros","Kylian Kilcannon"],C_HUP:["Skii Heals","Heal Api"],
+ warn:{
+  kathris:"No mage on this team. Decurses come from the two ferals, who have to leave form to cast.",
+  sylvestris:"No mage on this team. Decurses come from the two ferals, who have to leave form to cast.",
+  council:"Team 1 has one true tank. Kort Oht and Alistar Qwer tank in bear form and Ayaheera Andobei puts on a shield. Slaying Forever (Protection Paladin) is on the bench if you want a fourth real tank.",
+  nythus:"Four healers. Shindigg's raid used six here. Consider Lerch Charlos from the bench, or an off-healer."}},
+2:{MT:["Seven Starblade"],OT:["Check Myspeed"],OT2:["Evocati Evo"],BOSS2:["Check Myspeed"],ADD:["Drambolreg Firefrog"],
+ H1:["Haelyn Harken"],H2:["Barf Bagger"],H3:["Dontsthap Believin"],H4:["Shuck Luck"],
+ MAGIC:["Haelyn Harken","Barf Bagger","Evocati Evo"],DISEASE:["Haelyn Harken","Barf Bagger","Shuck Luck","Evocati Evo"],POISON:["Shuck Luck","Dontsthap Believin","Evocati Evo"],CURSE:["Frosty Arcane","Dontsthap Believin"],
+ KICK:["Rahaji Drakuun","Lama Rhodes","Asatsuo Grimwolf"],KICK2:["Finn Thehuman","Frosty Arcane"],STUN:["Finn Thehuman","Asatsuo Grimwolf","Evocati Evo","Tusk Hidestalker"],
+ HUNT:["Cutof Dajib","Tusk Hidestalker","Benny Dabaked"],TRANQ:["Tusk Hidestalker"],TRAP:["Benny Dabaked","Cutof Dajib"],SLOW:["Frosty Arcane","Aratiri Stormcaller"],
+ TREMOR:["Aero Bullet","Shuck Luck"],GROUND:["Aero Bullet","Garr Thundersmack","Aratiri Stormcaller","Shuck Luck"],NR:["Garr Thundersmack"],WILD:["Cutof Dajib"],
+ PEARL:["Check Myspeed","Dontsthap Believin","Rahaji Drakuun"],HOLYW:["Evocati Evo"],RANGED:["Cutof Dajib","Tusk Hidestalker","Benny Dabaked","Frosty Arcane","Aratiri Stormcaller"],
+ C_STAR:["Check Myspeed"],C_MAVE:["Drambolreg Firefrog"],C_SEND:["Evocati Evo"],C_HDOWN:["Shuck Luck","Dontsthap Believin"],C_HUP:["Haelyn Harken","Barf Bagger"],
+ warn:{
+  gloomlurker:"The Horror tank is Drambolreg Firefrog, a Fury warrior with a shield on. Swap in a real tank if the Horrors hit too hard.",
+  council:"Team 2 has two true tanks. Evocati Evo and Drambolreg Firefrog put on shields as stand-ins. Slaying Forever (Protection Paladin) is on the bench if you want another real tank.",
+  nythus:"Four healers. Shindigg's raid used six here. Consider Lerch Charlos from the bench, or an off-healer."}}
+};
+
+/* Voice: a raid lead on comms before the pull. Short calls in raider shorthand (MT, OT, adds, kick, cleave, CDs, pots, LoS, kite, swap, burn).
+   Name the mechanic, then the call. Say plainly what wipes us. No filler, no hedging. */
+TEAMS[1].warn = {
+ kathris:"No mage on this team. Decurses come from the two ferals, who have to pop out of form.",
+ sylvestris:"No mage on this team. Decurses come from the two ferals, who have to pop out of form.",
+ council:"One real tank on this team. Kort Oht and Alistar Qwer bear-tank and Ayaheera Andobei straps on a shield. Slaying Forever (Prot Paladin) is on the bench if you want a fourth real tank.",
+ nythus:"Four healers. Shindigg's raid ran six. Think about pulling Lerch Charlos off the bench, or an off-healer."};
+TEAMS[2].warn = {
+ gloomlurker:"The add tank is Drambolreg Firefrog, a Fury warrior with a shield on. Swap in a real tank if the Horrors chunk him.",
+ council:"Two real tanks on this team. Evocati Evo and Drambolreg Firefrog strap on shields as stand-ins. Slaying Forever (Prot Paladin) is on the bench if you want another.",
+ nythus:"Four healers. Shindigg's raid ran six. Think about pulling Lerch Charlos off the bench, or an off-healer."};
+
+/* ab rows: mechanic, what it does, the call, who (A all, T tank, H healer, D dps). as rows: label, job keys. */
+const B = [
+{id:"bandalar",n:1,name:"Bandalar",sub:"Summit Guardian",wing:"Entrance",ts:81,
+ line:"Tank him faced away, cleave the treants, dispel roots, run out with Heaven's Wrath.",
+ hot:"Boss and treants: 20% less HP. Thorns Aura: 15% less damage.",
+ ab:[["Wild Slash","15-yard frontal cone, roughly every 20 sec.","MT faces him away from the raid.","T"],
+  ["Force of Nature","Treant adds wake up around the platform.","OT grabs them and drags them into the cleave.","T"],
+  ["Heaven's Wrath","Three players get marked and blow up after about 5 sec.","Marked? Run 10+ yards out. Don't nuke your friends.","A"],
+  ["Entangling Roots","9-sec magic root.","Dispel on sight.","H"],
+  ["Thorns Aura","Melee eat damage on every swing.","Healers struggling? Melee swap to the treants.","D"]],
+ T:["MT: boss faced away, always.","OT: scoop the treants and park them on the boss."],
+ H:["Roots are a magic dispel. Instant is fine here.","Hold your big heals for Heaven's Wrath."],
+ D:["Cleave the treants down on the boss.","Heaven's Wrath on you: out of the stack, now.","Healing falling behind? Slow and kite the treants, ranged burn them."],
+ as:[["MT on Bandalar, faced away",["MT"]],["OT on treants, into the cleave",["OT"]],["MT healer",["H1"]],["OT healer",["H3"]],["Raid heals and Heaven's Wrath",["H2","H4"]],["Root dispels",["MAGIC"]],["Slows on treants if it gets hairy",["TRAP","SLOW"]]],
+ flags:["Clean kill is about 3 minutes."]},
+{id:"gloomlurker",n:2,name:"Old Gloomlurker",wing:"Entrance",ts:187,dia:"gloom",
+ line:"Drag every Horror 20+ yards off the boss and burn it. Then back to the boss.",
+ hot:"Mist-Forgotten Horrors: 25% less HP. Gruesome Wail: 10% less damage.",
+ ab:[["Thick fog","You can only see a few yards. The boss is invisible until you're on top of him.","Mark the boss. Call every add spawn on comms.","A"],
+  ["Mist-Forgotten Horror","Adds that channel Writhing Agony: raid-wide nature damage every 2 sec until the add dies.","Swap and burn every Horror.","D"],
+  ["Renewing Fog","Anything within about 20 yards of a Horror gets healed. A Horror parked on the boss heals him 10% a second.","Add tank drags Horrors well away from the boss.","T"],
+  ["Mournful Blow","Knockback plus a threat wipe on the tank, about every 40 sec.","Second boss tank taunts instantly.","T"],
+  ["Gruesome Wail","Physical damage to everyone within 30 yards, every 20 sec.","Heal through it.","H"]],
+ T:["Two tanks on the boss, taunting off each Mournful Blow.","Add tank kites Horrors 20+ yards out."],
+ H:["Split: two on the boss tanks, two with the add tank.","You can't see the other group. Stay with yours."],
+ D:["Horrors are kill prio. Then back to the boss.","Stay in sight of your group's marker."],
+ as:[["MT on Gloomlurker",["MT"]],["Taunt after Mournful Blow",["BOSS2"]],["Add tank: Horrors 20+ yards out",["ADD"]],["Boss tank healers",["H1","H2"]],["Add tank healers",["H3","H4"]],["Horror kill squad",["RANGED"]]],
+ flags:["Shindigg and Hardaek said tank the adds and burn the boss. Joardee's sheet and the Ctrl Alt Flex guide both say the Horrors are the real damage, so we kill them.","He patrols the swamp and is easy to face-pull. Stay out until we're set."]},
+{id:"gharalis",n:3,name:"Gharalis the Abyssal",wing:"Undead wing",ts:410,
+ line:"Grab three pearls, kite the croc out of the pools, burn Kathris's ghost to 40%.",
+ hot:"Boiling Scream: 10% less up-front damage, 20% less on the DoT.",
+ pre:["The croc dives when we show up. Three pearls on the empty stands bring him back.","The pearls are underwater, guarded by fish packs that hit harder than anything else in here. Do not fight the fish.","Hunters send pets to pull the fish and run them far away. Runners grab one pearl each, all at once.","A pearl only lasts about a minute, so no solo laps. Stealth doesn't work down there."],
+ ab:[["Acid pools","Purple pools drop around his front.","Tank kites him in a circle. Don't stand in purple.","T"],
+  ["Vicious Bite","20-sec bleed on the tank.","Taunt swap after every bite.","T"],
+  ["Boiling Scream","Raid-wide hit with a DoT behind it.","Raid CD on each one.","H"],
+  ["Reeking Miasma","Green debuff. Can't be dispelled.","Hop in the water to wash it off, then get back in.","A"],
+  ["Kathris's ghost","At 0% the ghost pops out of the husk for about 30 sec.","OT picks her up. Burn her to 40% and the fight ends.","D"],
+  ["Unstable Possession","Ghost survives? The husk gets back up and takes 20% more damage.","Pop CDs and pots, then burn the ghost again.","D"]],
+ T:["Keep him moving out of the pools.","Taunt swap after each Vicious Bite.","OT grabs the ghost."],
+ H:["CD every Boiling Scream.","You can't dispel Miasma. The water does it."],
+ D:["Save CDs for the ghost.","Wash Miasma off, even during the burn."],
+ as:[["Pets pull the fish",["HUNT"]],["Pearl runners, one pearl each",["PEARL"]],["Tanks: swap after each Vicious Bite",["MT","OT"]],["OT picks up Kathris's ghost",["OT"]],["Tank healers",["H1","H3"]],["Raid heals and Boiling Scream CDs",["H2","H4"]]],
+ flags:["Ctrl Alt Flex says stay out of boiling water. Shindigg washes Miasma off in the water. Check the water is safe before you jump in.","Shindigg's raid got the ghost to about 50% in the first window."]},
+{id:"kathris",n:4,name:"Kathris the Haunted",wing:"Undead wing",ts:610,
+ line:"Kick Shriek, kill every soul, and get her dead before the third wave.",
+ hot:"Nothing for her. Shindigg called a nerf, but she only gets the raid-wide melee cut.",
+ pre:["Sap and Mind Soothe skip most of the trash on the way in.","Careful with the last pack: the bird you fly out on spawns right next to it and can pull it."],
+ ab:[["Shriek","Kickable cast every 10 to 15 sec. Miss it and the raid is silenced and cursed.","Kick every one. Decurse if one gets through.","D"],
+  ["Shrouding Bolt","Shadow debuff on the tank.","Taunt swap.","T"],
+  ["Haunt","Raid-wide damage.","Heal through it.","H"],
+  ["Soul Tether","30-sec channel. Fears anyone hugging her.","Melee: max range, edge of her hitbox.","A"],
+  ["Fragmented Souls","Marked players each spawn a hostile copy that walks to the boss. Waves grow: 5, then 8, then 11 or 12.","Marked players run out the same way and drop souls in a loose pile. AoE them down.","D"],
+  ["Malady","Every soul that reaches her stacks a shadow DoT on the raid, up to 10.","Fewer souls through, less to heal.","H"]],
+ T:["Taunt swap on Shrouding Bolt."],
+ H:["Decurse after a missed kick.","Souls got through? Brace for Malady."],
+ D:["Stick to the kick order.","Max melee range during Soul Tether.","Souls are undead: Holy Wrath and big AoE.","Step out of the puddle your soul leaves."],
+ as:[["Tanks: swap on Shrouding Bolt",["MT","OT"]],["Shriek kick order",["KICK"]],["Backup kicks",["KICK2"]],["Decurse after a missed kick",["CURSE"]],["Holy Wrath on souls",["HOLYW"]],["Tank healers",["H1","H3"]],["Raid heals",["H2","H4"]]],
+ flags:["Fear range is disputed. Shindigg dodges it at max melee range. Ctrl Alt Flex lists a 50-yard Aura of Fear and says put fear protection on tanks and healers.","Shindigg's raid couldn't out-AoE the third wave, so they killed her before it."]},
+{id:"anara",n:5,name:"Anara Chillwind",wing:"Snowy wing",ts:918,dia:"anara",
+ line:"Marks go to the edge before the dispel. Everyone steps together on Starfall.",
+ hot:"20% less HP. Lunar Cascade and Singularity hit 20% softer. Starfall lands 0.5 sec later and now has a ground marker.",
+ ab:[["Lunar Mark","Heavy debuff on several players. The dispel drops a star where they stand.","Marked? Walk to the edge, then get dispelled.","A"],
+  ["Starfall","Stars land where players stood when the cast finished. A marker shows each spot.","Whole raid steps the called direction. Stay 3+ yards apart.","A"],
+  ["Lunar Cascade","Hits the whole room and knocks everyone back three times.","Top the raid off before it.","H"],
+  ["Umbral Mark","Phase 2. The dispel leaves a void that sucks players in. Touch it and you're dead.","Carry it far out. Stay away from voids.","A"],
+  ["Singularity","Late in the fight, pulls everyone in for 15 sec.","Push damage before it.","D"]],
+ T:["Walk her along the inner ring in the called direction.","Marked? Other tank taunts."],
+ H:["Dispel only once the carrier is at the edge. Then dispel instantly.","Top everyone off before Lunar Cascade."],
+ D:["Melee: step as a pack on Starfall.","Ranged: outer ring.","Marked: get out before the dispel."],
+ as:[["MT on Anara, inner ring",["MT"]],["Taunt if the MT gets marked",["OT"]],["Mark dispels, at the edge only",["MAGIC"]],["Tank healer",["H1"]],["Raid heals",["H2","H3","H4"]]],
+ flags:["Rotation is disputed: counterclockwise (Shindigg) or clockwise (Hardaek). Raid lead calls one before the pull.","Clear the trash around her first."]},
+{id:"minderel",n:6,name:"Elder Minderel",wing:"Snowy wing",ts:1161,
+ line:"Heal the bear to full, split the huntresses, stun-lock and kill every Druid of the Claw.",
+ hot:"Elder Minderel and Ala'ro: 10% less HP. Moonfire: 10% less damage.",
+ ab:[["The bear","A friendly bear needs healing to full. That drops the boss's shield.","Bear healers top it off.","H"],
+  ["Huntresses","Two beefy adds. Lunar Beam drops on them. At 50% they channel Lunar Rage.","Tank them on opposite sides. Swap targets at 50%.","T"],
+  ["Druid of the Claw","Hits way too hard to tank and goes Berserk. Slow mover.","Everyone swaps. Stun-lock and slow it.","D"],
+  ["Platform casters","Sit on the ice platforms left and right.","Ranged kill them.","D"],
+  ["Cyclone","Fires wherever the boss is facing. Leaves a poison.","Get out of the line. Cure the poison.","A"],
+  ["Crystallize","Boss is stunned for 10 sec and takes 25% more Fire damage.","Burn window. Pop CDs.","D"],
+  ["Faerie Fire","Debuff on the tank.","Taunt swap.","T"],
+  ["Moonfire","Raid-wide damage.","Heal through it.","H"]],
+ T:["One huntress each, opposite sides. Drag her out of Lunar Beam.","Never tank a Druid of the Claw.","Taunt swap on Faerie Fire once the boss is live."],
+ H:["Bear healers stay on the bear until it's full.","Cure the Cyclone poison."],
+ D:["First huntress to 50%, swap, then finish both.","Drop everything for each Druid of the Claw.","Burn during Crystallize."],
+ as:[["Huntress one",["MT"]],["Huntress two, opposite side",["OT"]],["Small adds",["OT2"]],["Bear healers",["H1","H2"]],["Tank and raid heals",["H3","H4"]],["Druid of the Claw stun order",["STUN"]],["Platform casters",["RANGED"]],["Cure Cyclone poison",["POISON"]]],
+ flags:["Ctrl Alt Flex shows the adds tanked together and cleaved. Shindigg and Hardaek keep the huntresses apart, so we do too.","Keep adds out of the water. They reset there."]},
+{id:"stillwind",n:7,name:"Tracker Stillwind",wing:"Snowy wing",ts:1439,
+ line:"Run into the wind, hug the boss for Multi-Shot, never touch a trap.",
+ hot:"Nothing for him.",
+ ab:[["Howling Wind","A light push, then a big one the same way. He's immune during it. Get blown off and you're dead.","Regroup mid-room and run into the wind.","A"],
+  ["Multi-Shot","Turns to a random player and channels a cone.","Stay close so you can sidestep it.","A"],
+  ["Freezing Arrow","Drops frost traps that freeze you. They never despawn.","Call every trap. Keep the fight out of the ice.","A"],
+  ["Serrated Barb","Bleed on random players.","Spot-heal.","H"],
+  ["Tank debuff","Stacks on the tank.","Taunt swap at 4 stacks.","T"]],
+ T:["Taunt swap at 4 stacks.","Save Shield Block for the big hits."],
+ H:["Spot-heal Serrated Barb."],
+ D:["Know where the edges and the door are before each wind. Getting pushed out the door kills you too.","Save pots and CDs for the last 20%."],
+ as:[["Tanks: swap at 4 stacks",["MT","OT"]],["Tank healers",["H1","H3"]],["Serrated Barb and raid heals",["H2","H4"]]],
+ flags:["Untested tech: traps slow the pushback, so a Free Action Potion plus a trap might blunt the big push."]},
+{id:"ancient",n:8,name:"Ancient of Decay",wing:"Third wing",ts:1606,
+ line:"Mycosis: run out, get dispelled fast. Never walk through shrooms.",
+ hot:"20% less HP. Mycosis: 20% less damage.",
+ ab:[["Rotting Breath","15-yard frontal. 25% less healing taken for 30 sec.","Face him away. Taunt swap.","T"],
+  ["Mycosis","Disease on several players. Kills in about 15 sec. The dispel drops shrooms.","Run out of the raid, then get dispelled fast.","A"],
+  ["Mushrooms","Walk over a patch and you catch Mycosis too.","Never cross a patch.","A"],
+  ["Spore Explosion","Fungi that look like brown grass start a 5-sec cast.","Walk away from them.","A"],
+  ["Putrefaction","Shrooms spawn under the whole raid.","Everyone moves together to clean floor.","A"]],
+ T:["Face him away from the raid.","Taunt swap on Rotting Breath."],
+ H:["Mycosis is a disease: priests, shamans and paladins only. Druids can't cure it.","Dispel the second the player is clear of the raid."],
+ D:["Got Mycosis? Run out now.","Never path through shrooms to reach the boss."],
+ as:[["Tanks: faced away, swap on Rotting Breath",["MT","OT"]],["Mycosis dispels (disease)",["DISEASE"]],["Tank healers",["H1","H3"]],["Raid heals",["H2","H4"]]],
+ flags:["It's a race against floor space. Shindigg's raid killed him just before they ran out of room.","Nature resist helps. Clear the trash around the arena first."]},
+{id:"battalion",n:9,name:"Time-Lost Battalion",wing:"Third wing",ts:1761,dia:"battalion",
+ line:"Burn each boss to 35% while the OT grabs the next one.",
+ hot:"Chaotic Attack and Phasic Rend: 10% less damage.",
+ ab:[["Hand-offs","Vaelorian, Basaltus and Astraea take turns. Each goes immune at 35% and leaves. Then all three come back to die.","OT picks up the next boss the second it wakes.","T"],
+  ["Adds","Every boss brings a pack of troops.","Tank them onto the boss and cleave.","T"],
+  ["Vaelorian: fire and Chaotic Attack","Fire under him, meteors on random players.","Tank drags him out. Raid spreads loosely.","A"],
+  ["Vaelorian: Fel Kindling","Magic debuff.","Dispel.","H"],
+  ["Basaltus: Boulder Toss","Thrown where he's facing. One-shots.","Never stand in front of him. Call it.","A"],
+  ["Basaltus: Avalanche","Launches the raid into the air.","Top everyone off as they land.","H"],
+  ["Astraea: Arcane Bloom","Bomb debuff on a random player. Leaves a big puddle.","Run it out of the raid. Dispel it if you can.","A"],
+  ["Astraea: shield","Absorb shield that pulses raid damage, plus slow orbs.","Burn the shield. Sidestep the orbs.","D"],
+  ["Astraea: tank debuff","Stacks on the tank.","Taunt swap at 2 stacks.","T"]],
+ T:["OT has to be free at every hand-off.","When Astraea gets near 40 to 45%, Vaelorian comes back with his old threat table. Taunt instantly.","Taunt swap at 2 stacks on Astraea."],
+ H:["Dispel Fel Kindling and Arcane Bloom.","Vaelorian runs straight at healers when he comes back. Call it."],
+ D:["Burn the active boss fast to shorten the overlap.","Cleave the adds on the boss."],
+ as:[["MT on the active boss",["MT"]],["OT picks up the next boss",["OT"]],["Adds, dragged onto the boss",["OT2"]],["Dispels: Fel Kindling and Arcane Bloom",["MAGIC"]],["Tank healers",["H1","H3"]],["Raid heals",["H2","H4"]]],
+ flags:["The next boss wakes when the current one is around 40 to 50%.","Shindigg's raid ran Arcane Bloom out. Ctrl Alt Flex says it can be dispelled."]},
+{id:"sylvestris",n:10,name:"Sylvestris Dusksong",wing:"Third wing",ts:2010,
+ line:"Hit whichever one isn't shielded, then cleave both down.",
+ hot:"Nothing for her.",
+ ab:[["Everlasting Bond","Sylvestris and her Stormwraith share one health pool.","Damage on either counts.","A"],
+  ["Elune's Grace","The blessed one takes 99% less damage.","Swap to the other target.","D"],
+  ["Charged Shot","Massive hit on the tank.","Tank CDs. Healers on the ball.","T"],
+  ["Ricochet","Raid damage.","Heal through it.","H"],
+  ["Stormwraith","Charges random players and curses the raid.","Decurse.","H"],
+  ["Stormcharged","She mounts up around 40%. Lightning arcs into the raid.","Keep everyone topped. Cleave both.","A"]],
+ T:["MT on Sylvestris.","OT grabs the Stormwraith when it lands."],
+ H:["Watch the MT for Charged Shot.","Decurse the raid."],
+ D:["Open on Sylvestris. DoTs still reach the bird in the air.","Swap when Elune's Grace goes up."],
+ as:[["MT on Sylvestris (Charged Shot)",["MT"]],["OT on the Stormwraith when it lands",["OT"]],["Decurses",["CURSE"]],["MT healers",["H1","H3"]],["Raid heals",["H2","H4"]]],
+ flags:["Shindigg called this one simple. Kills ran under 4 minutes."]},
+{id:"council",n:11,name:"Council of Thorns",wing:"Final stretch",ts:2135,dia:"council",
+ line:"Four tanks, bosses pulled apart, raid on skull and out of Hurricane range.",
+ hot:"Nothing of its own. The raid-wide 25% melee cut helps the tanks.",
+ ab:[["Elder Sendariel: Hurricane","Drops on a random player. Huge damage and a slow. 40-yard range.","Only his small team stands in range.","A"],
+  ["Elder Sendariel: treants","Spawn all fight.","Trap, slow and kite them at the bottom.","D"],
+  ["Baelin Ashleaf: enrage","The feral druid enrages.","Tranq Shot it.","D"],
+  ["Mave Whisperwind: Tranquility","Quick cast that heals for a ton.","Kick every cast before the channel starts.","D"],
+  ["Lady Starsong: casts","Chunk her tank.","Her tank LoSes the casts.","T"],
+  ["Storm clouds","Roll over parts of the room.","Fight where you can still see your target.","A"]],
+ T:["One tank per boss, pulled far apart.","Expect to get hit very hard."],
+ H:["Two healers stay with the Sendariel team.","Two cover the three tanks up the ramp."],
+ D:["Stay on skull (Baelin), 40+ yards from Sendariel.","Hunters and slows control treants at the bottom."],
+ as:[["Skull: Baelin Ashleaf, far up the ramp",["MT"]],["Cross: Lady Starsong, LoS her casts",["C_STAR"]],["Diamond: Mave Whisperwind, kick Tranquility",["C_MAVE"]],["Square: Elder Sendariel, bottom of the ramp",["C_SEND"]],["Treant control at the bottom",["TRAP","SLOW"]],["Tranq Shot on Baelin",["TRANQ"]],["Backup Tranquility kicks",["KICK"]],["Healers with the Sendariel team",["C_HDOWN"]],["Healers up the ramp",["C_HUP"]]],
+ flags:["Health is disputed: one shared pool (Shindigg) or separate bars, killed one at a time with Baelin last (Ctrl Alt Flex). Check the bars on the first pull.","Tranq Shot needs the tome. Shindigg thinks it drops earlier in this raid.","Names follow the Ctrl Alt Flex guide. Hardaek writes Mave Whisperwing."]},
+{id:"nythus",n:12,name:"Nythus the Dreambound",wing:"Final stretch",ts:2462,
+ line:"Spread 15 yards, taunt swap at 2 stacks, break people out of brambles.",
+ hot:"Nothing for him.",
+ ab:[["Breath of Decay","Frontal with a stacking tank debuff.","Face him away. Taunt swap every 2 stacks.","T"],
+  ["Emerald Lightning","Chain lightning that hits harder with each bounce.","Pairs or trios, about 15 yards apart.","A"],
+  ["Crushing Brambles","Roots a player and channels. If the channel finishes, they die.","Kill it. A stun resets the channel.","D"],
+  ["Unstable Dream","At 100 energy. Heavy raid damage. Mana and haste go through the roof, and you take 15% more damage.","Healers: spam your biggest heals.","H"],
+  ["After the Dream","He's stunned for 10 sec and takes double damage.","Pop CDs, but still break people out of brambles.","D"]],
+ T:["Two tanks, swapping every 2 stacks.","Tank him off to one side."],
+ H:["Go all out in Unstable Dream. Mana is free."],
+ D:["Burn brambles fast. Stun any that are about to finish.","Melee: never run between groups during Emerald Lightning.","Save pots and CDs for the last 20%."],
+ as:[["Tanks: swap every 2 stacks",["MT","OT"]],["Bramble stuns",["STUN"]],["Tank healers",["H1","H3"]],["Raid heals",["H2","H4"]]],
+ flags:["The pull starts when someone talks to him. Nobody click the tree until we're ready.","Shindigg saw no enrage. Kills ran about 6 minutes."]},
+{id:"wild-king",n:13,name:"The Wild King",sub:"Valdrus Blackthorn",wing:"Final stretch",ts:2713,dia:"king",
+ line:"Tremor the fears, kite wisps through the boss, MT goes solo in phase 3.",
+ hot:"Dreamfall: 10% less damage. He now casts Dreamfall and Convoke the Spirits every time.",
+ ab:[["Phase 1: Raven form","Fears a few players. Bleed on the tank.","Tremor Totems down. Taunt swap.","A"],
+  ["Phase 1: Rhino form","Charges a random player, then slams the ground around him.","Melee out.","D"],
+  ["Phase 1: Spider form","Wraps about five players in Silken Tombs.","Stack up and AoE the tombs. Dynamite now.","D"],
+  ["Dreamfall","Raid-wide DoT.","Heal through it.","H"],
+  ["Phase 2: Wild Spirits","From 60%. A wisp every 8 sec fixates a player. If it reaches them, everyone within 20 yards dies.","Fixated? Kite it through the boss. Everyone cleave it.","A"],
+  ["Phase 2: Spider form","A wrapped player can be fixated too.","Stack tight. Sappers on the tombs.","D"],
+  ["Phase 3: chain lightning","From 45%. Always on the MT. One bounce wipes the raid.","MT stands alone. Grounding Totem rotation.","T"],
+  ["Phase 3: Assimilation","Green pools hurt you and heal him.","Get out. Keep the boss out too.","A"],
+  ["Phase 3: poison","Constant raid pulses plus a poison on random players.","Cure it fast.","H"]],
+ T:["Taunt swap on the Raven bleed.","Phase 3: MT far from everyone, boss out of the green."],
+ H:["Dreamfall and the phase 3 pulses will run you oom. Phase 3 is a race.","Cure the phase 3 poison."],
+ D:["Wisps die before they arrive. No exceptions.","Extra distance in Raven form: a fear can run you into your own wisp.","Out of melee in Rhino form."],
+ as:[["Tanks: swap on the Raven bleed",["MT","OT"]],["Tremor Totem",["TREMOR"]],["Grounding rotation, phase 3",["GROUND"]],["Nature Resistance Totem",["NR"]],["Aspect of the Wild",["WILD"]],["Poison cures, phase 3",["POISON"]],["Tank healers",["H1","H3"]],["Raid heals",["H2","H4"]]],
+ flags:["Engineers: dynamite for phase 1 tombs, Sappers for phase 2. Tell your raid lead if you have them.","The quest The Wild King Must Die gives no rewards yet. Blizzard says it will hand them out later."]}
+];
+const BY = {}; B.forEach(b => BY[b.id] = b);
+
+let team = 1, me = "", role = "A";
+try { team = +localStorage.getItem("hs-team") === 2 ? 2 : 1; me = localStorage.getItem("hs-me") || ""; } catch (e) {}
+if (me && (!RMAP[me] || RMAP[me][3] !== team)) me = "";
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function names(keys){ const t = TEAMS[team], out = []; keys.forEach(k => (t[k] || []).forEach(n => { if (!out.includes(n)) out.push(n); })); return out; }
+function chip(n){ const r = RMAP[n]; return `<span class="who${n === me ? " me" : ""}" style="color:${r ? CC[r[1]] : "inherit"}" title="${r ? esc(r[2] + " " + r[1]) : ""}">${esc(n)}</span>`; }
+function myRows(b){ return me ? b.as.filter(a => names(a[1]).includes(me)) : []; }
+function myRole(){ if (!me) return "A"; const t = TEAMS[team]; if (t.MT.includes(me) || t.OT.includes(me)) return "T"; const r = RMAP[me][4]; return r === "T" ? "T" : r === "H" ? "H" : "D"; }
+const WHO = {A:"Everyone",T:"Tanks",H:"Healers",D:"DPS"};
+const pad = n => String(n).padStart(2, "0");
+const sec = (t, s) => `<div class="sec"><h2>${t}</h2>${s ? `<span>${s}</span>` : ""}</div>`;
+const fl = a => `<ol class="fl">${a.map(x => `<li><span>${x}</span></li>`).join("")}</ol>`;
+
+function mk(k){
+  const m = {skull:'<circle cx="9" cy="8" r="6" fill="#ebe8e0"/><rect x="6" y="12" width="6" height="4" fill="#ebe8e0"/><circle cx="7" cy="8" r="1.4" fill="#0d0c0b"/><circle cx="11" cy="8" r="1.4" fill="#0d0c0b"/>',
+   cross:'<path d="M4 4l10 10M14 4L4 14" stroke="#ff5d5d" stroke-width="3.4"/>',
+   square:'<rect x="3.5" y="3.5" width="11" height="11" fill="#57a8ff"/>',
+   diamond:'<path d="M9 2l6 7-6 7-6-7z" fill="#c58bff"/>'};
+  return `<svg class="mkr" width="20" height="20" viewBox="0 0 18 18" aria-hidden="true">${m[k]}</svg>`;
+}
+
+function dia(k){
+  if (k === "anara") return `<div class="dia"><svg viewBox="0 0 340 336" role="img" aria-label="Anara positioning: boss on the inner ring, ranged outside, marks dropped at the edge, raid rotating one way">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e9bb4a"/></marker></defs>
+<circle cx="170" cy="174" r="140" fill="none" stroke="#ebe8e0" stroke-width="1"/><circle cx="170" cy="174" r="62" fill="none" stroke="#9b978d" stroke-width="1" stroke-dasharray="2 4"/>
+<path class="flow" d="M291 82A152 152 0 0 0 49 82" fill="none" stroke="#e9bb4a" stroke-width="2.5" marker-end="url(#ah)"/>
+<rect x="161" y="103" width="18" height="18" fill="#e9bb4a"/><circle cx="154" cy="134" r="5" fill="#ebe8e0"/><circle cx="186" cy="134" r="5" fill="#ebe8e0"/><circle cx="170" cy="144" r="5" fill="#ebe8e0"/>
+<g fill="none" stroke="#ebe8e0" stroke-width="1.6"><circle cx="82" cy="124" r="5"/><circle cx="120" cy="86" r="5"/><circle cx="220" cy="86" r="5"/><circle cx="68" cy="180" r="5"/></g>
+<circle cx="283" cy="122" r="6.5" fill="none" stroke="#e9bb4a" stroke-width="3"/>
+<g fill="#e0705e"><path d="M296 166l7 8-7 8-7-8z"/><path d="M288 212l7 8-7 8-7-8z"/><path d="M266 250l7 8-7 8-7-8z"/></g>
+<text class="q" x="170" y="204" text-anchor="middle">INNER RING</text><text class="q" x="170" y="331" text-anchor="middle">EDGE OF THE ROOM</text></svg>
+<ul class="legend"><li><span class="sw" style="background:#e9bb4a"></span>Anara, tanked on the inner ring</li><li><span class="sw" style="background:#ebe8e0;border-radius:50%"></span>Melee, stacked on the boss</li><li><span class="sw" style="border:2px solid #ebe8e0;border-radius:50%"></span>Ranged, on the outer ring</li><li><span class="sw" style="border:3px solid #e9bb4a;border-radius:50%"></span>Marked: walk to the edge, then get dispelled</li><li><span class="sw" style="background:#e0705e;transform:rotate(45deg)"></span>Stars left by earlier dispels</li><li><span class="sw" style="height:0;border-top:3px dashed #e9bb4a;margin-top:10px"></span>Whole raid steps this way on Starfall. Drawn counterclockwise. Raid lead calls it.</li></ul></div>`;
+  if (k === "gloom") return `<div class="dia"><svg viewBox="0 0 440 150" role="img" aria-label="Keep the Horror more than 20 yards from the boss">
+<circle cx="330" cy="75" r="62" fill="none" stroke="#7fe0a2" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="76" y="61" width="28" height="28" fill="#e9bb4a"/><circle cx="330" cy="75" r="12" fill="#e0705e"/>
+<path d="M112 75H262" stroke="#9b978d" stroke-width="1.5" stroke-dasharray="3 5"/>
+<text x="187" y="66" text-anchor="middle">20+ YARDS</text><text x="90" y="116" text-anchor="middle">GLOOMLURKER</text><text class="q" x="90" y="132" text-anchor="middle">two tanks</text><text x="330" y="116" text-anchor="middle">HORROR</text><text class="q" x="330" y="26" text-anchor="middle">Renewing Fog heals inside</text></svg>
+<ul class="legend"><li><span class="sw" style="background:#e9bb4a"></span>Boss group: two tanks trade taunts after Mournful Blow</li><li><span class="sw" style="background:#e0705e;border-radius:50%"></span>Add group: add tank drags each Horror out, DPS burn it</li><li><span class="sw" style="border:2px dashed #7fe0a2;border-radius:50%"></span>Anything in the fog gets healed, so the boss never goes in</li></ul></div>`;
+  if (k === "battalion") { const bar = (x, y, w, c, t) => `<rect x="${x}" y="${y - 12}" width="${w}" height="24" fill="${c ? "#e9bb4a" : "none"}" stroke="${c ? "#e9bb4a" : "#ebe8e0"}" stroke-width="1"${c ? "" : ' stroke-dasharray="4 3"'}/><text x="${x + w / 2}" y="${y + 4}" text-anchor="middle"${c ? ' style="fill:#141000"' : ""}>${t}</text>`;
+   return `<div class="dia wide"><svg viewBox="0 0 640 196" role="img" aria-label="Time-Lost Battalion hand-offs: burn one boss to 35 percent while the off-tank holds the next">
+<text x="112" y="22">ROUND 1: FULL HEALTH TO 35%</text><path d="M112 32H456" stroke="#ebe8e0"/><text x="462" y="22">ROUND 2: 35% TO DEAD</text><path d="M462 32H630" stroke="#ebe8e0"/>
+<text x="4" y="64">VAELORIAN</text><text x="4" y="104">BASALTUS</text><text x="4" y="144">ASTRAEA</text>
+<path d="M112 60H630M112 100H630M112 140H630" stroke="#2b2926"/>
+${bar(112, 60, 112, 1, "BURN")}${bar(402, 60, 54, 0, "HELD")}${bar(462, 60, 52, 1, "KILL")}
+${bar(170, 100, 54, 0, "HELD")}${bar(228, 100, 112, 1, "BURN")}${bar(518, 100, 54, 1, "KILL")}
+${bar(286, 140, 54, 0, "HELD")}${bar(344, 140, 112, 1, "BURN")}${bar(576, 140, 54, 1, "KILL")}
+<text class="q" x="4" y="184">Yellow: the raid is on this boss. Dashed: awake and held by the off-tank.</text></svg></div>`; }
+  if (k === "council") return `<div class="dia"><div class="split">
+<div class="zone"><p class="lab">Bottom of the ramp</p><div class="b">${mk("square")} Elder Sendariel</div><p>Hurricane reaches 40 yards. Treants spawn here all fight. Only his team stays: his tank, two healers, hunters and slows on treant duty.</p></div>
+<div class="gap">40+ yards<span>OUT OF HURRICANE RANGE</span></div>
+<div class="zone"><p class="lab">Up the ramp</p><div class="b">${mk("skull")} Baelin Ashleaf</div><p>Kill target, pulled far back. Tranq the enrage.</p><div class="b">${mk("diamond")} Mave Whisperwind</div><p>Own tank. Kick every Tranquility.</p><div class="b">${mk("cross")} Lady Starsong</div><p>Own tank, LoSing her casts.</p></div>
+</div></div>`;
+  if (k === "king") return `<div class="dia"><div class="hp">
+<div style="width:40%"><i></i><b>Phase 1</b><p class="lab">100% to 60%</p><p>Raven: fears, tank bleed. Rhino: charge, melee out. Spider: tombs, stack and AoE.</p></div>
+<div style="width:15%"><i style="background:#e9bb4a"></i><b>Phase 2</b><p class="lab">60% to 45%</p><p>Wisps join.</p><p class="wipe">Wisp arrives: wipe.</p></div>
+<div style="width:45%"><i style="background:#e0705e"></i><b>Phase 3</b><p class="lab">45% to dead</p><p>No more forms. Chain lightning on the MT, green pools, fears, wisps, poison.</p><p class="wipe">Lightning bounces: wipe.</p></div>
+</div></div>`;
+  return "";
+}
+
+const SG = {
+bandalar:'<path d="M12 22v-8M12 17l-3-2.5M12 15.5l3-2.5"/><path d="M12 14c-4 0-7-2.5-7-6a7 6 0 0114 0c0 3.5-3 6-7 6z"/>',
+gloomlurker:'<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 21h7M14 21h6M6 3h7"/>',
+gharalis:'<circle cx="12" cy="8" r="4"/><path d="M2 16c2-2 4-2 6 0s4 2 6 0 4-2 6 0M4 20.5c2-2 4-2 6 0s4 2 6 0"/>',
+kathris:'<path d="M6 21V10a6 6 0 0112 0v11l-3-2-3 2-3-2z"/><path d="M10 9.5v1.5M14 9.5v1.5"/>',
+anara:'<path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/><path d="M17 3.5v4M15 5.5h4"/>',
+minderel:'<circle cx="6.5" cy="9" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17.5" cy="9" r="2"/><path d="M12 12c-3 0-5 2.5-5 5 0 2 2 3 5 3s5-1 5-3c0-2.5-2-5-5-5z"/>',
+stillwind:'<path d="M6 3c8 3 8 15 0 18M6 3v18M6 12h15M17 9l4 3-4 3"/>',
+ancient:'<path d="M3 12a9 7 0 0118 0z"/><path d="M10 12v6a2 2 0 004 0v-6M8 8.6v.1M13 7.2v.1M16 9.4v.1"/>',
+battalion:'<path d="M6 21V5M4 8l2-3 2 3M12 21V3M10 6l2-3 2 3M18 21V5M16 8l2-3 2 3"/>',
+sylvestris:'<path d="M20 4C12 4 7 9 7 16l-3 4M20 4c0 8-5 12-12 12M8 16l7-7"/>',
+council:'<path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>',
+nythus:'<circle cx="12" cy="12" r="2"/><path d="M12 6a6 6 0 016 6M12 18a6 6 0 01-6-6M12 2.5a9.5 9.5 0 019.5 9.5M12 21.5A9.5 9.5 0 012.5 12"/>',
+"wild-king":'<path d="M3 18L2 8l5 4 5-8 5 8 5-4-1 10z"/><path d="M3 21h18"/>'};
+const sigil = (id, s) => `<span class="sig${s ? " s" : ""}"><svg viewBox="0 0 24 24" aria-hidden="true">${SG[id]}</svg></span>`;
+
+function rail(cur){
+  const top = [["run-sheet","Run sheet"],["my-jobs","My jobs"],["roster","Roster"]];
+  let h = top.map(x => `<a href="${'#' + x[0]}"${cur === x[0] ? ' aria-current="page"' : ""}><span class="n">&mdash;</span>${x[1]}</a>`).join(""), w = "";
+  B.forEach(b => { if (b.wing !== w) { w = b.wing; h += `<div class="wing">${esc(w)}</div>`; }
+    h += `<a href="${'#' + b.id}"${cur === b.id ? ' aria-current="page"' : ""}><span class="n">${pad(b.n)}</span>${esc(b.name)}${myRows(b).length ? '<span class="dot" title="You have a named job here"></span>' : ""}</a>`; });
+  document.getElementById("rail").innerHTML = h;
+  const a = document.querySelector('#rail a[aria-current="page"]'); if (a && a.scrollIntoView && window.innerWidth <= 860) a.scrollIntoView({inline:"center", block:"nearest"});
+}
+
+function vHome(){
+  return `<p class="lab">WoW Forever / 20-man / 13 bosses / Dec 10 hotfixes in</p><h1 class="zt">Hyjal Summit</h1>
+<p class="plan">Pick your team, pick your toon. Every fight opens on your job.</p>
+${sec("Run sheet", `Team ${team} / 13 fights`)}
+<div>${B.map(b => { const r = myRows(b); return `<a class="fr" href="${'#' + b.id}"><span class="n">${pad(b.n)}</span>${sigil(b.id, 1)}<h3>${esc(b.name)}</h3><p class="p">${esc(b.line)}</p>${r.length ? `<span class="j"><b>You</b>${esc(r.map(x => x[0]).join(" / "))}</span>` : ""}</a>`; }).join("")}</div>
+${sec("House rules")}${fl(["<b>Walk out, then get dispelled.</b> On Anara and Ancient of Decay the dispel drops a hazard at your feet.","<b>Taunt swaps everywhere.</b> Tank gets a nasty debuff, other tank taunts.","<b>Move as one.</b> Half these bosses punish the spot you just stood in.","<b>Wiped? Re-read the fight page.</b> Sources still disagree on a few things, and each page says where."])}
+${sec("Hotfixes", "December 10")}<p>Blizzard's nerfs are live. Everything in the raid melees for 25% less. Bandalar, Ancient of Decay and Anara lost 20% HP, Elder Minderel 10%. Kathris, Tracker Stillwind, Sylvestris, Council of Thorns and Nythus got nothing of their own. Each fight page lists its changes.</p>
+${sec("Consumes and prep")}${fl(["Nature resist for The Wild King and Ancient of Decay.","Free Action Potions for Tracker Stillwind.","Dynamite and Sappers for The Wild King's tombs.","Pots and CDs saved for the last 20% of Stillwind, Nythus and The Wild King.","Hunters: pets out for the pearl event, and learn Tranq Shot for Council of Thorns."])}
+${sec("Credit where due")}${fl([`<a href="${'' + VID}" target="_blank" rel="noopener">Shindigg's first-clear walkthrough</a>, the base for every fight.`,`<a href="https://x.com/Hardaektv/status/2131046683169468467" target="_blank" rel="noopener">Hardaek's per-boss notes</a> and the <a href="https://www.youtube.com/watch?v=4BrHsKipUDY" target="_blank" rel="noopener">Ctrl Alt Flex all-bosses guide</a>, for cross-checks and ability names.`,`<a href="https://www.wowhead.com/blue-tracker/topic/eu/wow-forever-raid-adjustments-10-december-649917" target="_blank" rel="noopener">Blizzard's December 10 raid adjustments</a>, the only official source.`,`<a href="https://docs.google.com/spreadsheets/d/1nisefceYjLIcBK4r7zQ92mwG2otbmWBKdSmfT4sly88" target="_blank" rel="noopener">Joardee and Kiwi's assignment sheet</a>, for Bandalar and Old Gloomlurker details and the assignment layout.`])}
+<p class="small" style="margin-top:20px">Fan-made for our guild. Assignments are a first draft off the Raid-Helper comp. Raid lead has the final say.</p>`;
+}
+
+function vBoss(b){
+  const i = B.indexOf(b), prev = B[i - 1], next = B[i + 1], r = myRows(b), w = TEAMS[team].warn[b.id];
+  return `<p class="lab">Fight ${pad(b.n)}/13 / ${esc(b.wing)}${b.sub ? " / " + esc(b.sub) : ""}</p><div class="bh">${sigil(b.id)}<h1 class="zt">${esc(b.name)}</h1></div>
+<p class="plan rw">${esc(b.line)}</p>
+${me ? `<div class="mine"><p class="lab">${esc(me)} / your job</p><ul>${r.length ? r.map(x => `<li>${esc(x[0])}</li>`).join("") : `<li class="none">No named job here. Follow the ${WHO[myRole()].toLowerCase()} calls below.</li>`}</ul></div>` : ""}
+<div class="hot"><b>Dec 10 hotfix</b><span>${esc(b.hot)}</span></div>
+<div class="bar"><div class="seg b" role="group" aria-label="Show abilities for">${["A","T","H","D"].map(k => `<button type="button" data-role="${k}" aria-pressed="${role === k}">${k === "A" ? "All roles" : WHO[k]}</button>`).join("")}</div>
+<a class="btn y" href="${VID + '&t=' + b.ts + 's'}" target="_blank" rel="noopener">Watch the kill &nearr;</a><span class="lab keys">&larr; &rarr; next fight</span></div>
+${b.pre ? sec("Before the pull") + fl(b.pre.map(esc)) : ""}
+${sec("Mechanics", pad(b.ab.length))}
+<div>${b.ab.map(a => `<article class="ab" data-who="${a[3]}"><span class="tg">${WHO[a[3]]}</span><div><h3>${esc(a[0])}</h3><p class="what">${esc(a[1])}</p></div><p class="do"><span>${esc(a[2])}</span></p></article>`).join("")}</div>
+${b.dia ? sec("Positioning", "Schematic, not to scale") + dia(b.dia) : ""}
+${sec("Assignments", "Team " + team)}${w ? `<div class="note"><p class="lab">Roster gap</p>${esc(w)}</div>` : ""}
+<div>${b.as.map(a => `<div class="row"><div class="l">${esc(a[0])}</div><div class="whos">${names(a[1]).map(chip).join("")}</div></div>`).join("")}</div>
+${sec("Role calls")}<div class="roles">${["T","H","D"].map(k => `<section class="role" data-who="${k}"><span class="tg">${WHO[k]}</span><ul>${b[k].map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>`).join("")}</div>
+${sec("Loose ends", pad(b.flags.length))}${fl(b.flags.map(esc))}
+<div class="bar" style="margin-top:36px">${prev ? `<a class="btn" href="${'#' + prev.id}">&larr; ${pad(prev.n)} ${esc(prev.name)}</a>` : ""}${next ? `<a class="btn" href="${'#' + next.id}">${pad(next.n)} ${esc(next.name)} &rarr;</a>` : `<a class="btn" href="#run-sheet">Back to the run sheet</a>`}</div>`;
+}
+
+function vMine(){
+  if (!me) return `<p class="lab">My jobs</p><h1>Who are you playing?</h1><p class="plan">Pick your team, then your toon up top. This page lists your job on every boss.</p>`;
+  const r = RMAP[me];
+  return `<p class="lab">Team ${team} / ${esc(r[2])} ${esc(r[1])}</p><h1>${esc(me)}</h1><p class="plan">Your jobs, boss by boss.</p>
+${sec("Your night", "13 fights")}<div>${B.map(b => { const m = myRows(b); return `<div class="row"><div class="l"><a href="${'#' + b.id}" style="text-decoration:none"><span class="lab">${pad(b.n)}</span> &nbsp;<b>${esc(b.name)}</b></a></div><div>${m.length ? m.map(x => `<div><b>${esc(x[0])}</b></div>`).join("") : `<span class="small">No named job. Follow the ${WHO[myRole()].toLowerCase()} calls.</span>`}</div></div>`; }).join("")}</div>`;
+}
+
+function vRoster(){
+  const grp = t => { const rs = ROSTER.filter(r => r[3] === t); return [["T","Tanks"],["H","Healers"],["M","Melee"],["R","Ranged"]].map(g => { const x = rs.filter(r => r[4] === g[0]); return x.length ? `<p class="lab">${g[1]} / ${pad(x.length)}</p><div class="whos">${x.map(r => chip(r[0])).join("")}</div>` : ""; }).join(""); };
+  return `<p class="lab">From the Raid-Helper comp</p><h1>Roster</h1><p class="plan">Class colours. Hover a name for the spec.</p>
+${sec("Teams")}<div class="cols"><section><h3>Team 1</h3>${grp(1)}</section><section><h3>Team 2</h3>${grp(2)}</section><section><h3>Bench</h3>${grp(0)}</section></div>`;
+}
+
+function cur(){ let h = (location.hash || "#run-sheet").slice(1); return BY[h] || ["run-sheet","my-jobs","roster"].includes(h) ? h : "run-sheet"; }
+function render(){
+  const h = cur();
+  document.body.dataset.role = role;
+  document.querySelectorAll("[data-team]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.team === team)));
+  document.getElementById("me").innerHTML = `<option value="">everyone</option>` + [["T","Tanks"],["H","Healers"],["M","Melee"],["R","Ranged"]].map(g => `<optgroup label="${g[1]}">${ROSTER.filter(r => r[3] === team && r[4] === g[0]).map(r => `<option${r[0] === me ? " selected" : ""}>${esc(r[0])}</option>`).join("")}</optgroup>`).join("");
+  rail(h);
+  document.getElementById("view").innerHTML = BY[h] ? vBoss(BY[h]) : h === "my-jobs" ? vMine() : h === "roster" ? vRoster() : vHome();
+}
+function save(){ try { localStorage.setItem("hs-team", team); localStorage.setItem("hs-me", me); } catch (e) {} }
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-team]"); if (t) { team = +t.dataset.team; if (me && RMAP[me][3] !== team) me = ""; role = myRole(); save(); render(); return; }
+  const r = e.target.closest("[data-role]"); if (r) { role = r.dataset.role; render(); }
+});
+document.getElementById("me").addEventListener("change", e => { me = e.target.value; role = myRole(); save(); render(); });
+document.addEventListener("keydown", e => {
+  if (e.target.closest("select,input,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  const b = BY[cur()]; if (!b) return; const i = B.indexOf(b), n = e.key === "ArrowRight" ? B[i + 1] : e.key === "ArrowLeft" ? B[i - 1] : null;
+  if (n) location.hash = n.id;
+});
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+role = myRole(); render();
+</script>
+</body>
+</html>
