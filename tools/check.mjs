@@ -1,9 +1,11 @@
 // Checks the built site: every local link, script, stylesheet, image and anchor target exists; every page has a
-// lang, a viewport and (unless noindex) a canonical URL and an og:image that exists. No network. Exit 1 on any miss.
+// lang, a viewport and (unless noindex) a canonical URL and an og:image that exists; every WoW icon a page names is in
+// assets/wow/icons. No network. Exit 1 on any miss.
 //   node tools/check.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { namedIcons, iconDir } from './wow-icons.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const skipDirs = new Set(['.git', 'node_modules', 'src', 'tools', '.github', '.claude', '.21st']);
@@ -36,6 +38,9 @@ const css = fs.readFileSync(path.join(root, 'assets/css/brand.css'), 'utf8');
 for (const m of css.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
   const u = m[1]; if (/^(https?:|data:)/.test(u)) continue;
   if (!fs.existsSync(path.join(root, u.replace(/[?#].*$/, '')))) problems.push(`brand.css: ${u} does not exist`);
+}
+for (const [name, page] of namedIcons()) {
+  if (!fs.existsSync(path.join(iconDir, name + '.jpg'))) problems.push(`/${page}: WoW icon ${name} is not in assets/wow/icons (run node tools/wow-icons.mjs)`);
 }
 if (problems.length) { problems.forEach((p) => console.error(p)); process.exit(1); }
 console.log(`check: ${pages.length} pages, all links, anchors, assets and og images resolve`);

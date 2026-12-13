@@ -27,7 +27,9 @@
    Gold means "this is yours" or "you are here", plus the one page title. One muted red is kept for warnings. Class colours appear only on player names.
    Hard corners and hairline rows, no cards, no glows, no gradients. Labels are sentence case, never all caps.
    App shell (v3): a sidebar on desktop; a top bar and a bottom tab bar on phones. Search, the character picker and the
-   fight list are native <dialog>s. Solid near-white means "picked" or "done"; gold stays for "yours" and "here". */
+   fight list are native <dialog>s. Solid near-white means "picked" or "done"; gold stays for "yours" and "here".
+   Icons (v4): WoW's own icons for bosses, abilities, jobs, classes and roles, square with a hairline edge like the game's
+   action bars. They come from /assets/wow/icons (tools/wow-icons.mjs). Tabler line icons stay for plain controls only. */
 :root{
   --bg:#0d0c0b; --panel:#181715; --panel2:#22201d; --ink:#ebe8e0; --dim:#9b978d; --rule:#2b2926; --line:#4a4640;
   --gold:#e9bb4a; --gold-dim:#6e5c2b; --warn:#e0705e;
@@ -51,19 +53,26 @@ main:focus{outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:absolute;left:8px;top:-80px;z-index:50;padding:10px 14px;background:var(--ink);color:var(--bg);font-weight:600}
 .skip:focus{top:8px}
+.wi{flex:none;display:inline-block;vertical-align:middle;border:1px solid var(--line);background:var(--panel)}
+.wi.rd{border-radius:50%}
+.lab .wi,.tg .wi{margin-right:8px;vertical-align:-4px}
 
 /* ---- shell ---- */
 .app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
 #side{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--rule)}
-.brand{display:block;padding:18px 16px 14px;text-decoration:none;color:var(--ink);font:400 22px/1.1 var(--disp);letter-spacing:.01em}
-.brand span{display:block;margin-top:6px;font:600 12.5px/1.3 var(--sans);letter-spacing:.01em;color:var(--dim)}
+.brand{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;padding:16px 14px 14px;text-decoration:none;color:var(--ink);font:400 22px/1.1 var(--disp);letter-spacing:.01em}
+.brand .wi{grid-row:1/3}
+.brand b{font-weight:400}
+.brand span{display:block;margin-top:4px;font:600 12.5px/1.3 var(--sans);letter-spacing:.01em;color:var(--dim)}
 .ctl{display:grid;gap:8px;padding:0 12px 14px;border-bottom:1px solid var(--rule)}
-.idb{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1px 10px;width:100%;min-height:56px;padding:8px 12px;border:1px solid var(--line);background:var(--panel);text-align:left;cursor:pointer}
+.idb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1px 10px;width:100%;min-height:56px;padding:8px 12px 8px 10px;border:1px solid var(--line);background:var(--panel);text-align:left;cursor:pointer}
 .idb:hover{background:var(--panel2)}
-.idb .nm{grid-column:1;font:600 15.5px/1.25 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.idb .go{grid-column:2;grid-row:1/3;font:600 12.5px/1 var(--sans);color:var(--dim)}
+.idb .wi{grid-row:1/3}
+.idb .lab{grid-column:2}
+.idb .nm{grid-column:2;font:600 15.5px/1.25 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idb .go{grid-column:3;grid-row:1/3;font:600 12.5px/1 var(--sans);color:var(--dim)}
 .seg{display:flex;border:1px solid var(--line)}
-.seg button{flex:1;min-height:40px;padding:0 14px;border:0;border-left:1px solid var(--line);background:none;color:var(--dim);font:600 13px/1 var(--sans);white-space:nowrap;cursor:pointer}
+.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border:0;border-left:1px solid var(--line);background:none;color:var(--dim);font:600 13px/1 var(--sans);white-space:nowrap;cursor:pointer}
 .seg button:first-child{border-left:0}
 .seg button:hover{color:var(--ink);background:var(--panel)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
@@ -77,6 +86,8 @@ kbd{font:600 11.5px/1 var(--sans);color:var(--dim);border:1px solid var(--line);
 .nav a .n{display:flex;align-items:center;font:600 12px/1 var(--sans);color:var(--dim);font-variant-numeric:tabular-nums}
 .nav a .n .ic{width:17px;height:17px}
 .nav a .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav a .t .wi{margin-right:10px;vertical-align:-5px}
+.nav a.down .wi{opacity:.45}
 .nav a:hover{background:var(--panel)}
 .nav a[aria-current="page"]{background:var(--panel);box-shadow:inset 2px 0 0 var(--gold);font-weight:600}
 .nav a[aria-current="page"] .n{color:var(--gold)}
@@ -120,6 +131,7 @@ p{max-width:66ch}
 .mine ul{list-style:none;margin:10px 0 0;padding:0}
 .mine li{font:600 19px/1.3 var(--sans);padding:9px 0;border-top:1px solid var(--rule)}
 .mine li.none{font:400 15.5px/1.5 var(--sans);color:var(--dim)}
+.mine li .wi{margin-right:12px;vertical-align:-7px}
 .mine li small{margin-left:10px;font:400 14.5px/1.4 var(--sans);color:var(--dim)}
 .mine .bar{margin:4px 0 10px}
 .hot{display:flex;gap:16px;align-items:baseline;border-bottom:1px solid var(--rule);padding:12px 0;margin-top:22px;font-size:14.5px;color:var(--dim);max-width:780px}
@@ -140,12 +152,18 @@ p{max-width:66ch}
 .ticks i.d{background:var(--ink)}
 .ticks i.n{background:var(--gold)}
 .next{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;border:1px solid var(--line);padding:14px 16px;margin-top:14px}
+.nx{display:flex;align-items:center;gap:14px;min-width:0}
 .next h3{margin:3px 0 0;font:400 25px/1.1 var(--disp);letter-spacing:.01em}
 .next .small{margin:4px 0 0}
 .prog>.small{margin:10px 0 0}
 
 .ab{display:grid;grid-template-columns:96px minmax(0,1.45fr) minmax(0,1fr);gap:6px 20px;padding:14px 0;border-bottom:1px solid var(--rule);transition:opacity .12s}
 .ab.hit{background:var(--panel);box-shadow:inset 2px 0 0 var(--gold);margin:0 -12px;padding-left:12px;padding-right:12px;opacity:1!important}
+.abn{display:flex;gap:14px;align-items:flex-start;min-width:0}
+.abn .wi{margin-top:2px}
+.jl{display:flex;gap:10px;align-items:flex-start}
+.jl .wi{margin-top:-1px}
+.jl>div,.jl>a{min-width:0}
 .tg{font:600 12.5px/1.8 var(--sans);letter-spacing:.01em;color:var(--dim);white-space:nowrap}
 .ab h3{margin:0;font:600 16.5px/1.35 var(--sans)}
 .ab .what{margin:2px 0 0;color:var(--dim);font-size:14.5px}
@@ -160,6 +178,7 @@ body[data-role="D"] .ab:not([data-who="D"]):not([data-who="A"]){opacity:.3}
 .row .l{color:var(--ink)}
 .whos{display:flex;flex-wrap:wrap;gap:4px 16px}
 .who{font-weight:600;white-space:nowrap}
+.who .wi{margin-right:6px;vertical-align:-3px}
 .who.me{color:var(--gold)!important;background:rgba(233,187,74,.14);padding:1px 7px;margin:-1px -7px}
 .note{border:1px solid var(--rule);border-left:2px solid var(--warn);padding:12px 14px;margin:14px 0 6px;max-width:780px;font-size:14.5px}
 .note .lab{color:var(--warn);margin-bottom:4px}
@@ -187,6 +206,8 @@ ol.fl a{color:var(--ink);text-underline-offset:3px}
 .fr .j b{margin-right:10px;font:600 12.5px/1 var(--sans);letter-spacing:.01em;color:var(--gold)}
 .fr:hover{background:var(--panel)}
 .fr.down h3{color:var(--dim)}
+.fr.down .wi{opacity:.45}
+.bh .wi{width:clamp(48px,6.4vw,64px);height:auto;aspect-ratio:1}
 .fr.next-up{box-shadow:inset 2px 0 0 var(--gold)}
 @media (max-width:700px){.fr{grid-template-columns:28px 36px minmax(0,1fr)}.fr .p{grid-column:3}.bh{gap:14px}}
 
@@ -216,6 +237,7 @@ ol.fl a{color:var(--ink);text-underline-offset:3px}
 .map text.menm{fill:var(--gold);font-weight:600}
 .map text.mvt{font-size:11px}
 .boss circle{fill:var(--ink)}
+.boss.pic circle{fill:none;stroke:var(--ink);stroke-width:2}
 .cone{fill:rgba(224,112,94,.2);stroke:var(--warn);stroke-width:1}
 .zone{fill:rgba(224,112,94,.1);stroke:var(--warn);stroke-width:1.2;stroke-dasharray:4 4}
 .aura{fill:none;stroke:var(--dim);stroke-width:1;stroke-dasharray:2 5}
@@ -223,14 +245,13 @@ ol.fl a{color:var(--ink);text-underline-offset:3px}
 .map marker path{fill:var(--ink)}
 .addm{fill:none;stroke:var(--dim);stroke-width:1.5}
 .ptm{fill:var(--dim)}
-.tk circle{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}
-.tk .gl{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.tk.you circle{fill:rgba(233,187,74,.2);stroke:var(--gold);stroke-width:2}
-.tk.you .gl{stroke:var(--gold)}
+.tk circle{fill:none;stroke:var(--ink);stroke-width:1.5}
+.tk.you circle{stroke:var(--gold);stroke-width:3}
 .tk.you text.tl{fill:var(--gold)}
 .mapkey{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:10px 0 0;padding:0;font-size:13px;color:var(--dim)}
 .mapkey li{display:flex;align-items:center;gap:7px}
 .mapkey svg{width:22px;height:22px}
+.mapkey .youk{width:20px;height:20px;border:3px solid var(--gold);border-radius:50%}
 .roles.pos{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px}
 .roles.pos p{margin:6px 0 0;font-size:14.5px;max-width:none}
 @media (max-width:760px){.roles.pos{grid-template-columns:minmax(0,1fr)}}
@@ -274,6 +295,7 @@ dialog::backdrop{background:rgba(0,0,0,.68)}
 .pg-h{padding:12px 16px 6px}
 .opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;min-height:44px;padding:6px 16px;cursor:pointer}
 .opt .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt .t .wi{margin-right:12px;vertical-align:-7px}
 .opt .s{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
 .opt[aria-selected="true"]{background:var(--panel);box-shadow:inset 2px 0 0 var(--gold)}
 .none-msg{margin:0;padding:22px 16px;color:var(--dim)}
@@ -282,11 +304,12 @@ dialog::backdrop{background:rgba(0,0,0,.68)}
 .dbar input{min-width:0;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:0;background:var(--panel);color:var(--ink);font:500 16px var(--sans)}
 .wg{padding:16px 16px 6px}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:6px;padding:0 16px}
-.wgrid.top{padding-top:14px}
-.wb{display:block;width:100%;min-height:52px;padding:8px 12px;border:1px solid var(--rule);background:none;text-align:left;cursor:pointer}
+.wgrid.top{padding-top:14px;grid-template-columns:1fr}
+.wb{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 10px;border:1px solid var(--rule);background:none;text-align:left;cursor:pointer}
 .wb:hover{background:var(--panel);border-color:var(--line)}
+.wb>span{display:block;min-width:0}
 .wb b{display:block;font:600 15px/1.25 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wb span{display:block;font-size:12.5px;color:var(--dim)}
+.wb small{display:block;font-size:12.5px;color:var(--dim)}
 .wb[aria-pressed="true"]{background:var(--panel);border-color:var(--gold)}
 
 /* ---- toasts ---- */
@@ -301,7 +324,8 @@ dialog::backdrop{background:rgba(0,0,0,.68)}
   .app{display:block}
   #side{display:none}
   .mtop{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;height:var(--bar);padding:0 4px 0 16px;background:var(--bg);border-bottom:1px solid var(--rule)}
-  .mtop .brand{padding:0;margin-right:auto;font-size:19px;white-space:nowrap}
+  .mtop .brand{display:flex;gap:10px;padding:0;margin-right:auto;font-size:19px;white-space:nowrap}
+  .idc .wi{margin:0 7px 0 -3px;vertical-align:-5px}
   .idc{min-width:0;max-width:46vw;min-height:36px;padding:0 10px;border:1px solid var(--line);background:var(--panel);font:600 13.5px/1 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
   main{padding:22px 16px calc(var(--tabs) + 48px + env(safe-area-inset-bottom))}
   .fbar{top:var(--bar);margin:-22px -16px 20px;padding:0 0 0 2px}
@@ -309,6 +333,8 @@ dialog::backdrop{background:rgba(0,0,0,.68)}
   .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
   .tabs a,.tabs button{display:grid;justify-items:center;align-content:center;gap:5px;height:var(--tabs);padding:0;border:0;background:none;color:var(--dim);text-decoration:none;font:600 11.5px/1 var(--sans);cursor:pointer}
   .tabs [aria-current]{color:var(--ink);box-shadow:inset 0 2px 0 var(--gold)}
+  .tabs .wi{opacity:.6}
+  .tabs [aria-current] .wi{opacity:1}
   .tabs :focus-visible{outline-offset:-3px}
   #toasts{left:12px;right:12px;bottom:calc(var(--tabs) + 12px + env(safe-area-inset-bottom));justify-items:stretch}
   .toast{max-width:none}
@@ -324,13 +350,13 @@ dialog::backdrop{background:rgba(0,0,0,.68)}
 <a class="skip" href="#view">Skip to the sheet</a>
 <div class="app" id="run-sheet">
   <aside id="side" aria-label="Raid sheet">
-    <a class="brand" href="#run-sheet">Hyjal Summit<span id="wk">Raid night</span></a>
+    <a class="brand" href="#run-sheet"><img class="wi" src="/assets/wow/icons/achievement_zone_mount-hyjal.jpg" width="40" height="40" alt=""><b>Hyjal Summit</b><span id="wk">Raid night</span></a>
     <div class="ctl" id="ctl"></div>
     <nav id="rail" class="nav" aria-label="Pages and fights"></nav>
   </aside>
   <div>
     <header class="mtop">
-      <a class="brand" href="#run-sheet">Hyjal Summit</a>
+      <a class="brand" href="#run-sheet"><img class="wi" src="/assets/wow/icons/achievement_zone_mount-hyjal.jpg" width="28" height="28" alt=""><b>Hyjal Summit</b></a>
       <button type="button" class="idc" id="idc" data-act="who">Team 1</button>
       <button type="button" class="ib" data-act="pal" data-ic="search" aria-label="Search fights, mechanics and players"></button>
     </header>
@@ -388,35 +414,35 @@ const PINS = {1:{MT:["Zev Zev"]}, 2:{MT:["Seven Starblade"]}};
    first: who wins a tie. miss: what to tell the raid lead when the roster cannot fill it. */
 const TANKS = {"Warrior/Protection":3,"Druid/Guardian":3,"Paladin/Protection":2.6,"Druid/Feral":2.2,"Warrior/Arms":1.6,"Warrior/Fury":1.5,"Paladin/Retribution":1.4,"Shaman/Enhancement":1};
 const CAP = {
-bossTank:{label:"Boss tank", pool:"T", rule:"Real tanks first. Warrior or bear for the heavy physical hits, paladin against magic, then a DPS in tank gear.", fit:TANKS, miss:"Pull a tank off the bench or have an off-spec ready."},
-swapTank:{label:"Second tank", pool:"T", rule:"Anyone with a taunt who lives through the swap: real tank, then bear, then a shield warrior.", fit:TANKS, miss:"Needs a second player with a taunt and tank gear."},
-addTank:{label:"Add tank", pool:"T", rule:"The guide wants a Protection Paladin on treants for Consecration. The tier lists rank bear first for adds and say Consecration only hits four at full strength. Either beats a warrior.", fit:{"Paladin/Protection":3,"Druid/Guardian":3,"Druid/Feral":2.4,"Warrior/Protection":2.2,"Paladin/Retribution":1.6,"Warrior/Arms":1.5,"Warrior/Fury":1.4}, miss:"Adds will run loose without AoE threat."},
-kickTank:{label:"Kicking tank", pool:"T", rule:"A warrior. Tanks the target and interrupts it on the same button bar.", fit:{"Warrior/Protection":3,"Warrior/Arms":2.6,"Warrior/Fury":2.5,"Paladin/Protection":1,"Druid/Guardian":1,"Druid/Feral":1,"Paladin/Retribution":1}, miss:"No warrior to tank and kick. Put two dedicated kickers on this target."},
-starTank:{label:"Starsong tank", pool:"T", rule:"Any melee tank, or a warlock in stamina gear standing outside her aura.", fit:{"Warrior/Protection":3,"Druid/Guardian":3,"Paladin/Protection":2.9,"Druid/Feral":2,"Paladin/Retribution":1.7,"Warrior/Arms":1.6,"Warrior/Fury":1.5,"Warlock":1.5}, miss:"Needs a fourth tank or a warlock in stamina gear."},
-tankHeal:{label:"Tank healing", pool:"H", rule:"Holy Paladin first (Oath of Light), then Disc Priest and Resto Shaman, then Resto Druid, then Holy Priest. The last two are worth more on the raid.", fit:{"Paladin/Holy":3,"Shaman/Restoration":2.5,"Priest/Discipline":2.5,"Druid/Restoration":2,"Priest/Holy":1.9}, miss:"Tank healing falls to raid healers."},
-tankDispel:{label:"Tank healer with a magic dispel", pool:"H", rule:"A healer who can also dispel magic off the tank: paladin (Cleanse) or priest (Dispel Magic).", fit:{"Paladin/Holy":3,"Priest/Holy":2.6,"Priest/Discipline":2.8}, miss:"No healer here can dispel magic. Assign a DPS priest or paladin to the tank."},
-raidHeal:{label:"Raid healing", pool:"H", rule:"Holy Priest and Resto Druid first: top of both tier lists, and the raid damage here is mostly DoTs they can heal on the move. Then Resto Shaman, then Paladin.", fit:{"Priest/Holy":3,"Druid/Restoration":3,"Shaman/Restoration":2.4,"Priest/Discipline":2.2,"Paladin/Holy":1.2}, miss:"Raid healing is short."},
-magic:{label:"Magic dispel", first:"D", rule:"Priests and paladins. A DPS with the dispel goes first so healers keep healing. A warlock's Felhunter can cover.", fit:{"Priest":3,"Paladin":3,"Warlock":1.5}, miss:"Only priests, paladins and a Felhunter dispel magic off friends."},
-curse:{label:"Curse removal", first:"D", rule:"Only mages and druids remove curses. Mage or Balance Druid first, then Resto Druid. A feral has to drop form for every cast.", fit:{"Mage":3,"Druid/Balance":3,"Druid/Restoration":2.5,"Druid/Feral":1.5}, miss:"Only mages and druids remove curses. A mage or a Balance Druid on this team fixes it."},
-disease:{label:"Disease cure", first:"D", rule:"Priest, paladin or shaman, with a single-target cure.", fit:{"Priest":3,"Paladin":3,"Shaman":3}, miss:"Druids, mages and the rest cannot cure disease."},
-poison:{label:"Poison cure", first:"D", rule:"Shaman, paladin or a druid out of form. DPS first: healers need the mana. A cat has to drop form.", fit:{"Druid":3,"Druid/Feral":1.5,"Druid/Guardian":1,"Shaman":3,"Paladin":3}, miss:"Priests cannot cure poison."},
-kick:{label:"Interrupt", pool:"D", rule:"Shaman (Earth Shock: 6 sec, 20 yards), rogue (Kick: 10 sec), warrior (Pummel: 10 sec). Mage and Felhunter are 30-sec backups. Hunters and paladins have none.", fit:{"Shaman":3,"Rogue":3,"Warrior":2.8,"Mage":2,"Warlock":1.5}, miss:"Needs rogues, warriors or shamans."},
-stun:{label:"Stun", pool:"D", rule:"Rogues and paladins (Hammer of Justice). A Protection Warrior has Concussion Blow and a druid can Bash, but only in bear form. Hunters have no stun.", fit:{"Rogue":3,"Paladin":3,"Warrior/Protection":2,"Druid/Feral":1.5}, miss:"Short on stuns."},
-slow:{label:"Slows and traps", pool:"D", rule:"Hunter (traps, Concussive Shot), mage, then shaman (Frost Shock, Earthbind).", fit:{"Hunter":3,"Mage":3,"Shaman":2.5,"Warrior":2,"Rogue":2,"Warlock/Affliction":2}, miss:"Short on slows."},
-kite:{label:"Kiter", pool:"D", rule:"A hunter: slows, range and threat on demand. Then a mage or a shaman.", fit:{"Hunter":3,"Mage":2.6,"Shaman/Elemental":2.2,"Shaman/Enhancement":2}, miss:"No natural kiter. Use the stun chain instead."},
-tranq:{label:"Tranquilizing Shot", pool:"D", rule:"A hunter who has learned it. The book drops from Tracker Stillwind. 20-sec cooldown, and no other class removes an enrage.", fit:{"Hunter":3}, miss:"No hunter, no Tranq Shot."},
-purge:{label:"Purge", rule:"Shaman (Purge) or priest (Dispel Magic on an enemy). DPS first.", first:"D", fit:{"Shaman":3,"Priest":3}, miss:"Nobody can strip buffs off the boss."},
-ground:{label:"Grounding Totem", pool:"HD", rule:"Party-only: the shaman has to be in the tank's group. Melee shamans first, they already stand there.", fit:{"Shaman/Enhancement":3,"Shaman/Restoration":2.8,"Shaman/Elemental":2.6}, miss:"No shaman: the tank must stand alone for every Chain Lightning."},
-tremor:{label:"Tremor Totem", pool:"HD", rule:"Any shaman, but it only covers the shaman's own party. Spread shamans across groups.", fit:{"Shaman":3}, miss:"No shaman: magic dispels and Fear Ward have to cover the fear."},
-fearward:{label:"Fear Ward", pool:"HD", rule:"Any priest. One warded target each, 3-min cooldown, so ward the tanks.", fit:{"Priest":3}, miss:"No priest: Tremor Totem in the tank group instead."},
-pcleanse:{label:"Poison Cleansing Totem", pool:"HD", rule:"Any shaman, dropped at the stack point. Party-only, so it helps that shaman's group.", fit:{"Shaman":3}, miss:"No shaman: cure poison by hand."},
-nres:{label:"Nature resistance", pool:"HD", rule:"Hunter first: Aspect of the Wild gives more and costs no totem. A shaman's Nature Resistance Totem works too, but it may share a totem slot with Grounding.", fit:{"Hunter":3,"Shaman":2.5}, miss:"No Nature resistance buff."},
-hwrath:{label:"Holy Wrath", pool:"HD", rule:"Any paladin. In Forever it stuns undead in an area.", fit:{"Paladin":3}, miss:"No paladin: use traps, slows and single stuns."},
-aoe:{label:"Area damage", pool:"D", rule:"Mage, warlock, Enhancement Shaman and Fury Warrior first. Then Elemental Shaman, Combat rogue and Marksmanship or Beast Mastery hunters. Arms, Survival, Retribution and cat druids bring little.", fit:{"Mage":3,"Warlock":3,"Shaman/Enhancement":3,"Warrior/Fury":3,"Shaman/Elemental":2.5,"Rogue/Combat":2.5,"Hunter/Marksmanship":2.5,"Hunter/Beast Mastery":2.5,"Warrior/Arms":1.5,"Hunter/Survival":1.5,"Paladin/Retribution":1,"Druid/Feral":1,"Rogue":1}, miss:"Thin on AoE."},
-dot:{label:"Instant DoTs at range", pool:"D", rule:"Warlock, Shadow Priest and Balance Druid, then hunter (Serpent Sting) and Elemental Shaman (Flame Shock).", fit:{"Warlock":3,"Priest/Shadow":3,"Druid/Balance":3,"Hunter":2.5,"Shaman/Elemental":2.2,"Mage":2}, miss:"Few instant DoTs."},
-soak:{label:"Ranged soaker", pool:"D", rule:"Ranged DPS that live on their own: warlock, hunter, Elemental Shaman, mage.", fit:{"Warlock":3,"Hunter":3,"Shaman/Elemental":3,"Mage":3}, miss:"Not enough ranged DPS to soak."},
-swim:{label:"Pearl runner", pool:"D", rule:"Druids first (Aquatic Form), then anyone fast on their feet.", fit:{"Druid":3,"Rogue":2,"Shaman/Enhancement":2,"Warrior":1.5}, miss:"No fast swimmers."},
-pets:{label:"Pet pull", pool:"D", rule:"Hunters, then warlocks.", fit:{"Hunter":3,"Warlock":2}, miss:"No pets to pull with."}
+bossTank:{ico:"ability_warrior_defensivestance", label:"Boss tank", pool:"T", rule:"Real tanks first. Warrior or bear for the heavy physical hits, paladin against magic, then a DPS in tank gear.", fit:TANKS, miss:"Pull a tank off the bench or have an off-spec ready."},
+swapTank:{ico:"spell_nature_reincarnation", label:"Second tank", pool:"T", rule:"Anyone with a taunt who lives through the swap: real tank, then bear, then a shield warrior.", fit:TANKS, miss:"Needs a second player with a taunt and tank gear."},
+addTank:{ico:"spell_holy_innerfire", label:"Add tank", pool:"T", rule:"The guide wants a Protection Paladin on treants for Consecration. The tier lists rank bear first for adds and say Consecration only hits four at full strength. Either beats a warrior.", fit:{"Paladin/Protection":3,"Druid/Guardian":3,"Druid/Feral":2.4,"Warrior/Protection":2.2,"Paladin/Retribution":1.6,"Warrior/Arms":1.5,"Warrior/Fury":1.4}, miss:"Adds will run loose without AoE threat."},
+kickTank:{ico:"inv_gauntlets_04", label:"Kicking tank", pool:"T", rule:"A warrior. Tanks the target and interrupts it on the same button bar.", fit:{"Warrior/Protection":3,"Warrior/Arms":2.6,"Warrior/Fury":2.5,"Paladin/Protection":1,"Druid/Guardian":1,"Druid/Feral":1,"Paladin/Retribution":1}, miss:"No warrior to tank and kick. Put two dedicated kickers on this target."},
+starTank:{ico:"spell_nature_starfall", label:"Starsong tank", pool:"T", rule:"Any melee tank, or a warlock in stamina gear standing outside her aura.", fit:{"Warrior/Protection":3,"Druid/Guardian":3,"Paladin/Protection":2.9,"Druid/Feral":2,"Paladin/Retribution":1.7,"Warrior/Arms":1.6,"Warrior/Fury":1.5,"Warlock":1.5}, miss:"Needs a fourth tank or a warlock in stamina gear."},
+tankHeal:{ico:"spell_holy_flashheal", label:"Tank healing", pool:"H", rule:"Holy Paladin first (Oath of Light), then Disc Priest and Resto Shaman, then Resto Druid, then Holy Priest. The last two are worth more on the raid.", fit:{"Paladin/Holy":3,"Shaman/Restoration":2.5,"Priest/Discipline":2.5,"Druid/Restoration":2,"Priest/Holy":1.9}, miss:"Tank healing falls to raid healers."},
+tankDispel:{ico:"spell_holy_renew", label:"Tank healer with a magic dispel", pool:"H", rule:"A healer who can also dispel magic off the tank: paladin (Cleanse) or priest (Dispel Magic).", fit:{"Paladin/Holy":3,"Priest/Holy":2.6,"Priest/Discipline":2.8}, miss:"No healer here can dispel magic. Assign a DPS priest or paladin to the tank."},
+raidHeal:{ico:"spell_holy_prayerofhealing02", label:"Raid healing", pool:"H", rule:"Holy Priest and Resto Druid first: top of both tier lists, and the raid damage here is mostly DoTs they can heal on the move. Then Resto Shaman, then Paladin.", fit:{"Priest/Holy":3,"Druid/Restoration":3,"Shaman/Restoration":2.4,"Priest/Discipline":2.2,"Paladin/Holy":1.2}, miss:"Raid healing is short."},
+magic:{ico:"spell_holy_dispelmagic", label:"Magic dispel", first:"D", rule:"Priests and paladins. A DPS with the dispel goes first so healers keep healing. A warlock's Felhunter can cover.", fit:{"Priest":3,"Paladin":3,"Warlock":1.5}, miss:"Only priests, paladins and a Felhunter dispel magic off friends."},
+curse:{ico:"spell_nature_removecurse", label:"Curse removal", first:"D", rule:"Only mages and druids remove curses. Mage or Balance Druid first, then Resto Druid. A feral has to drop form for every cast.", fit:{"Mage":3,"Druid/Balance":3,"Druid/Restoration":2.5,"Druid/Feral":1.5}, miss:"Only mages and druids remove curses. A mage or a Balance Druid on this team fixes it."},
+disease:{ico:"spell_holy_nullifydisease", label:"Disease cure", first:"D", rule:"Priest, paladin or shaman, with a single-target cure.", fit:{"Priest":3,"Paladin":3,"Shaman":3}, miss:"Druids, mages and the rest cannot cure disease."},
+poison:{ico:"spell_nature_nullifypoison", label:"Poison cure", first:"D", rule:"Shaman, paladin or a druid out of form. DPS first: healers need the mana. A cat has to drop form.", fit:{"Druid":3,"Druid/Feral":1.5,"Druid/Guardian":1,"Shaman":3,"Paladin":3}, miss:"Priests cannot cure poison."},
+kick:{ico:"ability_kick", label:"Interrupt", pool:"D", rule:"Shaman (Earth Shock: 6 sec, 20 yards), rogue (Kick: 10 sec), warrior (Pummel: 10 sec). Mage and Felhunter are 30-sec backups. Hunters and paladins have none.", fit:{"Shaman":3,"Rogue":3,"Warrior":2.8,"Mage":2,"Warlock":1.5}, miss:"Needs rogues, warriors or shamans."},
+stun:{ico:"ability_rogue_kidneyshot", label:"Stun", pool:"D", rule:"Rogues and paladins (Hammer of Justice). A Protection Warrior has Concussion Blow and a druid can Bash, but only in bear form. Hunters have no stun.", fit:{"Rogue":3,"Paladin":3,"Warrior/Protection":2,"Druid/Feral":1.5}, miss:"Short on stuns."},
+slow:{ico:"spell_frost_chainsofice", label:"Slows and traps", pool:"D", rule:"Hunter (traps, Concussive Shot), mage, then shaman (Frost Shock, Earthbind).", fit:{"Hunter":3,"Mage":3,"Shaman":2.5,"Warrior":2,"Rogue":2,"Warlock/Affliction":2}, miss:"Short on slows."},
+kite:{ico:"ability_mount_jungletiger", label:"Kiter", pool:"D", rule:"A hunter: slows, range and threat on demand. Then a mage or a shaman.", fit:{"Hunter":3,"Mage":2.6,"Shaman/Elemental":2.2,"Shaman/Enhancement":2}, miss:"No natural kiter. Use the stun chain instead."},
+tranq:{ico:"spell_nature_drowsy", label:"Tranquilizing Shot", pool:"D", rule:"A hunter who has learned it. The book drops from Tracker Stillwind. 20-sec cooldown, and no other class removes an enrage.", fit:{"Hunter":3}, miss:"No hunter, no Tranq Shot."},
+purge:{ico:"spell_nature_purge", label:"Purge", rule:"Shaman (Purge) or priest (Dispel Magic on an enemy). DPS first.", first:"D", fit:{"Shaman":3,"Priest":3}, miss:"Nobody can strip buffs off the boss."},
+ground:{ico:"spell_nature_groundingtotem", label:"Grounding Totem", pool:"HD", rule:"Party-only: the shaman has to be in the tank's group. Melee shamans first, they already stand there.", fit:{"Shaman/Enhancement":3,"Shaman/Restoration":2.8,"Shaman/Elemental":2.6}, miss:"No shaman: the tank must stand alone for every Chain Lightning."},
+tremor:{ico:"spell_nature_tremortotem", label:"Tremor Totem", pool:"HD", rule:"Any shaman, but it only covers the shaman's own party. Spread shamans across groups.", fit:{"Shaman":3}, miss:"No shaman: magic dispels and Fear Ward have to cover the fear."},
+fearward:{ico:"spell_holy_excorcism", label:"Fear Ward", pool:"HD", rule:"Any priest. One warded target each, 3-min cooldown, so ward the tanks.", fit:{"Priest":3}, miss:"No priest: Tremor Totem in the tank group instead."},
+pcleanse:{ico:"spell_nature_poisoncleansingtotem", label:"Poison Cleansing Totem", pool:"HD", rule:"Any shaman, dropped at the stack point. Party-only, so it helps that shaman's group.", fit:{"Shaman":3}, miss:"No shaman: cure poison by hand."},
+nres:{ico:"spell_nature_protectionformnature", label:"Nature resistance", pool:"HD", rule:"Hunter first: Aspect of the Wild gives more and costs no totem. A shaman's Nature Resistance Totem works too, but it may share a totem slot with Grounding.", fit:{"Hunter":3,"Shaman":2.5}, miss:"No Nature resistance buff."},
+hwrath:{ico:"spell_holy_excorcism_02", label:"Holy Wrath", pool:"HD", rule:"Any paladin. In Forever it stuns undead in an area.", fit:{"Paladin":3}, miss:"No paladin: use traps, slows and single stuns."},
+aoe:{ico:"spell_frost_icestorm", label:"Area damage", pool:"D", rule:"Mage, warlock, Enhancement Shaman and Fury Warrior first. Then Elemental Shaman, Combat rogue and Marksmanship or Beast Mastery hunters. Arms, Survival, Retribution and cat druids bring little.", fit:{"Mage":3,"Warlock":3,"Shaman/Enhancement":3,"Warrior/Fury":3,"Shaman/Elemental":2.5,"Rogue/Combat":2.5,"Hunter/Marksmanship":2.5,"Hunter/Beast Mastery":2.5,"Warrior/Arms":1.5,"Hunter/Survival":1.5,"Paladin/Retribution":1,"Druid/Feral":1,"Rogue":1}, miss:"Thin on AoE."},
+dot:{ico:"spell_shadow_abominationexplosion", label:"Instant DoTs at range", pool:"D", rule:"Warlock, Shadow Priest and Balance Druid, then hunter (Serpent Sting) and Elemental Shaman (Flame Shock).", fit:{"Warlock":3,"Priest/Shadow":3,"Druid/Balance":3,"Hunter":2.5,"Shaman/Elemental":2.2,"Mage":2}, miss:"Few instant DoTs."},
+soak:{ico:"inv_weapon_bow_07", label:"Ranged soaker", pool:"D", rule:"Ranged DPS that live on their own: warlock, hunter, Elemental Shaman, mage.", fit:{"Warlock":3,"Hunter":3,"Shaman/Elemental":3,"Mage":3}, miss:"Not enough ranged DPS to soak."},
+swim:{ico:"ability_druid_aquaticform", label:"Pearl runner", pool:"D", rule:"Druids first (Aquatic Form), then anyone fast on their feet.", fit:{"Druid":3,"Rogue":2,"Shaman/Enhancement":2,"Warrior":1.5}, miss:"No fast swimmers."},
+pets:{ico:"ability_hunter_beastcall", label:"Pet pull", pool:"D", rule:"Hunters, then warlocks.", fit:{"Hunter":3,"Warlock":2}, miss:"No pets to pull with."}
 };
 const COVER = ["bossTank","addTank","tankHeal","raidHeal","magic","curse","disease","poison","kick","stun","slow","tranq","ground","hwrath","aoe"];
 
@@ -425,16 +451,16 @@ const TK = (mt, ot, cap) => [["MT", mt, "bossTank", 1, {g:"t"}], ["OT", ot, cap 
 const HL = (nT, tLabel, rLabel) => [["H_T", tLabel || "Tank healers", "tankHeal", nT, {g:"h"}], ["H_R", rLabel || "Raid healers", "raidHeal", 9, {g:"h"}]];
 
 const B = [
-{id:"bandalar",n:1,name:"Bandalar",sub:"Summit Guardian",wing:"Entrance",ts:83,
+{id:"bandalar",ico:"inv_sword_1h_nature_d_01",n:1,name:"Bandalar",sub:"Summit Guardian",wing:"Entrance",ts:83,
  line:"MT faces him away. Healers and melee stack behind him, ranged a bit further back. Dispel roots fast, then marked players run out to the sides.",
  hot:"Dec 10: boss and treants have 20% less HP. Thorns Aura hits 15% softer.",
  hp:"Light. Two on the tanks, two on the raid. The spike is Heaven's Wrath right after roots.",
  pos:{T:"MT in front of him on the far side. OT on his flank with the treants, never in his front.",H:"In melee range right behind the boss. Treants aggro you first and that makes the pickup easy.",M:"Right behind the boss with the healers.",R:"Behind the melee stack, further back on the platform."},
- ab:[["Wild Slash","Frontal cone, Nature damage.","MT faces him away from the raid.","T"],
-  ["Force of Nature","Treants walk at the raid.","OT picks them up and parks them under the boss, off to his side. Raid AoEs them down.","T"],
-  ["Entangling Roots","Roots 5 players for 9 sec. Magic.","Dispel at once. Heaven's Wrath always follows.","H"],
-  ["Heaven's Wrath","Three players blow up after 6 sec and hit anyone within 10 yards.","Marked? Run out to the left or right, and not onto another marked player.","A"],
-  ["Thorns Aura","Melee eat damage on every swing.","Healers struggling? Melee ease off for a moment.","D"]],
+ ab:[["Wild Slash","Frontal cone, Nature damage.","MT faces him away from the raid.","T","inv_sword_1h_nature_d_01"],
+  ["Force of Nature","Treants walk at the raid.","OT picks them up and parks them under the boss, off to his side. Raid AoEs them down.","T","ability_druid_forceofnature"],
+  ["Entangling Roots","Roots 5 players for 9 sec. Magic.","Dispel at once. Heaven's Wrath always follows.","H","spell_nature_stranglevines"],
+  ["Heaven's Wrath","Three players blow up after 6 sec and hit anyone within 10 yards.","Marked? Run out to the left or right, and not onto another marked player.","A","ability_vehicle_electrocharge"],
+  ["Thorns Aura","Melee eat damage on every swing.","Healers struggling? Melee ease off for a moment.","D","spell_nature_thorns"]],
  T:["MT: boss faced away, always.","OT: treants go under the boss on his flank. Never drag them through his front."],
  H:["Stand in melee range. Treants come to you first and the OT scoops them off you.","Roots are a magic dispel. Clear them before Heaven's Wrath goes off."],
  D:["AoE the treants down on the boss.","Heaven's Wrath on you: out to the side, now.","Ranged sit a little further back than the melee stack."],
@@ -442,18 +468,18 @@ const B = [
  maps:[{title:"Whole fight",alt:"Boss near the far side facing away, main tank in front, healers and melee stacked behind, ranged further back, marked players run left and right.",items:[["ring",300,195,170],["cone",300,150,0,78,"Wild Slash"],["boss",300,150,"Bandalar"],["T",300,84,"Main tank",["MT"],"r"],["add",364,170,"Treants"],["T",420,148,"Off-tank",["OT"],"r"],["H",258,222,"Healers",["H_T","H_R"]],["M",342,222,"Melee"],["R",300,318,"Ranged"],["mv",226,280,118,280,"Heaven's Wrath: out"],["mv",374,280,482,280,"Heaven's Wrath: out"]]}],
  flags:["Clean kill is about 3 minutes.","Thorns Aura comes from the first-clear sources. The newer guide does not mention it."]},
 
-{id:"gloomlurker",n:2,name:"Old Gloomlurker",wing:"Undergrove",ts:891,
+{id:"gloomlurker",ico:"ability_vanish",n:2,name:"Old Gloomlurker",wing:"Undergrove",ts:891,
  line:"Both tanks on the boss, Foglurker parked beside him and never hit. When he casts Beseech the Mists, fan out, find the Horror and kill it.",
  hot:"Dec 10: Mist-Forgotten Horrors have 25% less HP. Gruesome Wail hits 10% softer.",
  hp:"Steady, with spikes while a Horror channels. Two on the tanks. Raid healers move with the DPS when they fan out.",
  pos:{T:"Both tanks in front of the boss. Foglurker sits right next to him.",H:"Tight behind the boss with the ranged. You can only see 24 yards.",M:"Right behind the boss.",R:"Tight behind the melee. Fan out only on Beseech the Mists."},
  pre:["The boss and the Foglurker patrol in stealth. Tanks go in first and grab both. A loose one kills a non-tank on the pull.","You can only see 24 yards in the fog. Call what you see.","Trash in the Undergrove starts stealthed."],
- ab:[["Foglurker","An add that patrols with the boss.","OT finds it and drags it to the boss. Nobody attacks it. Ever.","T"],
-  ["Mournful Blow","Knocks the boss's target back and drops their threat to zero.","Both tanks stay first and second on threat so he never runs off.","T"],
-  ["Beseech the Mists","3-sec cast about 30 sec in, then every 40 to 45 sec. Summons a Mist-Forgotten Horror somewhere within 50 yards.","On the cast, fan out in a full circle around the boss and call it when you find it.","A"],
-  ["Writhing Agony","The Horror stands still and channels raid-wide damage until it dies.","Everyone swaps and burns it. Then back to the boss.","D"],
-  ["Renewing Fog","Heals 10% a second while the boss and a Horror are within 30 yards of each other.","The Horror cannot be moved. If it spawns close, the tanks walk the boss 30+ yards away.","T"],
-  ["Gruesome Wail","Physical damage to everyone near the boss.","Heal through it.","H"]],
+ ab:[["Foglurker","An add that patrols with the boss.","OT finds it and drags it to the boss. Nobody attacks it. Ever.","T","ability_stealth"],
+  ["Mournful Blow","Knocks the boss's target back and drops their threat to zero.","Both tanks stay first and second on threat so he never runs off.","T","ability_kick"],
+  ["Beseech the Mists","3-sec cast about 30 sec in, then every 40 to 45 sec. Summons a Mist-Forgotten Horror somewhere within 50 yards.","On the cast, fan out in a full circle around the boss and call it when you find it.","A","ability_vanish"],
+  ["Writhing Agony","The Horror stands still and channels raid-wide damage until it dies.","Everyone swaps and burns it. Then back to the boss.","D","spell_warlock_soulburn"],
+  ["Renewing Fog","Heals 10% a second while the boss and a Horror are within 30 yards of each other.","The Horror cannot be moved. If it spawns close, the tanks walk the boss 30+ yards away.","T","ability_monk_renewingmists"],
+  ["Gruesome Wail","Physical damage to everyone near the boss.","Heal through it.","H","spell_shadow_deathscream"]],
  T:["Pull fast: one tank on the boss, the other on the Foglurker.","Stay first and second on threat. Mournful Blow resets the top tank.","Horror within 30 yards of the boss? Walk the boss away from it."],
  H:["Two on the tanks at all times.","When DPS fan out for a Horror, raid healers go with them. You cannot heal what you cannot see."],
  D:["Never hit the Foglurker.","Beseech the Mists: spread to your clock position, find the Horror, call it, kill it.","Then straight back to the stack."],
@@ -461,18 +487,18 @@ const B = [
  maps:[{title:"Stack, then fan out on Beseech the Mists",alt:"Both tanks in front of the boss with the Foglurker beside him, raid stacked tight behind, arrows fanning out to find the Horror, which must stay 30 yards from the boss.",items:[["aura",300,195,128,"30 yards: no Horror inside this ring"],["boss",300,195,"Old Gloomlurker","a"],["T",232,172,"Main tank",["MT"],"l"],["T",232,224,"Second tank",["OT"],"l"],["add",300,138,"Foglurker"],["M",350,195,"Melee"],["R",398,168,"Ranged",null,"r"],["H",398,226,"Healers",["H_T","H_R"],"r"],["mv",442,138,526,74,"Fan out"],["mv",442,258,526,322,""],["mv",300,262,300,348,""],["mv",170,150,80,84,""],["mv",170,250,80,322,""],["zone",522,200,30,"Horror"]]}],
  flags:["Big change from last week. Shindigg and Hardaek tanked the adds and burned the boss. This guide, Joardee's sheet and Ctrl Alt Flex all kill the Horror, and the Horror cannot be dragged.","The written guide says Mournful Blow's threat reset is bugged and not working right now. Play as if it works.","The written guide offers a second way: one tank on the boss, leave the Foglurker, and the second tank escorts the DPS to each Horror.","The written guide calls Writhing Agony light damage. The video's own picture calls it huge. Kill it fast either way."]},
 
-{id:"gharalis",n:3,name:"Gharalis the Abyssal",wing:"Undergrove",ts:970,
+{id:"gharalis",ico:"ability_racial_cannibalize",n:3,name:"Gharalis the Abyssal",wing:"Undergrove",ts:970,
  line:"Three pearls wake him. Keep him out of the acid, wash Miasma off in the water, then burn Kathris's ghost to 40% inside 30 seconds.",
  hot:"Dec 10: Boiling Scream hits 10% softer up front and 20% softer on the DoT.",
  hp:"Raid healing. Boiling Scream and Miasma land on everyone at once, so priests and druids carry it. One healer per tank is enough.",
  pos:{T:"On the platform, walking him off the acid pools.",H:"Mid-platform, a short run from the water.",M:"Behind him, out of the acid.",R:"Loosely spread on the platform, near the water's edge."},
  pre:["He cannot be targeted until three pearls are brought up to the pedestals. They sit in the water around his platform.","From the first-clear run: fish packs guard the pearls and hit very hard. Hunters send pets to pull the fish away while the runners grab one pearl each, all at once.","A pearl only lasts about a minute, so no solo laps."],
- ab:[["Rotting Spit","First one about 9 sec in, then every 15 to 20 sec. Leaves acid pools.","Tank walks him off the pools when melee cannot reach him.","T"],
-  ["Boiling Scream","Right after the first Rotting Spit, then again as the debuff runs out. A hit plus a DoT on the whole raid.","The main raid damage. Raid CDs and heavy healing.","H"],
-  ["Reeking Miasma","Every 15 to 20 sec on 3 players. Hurts them and everyone near them.","Dip in the water to wash it off. Melee first.","A"],
-  ["Vicious Bite","Hits the tank about every 20 sec.","Taunt swap after each bite.","T"],
-  ["Kathris's ghost","At 0% she lands mid-platform for 30 sec. She only melees her tank.","Burn her to 40% and the fight ends.","D"],
-  ["Unstable Possession","Miss the 40% and she revives the croc. He deals 5% more and takes 20% more.","Kill him again, then burn her again.","D"]],
+ ab:[["Rotting Spit","First one about 9 sec in, then every 15 to 20 sec. Leaves acid pools.","Tank walks him off the pools when melee cannot reach him.","T","spell_yorsahj_bloodboil_purple"],
+  ["Boiling Scream","Right after the first Rotting Spit, then again as the debuff runs out. A hit plus a DoT on the whole raid.","The main raid damage. Raid CDs and heavy healing.","H","ability_ironmaidens_corruptedblood"],
+  ["Reeking Miasma","Every 15 to 20 sec on 3 players. Hurts them and everyone near them.","Dip in the water to wash it off. Melee first.","A","ability_creature_poison_01"],
+  ["Vicious Bite","Hits the tank about every 20 sec.","Taunt swap after each bite.","T","ability_racial_cannibalize"],
+  ["Kathris's ghost","At 0% she lands mid-platform for 30 sec. She only melees her tank.","Burn her to 40% and the fight ends.","D","ability_warlock_haunt"],
+  ["Unstable Possession","Miss the 40% and she revives the croc. He deals 5% more and takes 20% more.","Kill him again, then burn her again.","D","ui_darkshore_warfront_horde_banshee"]],
  T:["Keep him moving off the acid.","Taunt swap after each Vicious Bite.","The ghost lands mid-platform and only melees her tank. Pick her up at once."],
  H:["Boiling Scream plus Miasma is the pressure. Keep the raid topped.","Miasma cannot be dispelled. The water does it."],
  D:["Save CDs for the ghost: 30 seconds to take 60% of her health.","Miasma on you: into the water and back."],
@@ -480,21 +506,21 @@ const B = [
  maps:[{title:"Croc phase",alt:"Boss on a platform surrounded by water, tank in front moving him off acid, melee behind, healers and ranged near the water's edge.",note:"Drawn from the guide's description. It shows no picture for this fight.",items:[["ring",300,195,178],["ringd",300,195,128],["tx",300,34,"Water all round: washes Miasma off","d"],["boss",300,150,"Gharalis"],["T",300,86,"Tank",["MT","OT"],"r"],["zone",232,140,22,"Acid"],["zone",368,134,22,"Acid"],["pt",300,198,"Ghost lands here at 0%"],["M",300,248,"Melee"],["H",232,286,"Healers",["H_T","H_R"]],["R",368,286,"Ranged"],["mv",398,270,466,308,""],["tx",476,262,"Miasma: dip in,","d"],["tx",476,276,"come back","d"]]}],
  flags:["I could not read the written guide for this boss, so this page is the video plus last week's sources.","Ctrl Alt Flex said to stay out of the water. This guide and Shindigg both wash Miasma off in it.","Shindigg's raid got the ghost to about 50% in the first window."]},
 
-{id:"kathris",n:4,name:"Kathris the Haunted",wing:"Undergrove",ts:1067,
+{id:"kathris",ico:"ability_warlock_haunt",n:4,name:"Kathris the Haunted",wing:"Undergrove",ts:1067,
  line:"Kick Shriek, decurse Tortured Mind, drop Soul Rip in the called sector. Waves one and two die. Wave three gets CC'd while we burn her.",
  hot:"Nothing of her own on Dec 10. She only gets the raid-wide 25% melee cut.",
  hp:"Mixed. One steady healer per tank for the Shrouding Bolt swap. Haunt and any Phantasm that gets through hit the whole raid.",
  pos:{T:"Boss in the middle, faced away from the sectors. Drag her 15 to 20 yards into the next sector before each Soul Tether.",H:"On the sector side, behind the melee, clear of where Soul Rip gets dropped.",M:"Behind her. Max melee range during Soul Tether.",R:"On the sector side, loosely spread, ready to run to the called sector."},
  pre:["One of the harder fights in here. Missed kicks and missed decurses are what wipe it.","Sap and Mind Soothe skip most of the trash on the way in."],
- ab:[["Shriek","Kickable cast.","Two assigned kickers alternate. Never let one through.","D"],
-  ["Tortured Mind","Curse.","Decurse at once. Several decursers on it.","A"],
-  ["Shrouding Bolt","Shadow debuff on the tank.","Taunt swap after every cast.","T"],
-  ["Soul Tether","At 30%, 20% and 10% she teleports to the middle and channels. Aura of Fear hits anyone close.","Melee to max range. Hold DPS before each threshold until she is placed.","A"],
-  ["Soul Rip","Marked players each spawn a Phantasm that walks to her: 5, then 8, then 10.","Marked: run to this wave's sector. Close together, not on top of each other.","A"],
-  ["Fractured Soul","When Soul Rip ends, heavy shadow damage to that player and anyone next to them.","A couple of yards between marked players.","A"],
-  ["Phantasms, waves 1 and 2","They bunch up as they walk in.","Wait for the pack, Holy Wrath stuns it, everyone AoEs. They all die.","D"],
-  ["Phantasms, wave 3","Ten of them.","Drop them as far out as you can, tight together. CC them, ignore them, burn the boss.","D"],
-  ["Haunt","Raid-wide damage channel.","Last wave too close? Hold her at 10.5% and push under 10% during a Haunt. The tether waits for it to end.","A"]],
+ ab:[["Shriek","Kickable cast.","Two assigned kickers alternate. Never let one through.","D","spell_shadow_deathsembrace"],
+  ["Tortured Mind","Curse.","Decurse at once. Several decursers on it.","A","spell_shadow_possession"],
+  ["Shrouding Bolt","Shadow debuff on the tank.","Taunt swap after every cast.","T","spell_shadow_shadowbolt"],
+  ["Soul Tether","At 30%, 20% and 10% she teleports to the middle and channels. Aura of Fear hits anyone close.","Melee to max range. Hold DPS before each threshold until she is placed.","A","inv_shadowflame_orb"],
+  ["Soul Rip","Marked players each spawn a Phantasm that walks to her: 5, then 8, then 10.","Marked: run to this wave's sector. Close together, not on top of each other.","A","spell_shadow_haunting"],
+  ["Fractured Soul","When Soul Rip ends, heavy shadow damage to that player and anyone next to them.","A couple of yards between marked players.","A","inv_shadowflame_debuff"],
+  ["Phantasms, waves 1 and 2","They bunch up as they walk in.","Wait for the pack, Holy Wrath stuns it, everyone AoEs. They all die.","D","spell_shadow_raisedead"],
+  ["Phantasms, wave 3","Ten of them.","Drop them as far out as you can, tight together. CC them, ignore them, burn the boss.","D","spell_shadow_raisedead"],
+  ["Haunt","Raid-wide damage channel.","Last wave too close? Hold her at 10.5% and push under 10% during a Haunt. The tether waits for it to end.","A","ability_warlock_haunt"]],
  T:["Taunt swap after every Shrouding Bolt.","Before 30%, 20% and 10%: drag her 15 to 20 yards into the next sector so marked players have room."],
  H:["Tortured Mind is a curse: only mages and druids can take it off. Keep cursed players up until they do.","Phantasms that reach her hurt everyone. Brace if a pack slips through."],
  D:["Stick to the kick order.","Max melee range during Soul Tether or you get feared.","Soul Rip: your sector, a couple of yards apart.","Wave 3 is not a kill target. Burn the boss."],
@@ -502,18 +528,18 @@ const B = [
  maps:[{title:"Three sectors for Soul Rip",alt:"Boss in the middle facing east with the tank, three drop sectors on the west side: first wave south-west, second west, third far north-west.",items:[["ring",300,195,178],["ringd",318,195,52],["cone",318,195,90,52,""],["boss",318,195,"Kathris"],["T",404,195,"Tank",["MT","OT"],"r"],["zone",206,306,36,"1st: 5"],["zone",118,196,40,"2nd: 8"],["zone",176,80,44,"3rd: 10"],["mv",232,284,262,254,""],["mv",162,196,236,196,""],["mv",210,108,256,152,""],["M",282,160,"Melee",null,"a"],["R",336,96,"Ranged",null,"r"],["H",336,298,"Healers",["H_T","H_R"],"r"],["tx",472,326,"Waves 1 and 2: kill","d"],["tx",472,342,"Wave 3: far out, CC, ignore","d"]]}],
  flags:["I could not read the written guide for this boss, so numbers here come from the video.","The video counts 10 Phantasms in the third wave. Shindigg counted 11 or 12.","Last week's page called the fear range disputed. This guide's answer: max melee range during the channel is enough."]},
 
-{id:"anara",n:5,name:"Anara Chillwind",wing:"Southern Peaks",ts:505,
+{id:"anara",ico:"spell_nature_moonglow",n:5,name:"Anara Chillwind",wing:"Southern Peaks",ts:505,
  line:"Tank her on the inner ring facing in, raid in a line behind her. Marks go clockwise to get dispelled. After every Starfall the whole raid steps counterclockwise.",
  hot:"Dec 10: 20% less HP, Lunar Cascade and Singularity 20% softer, Starfall lands 0.5 sec later with a ground marker. Dec 11: Singularity and Starfall another 35% softer and resistable, Lunar Mark on 5 players instead of 6 and less often, Lunar Fire 2 sec more often.",
  hp:"Raid healing with burst dispels. Five Lunar Marks tick hard until they are dispelled, so priests and druids on the raid and every magic dispel on marks. One healer owns the tanks and the tank dispel.",
  pos:{T:"Just inside the inner ring, boss on its edge facing in toward the middle.",H:"Middle of the line behind her.",M:"Front of the line, right behind her.",R:"Back of the line."},
  pre:["Clear the trash around her first.","Snow giants in this wing hit very hard. Pull them one at a time."],
- ab:[["Lunar Fire, Umbral Fire","Cast on the current tank. Ticks on the whole raid every 4 sec until dispelled, then explodes within 20 yards.","Tank walks out as the cast starts. OT taunts when it lands. The tank's dispeller clears it once the tank is 20 yards out.","T"],
-  ["Lunar Mark","Phase 1. Heavy DoT on 5 players since the Dec 11 hotfix (the video still says 6). The dispel drops a Collapsing Star.","Marked: go clockwise out of the raid. Dispel fast. The DoT hurts more than the star.","A"],
-  ["Starfall","Stars land where players stood when the cast finished.","The moment the cast ends, the whole raid steps counterclockwise along the ring. Be generous.","A"],
-  ["Lunar Cascade","Raid-wide hit and three knockbacks, then the Umbral phase.","Top the raid, move in close to her, check there is no star behind you.","A"],
-  ["Umbral Mark","Phase 2. Only 3 players, but the dispel leaves a Black Hole, far deadlier than a star.","Carry it out. Dispel where it cuts nobody off. Get clear at once. The raid shuffles a little after each set.","A"],
-  ["Singularity","She teleports to the middle and casts. Heavy raid damage, then back to Lunar.","Nobody in the middle when it finishes. Touching her is death. Healthstones and pots here: new Lunar Marks overlap it.","A"]],
+ ab:[["Lunar Fire, Umbral Fire","Cast on the current tank. Ticks on the whole raid every 4 sec until dispelled, then explodes within 20 yards.","Tank walks out as the cast starts. OT taunts when it lands. The tank's dispeller clears it once the tank is 20 yards out.","T","spell_nature_starfall"],
+  ["Lunar Mark","Phase 1. Heavy DoT on 5 players since the Dec 11 hotfix (the video still says 6). The dispel drops a Collapsing Star.","Marked: go clockwise out of the raid. Dispel fast. The DoT hurts more than the star.","A","spell_nature_moonglow"],
+  ["Starfall","Stars land where players stood when the cast finished.","The moment the cast ends, the whole raid steps counterclockwise along the ring. Be generous.","A","ability_druid_starfall"],
+  ["Lunar Cascade","Raid-wide hit and three knockbacks, then the Umbral phase.","Top the raid, move in close to her, check there is no star behind you.","A","spell_arcane_starfire"],
+  ["Umbral Mark","Phase 2. Only 3 players, but the dispel leaves a Black Hole, far deadlier than a star.","Carry it out. Dispel where it cuts nobody off. Get clear at once. The raid shuffles a little after each set.","A","artifactability_balancedruid_newmoon"],
+  ["Singularity","She teleports to the middle and casts. Heavy raid damage, then back to Lunar.","Nobody in the middle when it finishes. Touching her is death. Healthstones and pots here: new Lunar Marks overlap it.","A","inv_engineering_90_blackhole"]],
  T:["Boss on the inner ring's edge, faced in.","Fire cast on you: start walking out now. Other tank taunts when it lands.","Stay in range of your dispeller."],
  H:["Marks get dispelled outside the raid only, and then at once.","Top everyone before Lunar Cascade.","Singularity into new Lunar Marks is the deadliest moment. Dispels first."],
  D:["Stack tight in the line so Starfall lands in one spot.","Marked: clockwise and out before the dispel.","After Starfall: step counterclockwise with everyone."],
@@ -521,22 +547,22 @@ const B = [
  maps:[{title:"Lunar phase (Umbral uses the same line)",h:410,alt:"Boss on the north-west edge of the inner ring facing the middle, raid in a line behind her going outward, marks carried clockwise toward the north, the raid stepping counterclockwise down the west side after each Starfall.",items:[["ring",300,205,195],["ringd",300,205,92],["cone",235,140,125,62,""],["boss",235,140,"Anara","r"],["T",268,176,"Tank",["MT","OT"],"r"],["M",207,114,"Melee",null,"l"],["H",184,92,"Healers",["H_T","H_R"],"l"],["R",161,70,"Ranged",null,"l"],["mv",190,52,292,22,""],["tx",176,36,"Marks: clockwise, then dispel","d","end"],["mv",140,138,112,212,""],["tx",100,180,"Starfall 1","d","end"],["mv",110,232,132,306,""],["tx",104,274,"2","d","end"],["mv",142,322,206,378,""],["tx",160,362,"3","d","end"],["mv",292,200,372,270,""],["tx",384,286,"Tank: out 20 yd, then dispel","d","start"],["tx",262,264,"Singularity: nobody here","w"]]}],
  flags:["Last week's dispute is settled for us. The guide and its written version agree: marks go clockwise, the raid steps counterclockwise after Starfall. Method's guide still rotates the other way, so the raid lead calls it out loud before the pull.","The written guide says a paladin tank does not need the dispeller in range. It gives no reason."]},
 
-{id:"minderel",n:6,name:"Elder Minderel",wing:"Southern Peaks",ts:635,
+{id:"minderel",ico:"inv_ability_eluneschosendruid_boundlessmoonlight",n:6,name:"Elder Minderel",wing:"Southern Peaks",ts:635,
  line:"Huntresses 30 yards apart either side of the Elder. Left one to 50%, swap, kill both. Only then heal Ala'ro to full to start the boss.",
  hot:"Dec 10: Elder Minderel and Ala'ro have 10% less HP. Moonfire hits 10% softer.",
  hp:"Split. Two tanks 30 yards apart, a friendly bear to top off on command, and Moonfire on the raid. Big single-target heals on the tanks and Ala'ro. Priests and druids on the raid.",
  pos:{T:"One huntress each, either side of the Elder, 30 yards apart. Tanks on the far side so the huntresses face away.",H:"Centre, behind the Elder, in range of both tanks and Ala'ro.",M:"On the left huntress first, behind her.",R:"Centre, between the two ice platforms, ready to turn on Druids of the Talon."},
- ab:[["Ala'ro","Friendly. Healing it to 100% starts phase 2, so we choose when.","Keep it alive but under full until both huntresses are dead.","H"],
-  ["Huntresses","Two of them. They buff allies near them. Lucent Beam drops on players.","One tank each, 30 yards apart. Step out of beams.","T"],
-  ["Lunar Rage","At 50% a huntress casts for 5 sec. It wrecks melee.","Start left. At 50% everyone swaps right. Tanks can step out too.","D"],
-  ["Blackthorne Sentinels","Run at the raid from the back corners.","Blow them up as they arrive.","D"],
-  ["Druid of the Talon","Spawns on the ice platforms and nukes Ala'ro. In phase 2 they run in and melee.","Ranged swap and kill on spawn.","D"],
-  ["Druid of the Claw","Far too dangerous to tank.","The kiter grabs it with slows. Once the kiter has threat, everyone finishes it. Or chain stuns and all swap.","D"],
-  ["Crystalize","Phase 2. Ala'ro stuns the boss and adds for 10 sec at a time.","Burn window.","D"],
-  ["Cyclone","Fires where the boss is facing, then comes back.","Out of the line. Tank moves him after the cast so the return misses.","A"],
-  ["Faerie Fire","On the boss tank.","OT taunts. Otherwise the OT picks up incoming adds.","T"],
-  ["Prismatic Affliction","Curse on 4 players with a 10-sec fuse.","Decurse at once.","A"],
-  ["Moonfire","Slow damage across the raid.","Heal through it.","H"]],
+ ab:[["Ala'ro","Friendly. Healing it to 100% starts phase 2, so we choose when.","Keep it alive but under full until both huntresses are dead.","H","spell_nature_healingtouch"],
+  ["Huntresses","Two of them. They buff allies near them. Lucent Beam drops on players.","One tank each, 30 yards apart. Step out of beams.","T","inv_weapon_glave_01"],
+  ["Lunar Rage","At 50% a huntress casts for 5 sec. It wrecks melee.","Start left. At 50% everyone swaps right. Tanks can step out too.","D","inv_ability_eluneschosendruid_boundlessmoonlight"],
+  ["Blackthorne Sentinels","Run at the raid from the back corners.","Blow them up as they arrive.","D","spell_nature_sentinal"],
+  ["Druid of the Talon","Spawns on the ice platforms and nukes Ala'ro. In phase 2 they run in and melee.","Ranged swap and kill on spawn.","D","spell_nature_ravenform"],
+  ["Druid of the Claw","Far too dangerous to tank.","The kiter grabs it with slows. Once the kiter has threat, everyone finishes it. Or chain stuns and all swap.","D","ability_racial_bearform"],
+  ["Crystalize","Phase 2. Ala'ro stuns the boss and adds for 10 sec at a time.","Burn window.","D","spell_frost_ice-shards"],
+  ["Cyclone","Fires where the boss is facing, then comes back.","Out of the line. Tank moves him after the cast so the return misses.","A","ability_druid_cyclone"],
+  ["Faerie Fire","On the boss tank.","OT taunts. Otherwise the OT picks up incoming adds.","T","spell_nature_faeriefire"],
+  ["Prismatic Affliction","Curse on 4 players with a 10-sec fuse.","Decurse at once.","A","spell_nature_wispsplodegreen"],
+  ["Moonfire","Slow damage across the raid.","Heal through it.","H","spell_nature_starfall"]],
  T:["Huntresses stay 30 yards apart. Step out of Lunar Rage.","Tanks never pick up the Druid of the Claw.","Phase 2: OT collects adds and taunts on Faerie Fire. MT turns the boss after each Cyclone."],
  H:["Ala'ro: alive, but not full, until the call.","Prismatic Affliction: the decursers have 10 seconds. Keep those four alive until it is off."],
  D:["Left huntress to 50%, swap, then finish both.","Ranged: Druids of the Talon die on spawn.","Druid of the Claw: let the kiter get threat first."],
@@ -544,20 +570,20 @@ const B = [
  maps:[{title:"Phase 1: huntresses",alt:"Ala'ro at the far side, Elder in the middle, a huntress and tank either side 30 yards apart, melee on the left huntress, ranged in the centre between two ice platforms, the kiter on the right.",items:[["aura",300,62,36,"Ala'ro: full only after both huntresses die"],["boss",300,150,"Elder Minderel","a"],["add",205,152,"Huntress"],["T",205,100,"Left tank",["MT"],"l"],["add",395,152,"Huntress"],["T",395,100,"Right tank",["OT"],"r"],["M",205,214,"Melee"],["mv",244,222,360,222,"Swap at 50%"],["pt",92,56,"Sentinels"],["pt",508,56,"Sentinels"],["add",526,138,"Druid of the Claw"],["R",462,226,"Kiter",["KITE"]],["mv",516,170,478,208,""],["box",88,290,112,62,"Ice: Talon"],["box",400,290,112,62,"Ice: Talon"],["R",262,296,"Ranged"],["H",338,296,"Healers",["H_T","H_R"]]]}],
  flags:["Ctrl Alt Flex tanks the adds together and cleaves. This guide keeps the huntresses 30 yards apart because they buff each other.","Last week's page listed a poison from Cyclone. The written guide does not mention one, so it is gone.","Keep adds out of the water. They reset there (first-clear sources)."]},
 
-{id:"stillwind",n:7,name:"Tracker Stillwind",wing:"Southern Peaks",ts:774,
+{id:"stillwind",ico:"spell_hunter_exoticmunitions_frozen",n:7,name:"Tracker Stillwind",wing:"Southern Peaks",ts:774,
  line:"Whole raid hugs the boss, never on the tank's side. Sidestep Multi-Shot, move as one off the traps, run into the wind.",
  hot:"Nothing of his own on Dec 10. He only gets the raid-wide 25% melee cut.",
  heal:[5,5],
  hp:"The healing check of the wing: massive tank damage plus bleeds on six players at once. Paladin and shaman glued to the tanks, priests and druids on the bleeds. The guide says to think about flexing a DPS to heals.",
  pos:{T:"Next to the boss on your own side. Everyone else stays off that side.",H:"Tight on the boss, opposite the tank.",M:"Tight on the boss, opposite the tank.",R:"Tight on the boss too, a step behind the melee. No ranging."},
  pre:["He drops the first Tranquilizing Shot book. A hunter learns it before Council of Thorns."],
- ab:[["Fire imbue: Burning Blade","His hit on the tank splashes everyone near the tank.","Nobody stands near the tank, least of all after a Multi-Shot shuffle.","A"],
-  ["Frost imbue: Chilling Blade, Pierce Armor","Stacks on the tank. Pierce Armor cuts armor 75% for 15 sec.","Taunt swap on every Pierce Armor.","T"],
-  ["Multi-Shot","Cone at a random player.","Stay tight on him so one step sideways clears it.","A"],
-  ["Serrated Barbs","Bleed on 6 players for 12 sec.","Heavy raid healing.","H"],
-  ["Freezing Arrow","Spawns Frost Traps. They arm after 3 sec and stun for 6.","When the cast ends the whole raid moves together. Tank goes first.","A"],
-  ["Howling Wind","Pushes everyone toward an edge. Falling off is death.","Keep the fight mid-arena. Run against the wind. Standing in a triggered trap's patch cuts most of the push.","A"],
-  ["Enrage","At about 15%.","Save pots and CDs for it.","D"]],
+ ab:[["Fire imbue: Burning Blade","His hit on the tank splashes everyone near the tank.","Nobody stands near the tank, least of all after a Multi-Shot shuffle.","A","spell_fire_flametounge"],
+  ["Frost imbue: Chilling Blade, Pierce Armor","Stacks on the tank. Pierce Armor cuts armor 75% for 15 sec.","Taunt swap on every Pierce Armor.","T","spell_frost_frostbrand"],
+  ["Multi-Shot","Cone at a random player.","Stay tight on him so one step sideways clears it.","A","ability_upgrademoonglaive"],
+  ["Serrated Barbs","Bleed on 6 players for 12 sec.","Heavy raid healing.","H","ability_rogue_rupture"],
+  ["Freezing Arrow","Spawns Frost Traps. They arm after 3 sec and stun for 6.","When the cast ends the whole raid moves together. Tank goes first.","A","spell_hunter_exoticmunitions_frozen"],
+  ["Howling Wind","Pushes everyone toward an edge. Falling off is death.","Keep the fight mid-arena. Run against the wind. Standing in a triggered trap's patch cuts most of the push.","A","spell_nature_cyclone"],
+  ["Enrage","At about 15%.","Save pots and CDs for it.","D","spell_shadow_unholyfrenzy"]],
  T:["Watch his buff: fire means your hits splash, frost means Pierce Armor is coming.","Swap on Pierce Armor.","You move first off Freezing Arrow so nobody gets cleaved."],
  H:["Six bleeds at a time on top of huge tank damage. Call for CDs early.","Stay tight: Multi-Shot is one sidestep, not a run."],
  D:["Hug the boss, opposite the tank.","Move as one when Freezing Arrow finishes.","Know where the edges are before each wind."],
@@ -565,17 +591,17 @@ const B = [
  maps:[{title:"Hug the boss, off the tank's side",alt:"Boss mid-arena, tank on one side with a small splash cone, everyone else tight on the opposite side, Multi-Shot cone going through the raid, frost traps to one side, the raid moving away from them and running into the wind.",items:[["ring",300,195,182],["cone",292,190,315,72,""],["cone",292,190,188,140,"Multi-Shot"],["boss",292,190,"Stillwind","r"],["T",240,138,"Tank",["MT","OT"],"l"],["tx",150,92,"Tank's side: stay off","w"],["M",356,160,"Melee",null,"r"],["H",352,232,"Healers",["H_T","H_R"],"r"],["R",288,256,"Ranged"],["zone",470,196,30,"Frost Traps"],["mv",448,224,404,272,""],["tx",470,292,"Freezing Arrow: move","d"],["tx",470,306,"as one, off the traps","d"],["mv",300,104,300,38,""],["tx",312,66,"Run into the wind","d","start"],["tx",470,120,"A triggered trap's patch","d"],["tx",470,134,"cuts the wind's push","d"]]}],
  flags:["Last week's Free Action Potion idea is replaced by the guide's own answer: stand in a triggered Frost Trap's patch.","Last week's page had a swap at 4 stacks. The guide swaps on Pierce Armor instead."]},
 
-{id:"ancient",n:8,name:"Ancient of Decay",wing:"Verdant Labyrinth",ts:143,
+{id:"ancient",ico:"inv_mushroom_09",n:8,name:"Ancient of Decay",wing:"Verdant Labyrinth",ts:143,
  line:"Boss faced away, raid in a line behind him. Mycosis runs out to the left for a single cure. On Putrefaction the whole raid walks clockwise.",
  hot:"Dec 10: 20% less HP. Mycosis hits 20% softer.",
  hp:"Moderate, all Nature. Each cure leaves Spore-Scarred (+20% Nature taken, stacking) and Rotting Breath cuts tank healing by a quarter per stack, so clean play matters more than throughput.",
  pos:{T:"In front of him where he stands, boss faced at the wall.",H:"Middle of the line behind him.",M:"Front of the line, right behind him.",R:"Back of the line."},
  pre:["Fire damage drops the Steelbark Ancient's shield on the way in.","Do not over-pull the trash here."],
- ab:[["Rotting Breath","Frontal cone. 25% less healing taken per stack.","Face him away. Taunt swap at 2 stacks.","T"],
-  ["Mycosis","Disease on 3 players at a time. The cure drops a mushroom patch where they stand.","Run out to the left, counterclockwise, then get cured. Never cure anyone inside the raid.","A"],
-  ["Spore-Scarred","Every cure leaves +20% Nature damage taken on that player. It stacks.","Do not catch Mycosis twice.","A"],
-  ["Mushroom patches","Step on one and you have Mycosis again.","Watch your path out and back.","A"],
-  ["Putrefaction","8-sec channel. Big mushrooms pop under players and blow up a few seconds later.","Whole raid walks clockwise together, a few steps each second. No sprinting. One named curer only while it lasts.","A"]],
+ ab:[["Rotting Breath","Frontal cone. 25% less healing taken per stack.","Face him away. Taunt swap at 2 stacks.","T","spell_deathknight_necroticplague"],
+  ["Mycosis","Disease on 3 players at a time. The cure drops a mushroom patch where they stand.","Run out to the left, counterclockwise, then get cured. Never cure anyone inside the raid.","A","inv_mushroom_09"],
+  ["Spore-Scarred","Every cure leaves +20% Nature damage taken on that player. It stacks.","Do not catch Mycosis twice.","A","ability_creature_disease_03"],
+  ["Mushroom patches","Step on one and you have Mycosis again.","Watch your path out and back.","A","inv_mushroom_11"],
+  ["Putrefaction","8-sec channel. Big mushrooms pop under players and blow up a few seconds later.","Whole raid walks clockwise together, a few steps each second. No sprinting. One named curer only while it lasts.","A","ability_creature_poison_06"]],
  T:["Never turn him toward the raid.","Swap at 2 stacks of Rotting Breath.","Tanks get Mycosis too. Drop it on the left like everyone else."],
  H:["Single-target cures only, and only on players who are out.","No Disease Cleansing Totem and no Abolish Disease. By Classic rules both cure on their own timer and will drop a patch in the raid."],
  D:["Mycosis: left and out, wait for the cure, walk back around the patches.","Putrefaction: walk clockwise with the group."],
@@ -583,24 +609,24 @@ const B = [
  maps:[{title:"Mycosis left, Putrefaction clockwise",alt:"Boss at the far side facing away, raid in a line behind him, Mycosis carried to the left, the raid walking clockwise to the right during each Putrefaction.",items:[["cone",300,96,0,64,"Rotting Breath"],["boss",300,96,"Ancient of Decay"],["T",300,44,"Tank",["MT","OT"],"r"],["M",300,160,"Melee",null,"r"],["H",300,212,"Healers",["H_T","H_R"],"r"],["R",300,264,"Ranged",null,"r"],["mv",270,212,170,212,"Mycosis: run left"],["zone",128,164,18,""],["zone",112,212,18,""],["zone",128,260,18,""],["tx",120,302,"Patches: stay off","w"],["mv",356,104,452,122,""],["tx",470,92,"Putrefaction:","d"],["tx",470,106,"walk clockwise","d"],["pt",468,140,"Stop 1"],["mv",480,166,520,250,""],["pt",522,268,"Stop 2"],["mv",514,294,462,344,""],["pt",446,356,"Stop 3"]]}],
  flags:["It is a race against floor space. Shindigg's raid killed him just before the room filled.","The Abolish Disease and totem warning is my read of Classic rules, not something the guide says outright."]},
 
-{id:"battalion",n:9,name:"Time-Lost Battalion",wing:"Verdant Labyrinth",ts:249,
+{id:"battalion",ico:"spell_arcane_arcaneresilience",n:9,name:"Time-Lost Battalion",wing:"Verdant Labyrinth",ts:249,
  line:"Demon Hunter, Giant, Dragon. The next one wakes at 50%, the current one leaves at 35%. OT is always ready for the pickup.",
  hot:"Dec 10: Chaotic Attack and Phasic Rend hit 10% softer.",
  hp:"Spread raid healing with tank spikes at each hand-off, when two bosses are up at once. Fel Kindling wants every magic dispel on the team.",
  pos:{T:"Active boss near the entrance. MT on the entrance side of him. OT off to the far left, watching the next spawn.",H:"Either side of the room, mid-way, spread.",M:"Behind the boss, on the room side.",R:"Wide ring around the middle, 10 yards apart."},
  pre:["Split the infernals in the trash before this so melee do not burn."],
- ab:[["Boss order","Vaelorian, Basaltus, Astraea, repeat. The next wakes when the current one hits 50%. The current one leaves at 35%. After one lap, the next only comes when one dies.","Keep hitting the old boss down to 35%, then swap.","A"],
-  ["Small adds","Weak adds spawn from the entrance side all fight.","Swap and kill them at once.","D"],
-  ["Vaelorian: Fiery Brand","Leaves fire under the tank.","Tank keeps moving. A swap is optional.","T"],
-  ["Vaelorian: Fel Kindling","Magic debuff on 6 players for 20 sec.","Dispel fast.","H"],
-  ["Vaelorian: Metamorphosis","Chaotic Attack hits everyone within 10 yards of the target.","Stay spread, generously.","A"],
-  ["Basaltus: the pickup","He is fast and one-shots a healer if he reaches one.","OT's first job: grab him as he wakes.","T"],
-  ["Basaltus: Boulder Toss","He turns to a player and casts. It one-shots.","He faces you: run sideways.","A"],
-  ["Basaltus: Avalanche Wave","Knocks players into the air.","Top the raid for the landing.","H"],
-  ["Astraea: Phasic Rend","Stacks on the tank. When it expires it hits the raid for 13% of max HP per stack.","Taunt swap before a second stack.","T"],
-  ["Astraea: Arcane Bloom","Bomb on a player. Leaves a puddle.","Run it far out of the raid.","A"],
-  ["Astraea: Prismatic Aegis","Shield. She hits very hard while it is up.","Burn the shield at once.","D"],
-  ["Vaelorian returns","At Astraea 50% he comes back and runs at a healer.","Tank ready for him. Finish Astraea to 35%, then swap.","T"]],
+ ab:[["Boss order","Vaelorian, Basaltus, Astraea, repeat. The next wakes when the current one hits 50%. The current one leaves at 35%. After one lap, the next only comes when one dies.","Keep hitting the old boss down to 35%, then swap.","A","inv_misc_pocketwatch_01"],
+  ["Small adds","Weak adds spawn from the entrance side all fight.","Swap and kill them at once.","D","ability_warrior_challange"],
+  ["Vaelorian: Fiery Brand","Leaves fire under the tank.","Tank keeps moving. A swap is optional.","T","spell_fire_immolation"],
+  ["Vaelorian: Fel Kindling","Magic debuff on 6 players for 20 sec.","Dispel fast.","H","spell_fire_felimmolation"],
+  ["Vaelorian: Metamorphosis","Chaotic Attack hits everyone within 10 yards of the target.","Stay spread, generously.","A","spell_shadow_shadowform"],
+  ["Basaltus: the pickup","He is fast and one-shots a healer if he reaches one.","OT's first job: grab him as he wakes.","T","spell_nature_reincarnation"],
+  ["Basaltus: Boulder Toss","He turns to a player and casts. It one-shots.","He faces you: run sideways.","A","inv_stone_14"],
+  ["Basaltus: Avalanche Wave","Knocks players into the air.","Top the raid for the landing.","H","spell_shaman_earthquake"],
+  ["Astraea: Phasic Rend","Stacks on the tank. When it expires it hits the raid for 13% of max HP per stack.","Taunt swap before a second stack.","T","inv_jewelcrafting_90_reagent_purple"],
+  ["Astraea: Arcane Bloom","Bomb on a player. Leaves a puddle.","Run it far out of the raid.","A","spell_mage_arcaneorb"],
+  ["Astraea: Prismatic Aegis","Shield. She hits very hard while it is up.","Burn the shield at once.","D","spell_arcane_arcaneresilience"],
+  ["Vaelorian returns","At Astraea 50% he comes back and runs at a healer.","Tank ready for him. Finish Astraea to 35%, then swap.","T","spell_shadow_demonform"]],
  T:["OT is free and waiting at every hand-off.","Astraea: never a second stack of Phasic Rend.","Returning bosses go for healers. Be on them before they arrive."],
  H:["Dispel Fel Kindling on all six.","Two bosses are up for a stretch every hand-off. Both tank healers stay busy."],
  D:["Old boss to 35% first, then swap.","Small adds die on sight.","Boulder Toss and Arcane Bloom: move, do not finish the cast."],
@@ -608,19 +634,19 @@ const B = [
  maps:[{title:"Boss near the entrance, raid spread",h:390,alt:"Active boss near the entrance with the main tank on the entrance side, melee behind it, ranged and healers in a wide ring, off-tank at the far left watching where the Giant spawns, the Dragon spawning far right.",items:[["box",40,18,520,344,""],["pt",128,62,"Giant spawns"],["pt",472,62,"Dragon spawns"],["pt",300,140,"Demon Hunter spawns"],["boss",300,262,"Active boss"],["T",300,328,"Main tank",["MT"],"r"],["M",300,206,"Melee",null,"r"],["T",196,172,"Off-tank",["OT"]],["mv",136,84,184,148,""],["tx",178,110,"Next boss","d","start"],["R",252,96,"Ranged"],["R",410,150,"Ranged"],["H",196,266,"Healers",["H_T"]],["H",404,256,"Healers",["H_R"]],["pt",130,326,"Adds"],["pt",470,326,"Adds"],["tx",300,380,"Entrance side","d"]]}],
  flags:["The written guide lists the tank debuff as Chaos Brand. The video and its strategy text say Fiery Brand.","Ctrl Alt Flex said Arcane Bloom can be dispelled. Neither Progress source says so, so we run it out."]},
 
-{id:"sylvestris",n:10,name:"Sylvestris Dusksong",wing:"Verdant Labyrinth",ts:395,
+{id:"sylvestris",ico:"ability_hunter_zenarchery",n:10,name:"Sylvestris Dusksong",wing:"Verdant Labyrinth",ts:395,
  line:"Tight healing check. Ranged and healers 10 yards apart all fight, out of Rain of Arrows, and Ruination gets decursed or that player dies.",
  hot:"Nothing of her own on Dec 10. She only gets the raid-wide 25% melee cut.",
  hp:"A tight raid-healing check on a spread raid. At 10 yards apart a shaman's Chain Heal loses its bounces, so priests and druids carry it. Phase 3 is the wall.",
  pos:{T:"Both bosses at the far side, faced away from the raid.",H:"In the fan with the ranged, 10 yards apart, in range of the tanks.",M:"Behind the bosses.",R:"A wide fan across the room, 10 yards apart. Always."},
  pre:["Do not try to skip trash before her. A Howling Matriarch gets picked up at once and turned away from the raid."],
- ab:[["Phases","Sylvestris alone to 75%. Stormwraith alone after that. Then both, at 50% by the video and 60% by the written guide.","Same positions all fight.","A"],
-  ["Charged Shot","Light damage and a small knockback on the tank.","Tank faces her away.","T"],
-  ["Ricochet","Bounces between players standing close.","Ranged and healers 10 yards apart.","A"],
-  ["Rain of Arrows","Area on the ground.","Out fast, and do not clump as you move.","A"],
-  ["Storm Leap, Rupture","Phase 2. Stormwraith leaps at a player. Rupture is a 10-sec bleed on its tank.","Stay spread. Tank drags it back to the same spot.","T"],
-  ["Ruination","Curse on 8 players with a 10-sec fuse. If one runs out, that player dies.","Decurse the second it lands. Every decurser.","A"],
-  ["Lightning Aura","Phase 3. Stormwraith damages all melee, both bosses are active, raid damage climbs.","One tank each. Stay spread or you eat two mechanics at once.","A"]],
+ ab:[["Phases","Sylvestris alone to 75%. Stormwraith alone after that. Then both, at 50% by the video and 60% by the written guide.","Same positions all fight.","A","inv_misc_pocketwatch_01"],
+  ["Charged Shot","Light damage and a small knockback on the tank.","Tank faces her away.","T","ability_hunter_zenarchery"],
+  ["Ricochet","Bounces between players standing close.","Ranged and healers 10 yards apart.","A","inv_ability_darkrangerhunter_blackarrow"],
+  ["Rain of Arrows","Area on the ground.","Out fast, and do not clump as you move.","A","inv_ammo_arrow_01"],
+  ["Storm Leap, Rupture","Phase 2. Stormwraith leaps at a player. Rupture is a 10-sec bleed on its tank.","Stay spread. Tank drags it back to the same spot.","T","ability_thunderking_thunderstruck"],
+  ["Ruination","Curse on 8 players with a 10-sec fuse. If one runs out, that player dies.","Decurse the second it lands. Every decurser.","A","ability_creature_cursed_03"],
+  ["Lightning Aura","Phase 3. Stormwraith damages all melee, both bosses are active, raid damage climbs.","One tank each. Stay spread or you eat two mechanics at once.","A","spell_nature_lightning"]],
  T:["MT on Sylvestris, faced away.","OT picks up Stormwraith as it lands and holds it in the same spot after every leap."],
  H:["Ruination: decursers (mages and druids) have 10 seconds for 8 players. Whoever still has it dies.","Phase 3 is where mana and CDs go."],
  D:["Ranged: 10 yards from everyone, even while dodging Rain of Arrows.","Melee: behind the bosses. Expect Lightning Aura damage in phase 3."],
@@ -628,23 +654,23 @@ const B = [
  maps:[{title:"Same positions in every phase",alt:"Both bosses at the far side with a tank each facing them away, melee behind them, ranged and healers in a wide fan ten yards apart.",items:[["boss",268,100,"Sylvestris"],["boss",340,100,"Stormwraith"],["T",268,44,"Main tank",["MT"],"l"],["T",340,44,"Off-tank",["OT"],"r"],["M",304,172,"Melee"],["R",120,150,"Ranged"],["R",486,150,"Ranged"],["R",196,232,"Ranged"],["R",412,232,"Ranged"],["H",264,282,"Healers",["H_T"]],["H",346,282,"Healers",["H_R"]],["R",120,312,"Ranged"],["R",486,312,"Ranged"],["aura",196,232,30,"10 yards apart"]]}],
  flags:["Phase 3 starts at 50% in the video and 60% in the written guide. Be ready at 60%.","Last week's sources called Charged Shot a massive tank hit. This guide calls it light."]},
 
-{id:"council",n:11,name:"Council of Thorns",wing:"The Rootspire",ts:1222,
+{id:"council",ico:"spell_nature_thorns",n:11,name:"Council of Thorns",wing:"The Rootspire",ts:1222,
  line:"Four bosses, four tanks, pulled apart so no aura overlaps. Kick every Tranquility, Tranq Shot Tiger's Fury, kill treants on Sendariel.",
  hot:"Nothing of their own on Dec 10. The raid-wide 25% melee cut helps the tanks.",
  heal:[5,5],
  hp:"Four tanks spread across the room. One healer per dangerous tank, and Starsong's healer must dispel magic. Raid damage is poison and Hurricane. The guide's picture shows five healers.",
  pos:{T:"One boss each, more than 20 yards from every other boss. Baelin goes behind his pillar.",H:"Loosely spread mid-room between the bosses, in range of your own tank first.",M:"On Elder Sendariel and his treants.",R:"Mid-room with the healers, in range of several bosses for DoTs."},
  pre:["The four share one health pool. Damage anywhere counts.","Each boss has a 20-yard aura. Sendariel: 15% less healing taken. Starsong: 25% more Arcane and Nature damage taken. Mave: bosses deal 15% more. Baelin: bosses take 5% less.","There is plenty of time to walk Baelin behind his pillar before the first Empowering Roar.","The Tranq hunter is whoever learned the book from Tracker Stillwind."],
- ab:[["Mave: Tranquility","1.5-sec cast that heals the council.","Kick every single one. Her tank kicks, backups stand ready.","D"],
-  ["Mave: Rejuvenation","A heal over time on a boss.","Purge it.","D"],
-  ["Baelin: Tiger's Fury","In cat form he stacks bleeds and buffs himself.","Tranq Shot it at once. The hunter stands in his line of sight.","D"],
-  ["Baelin: Dire Bear, Maul","He switches to bear and mauls the tank. At the end he is stunned 10 sec and takes 25% more.","Tank CDs for the bear. Do not chase the stun: he is too far away.","T"],
-  ["Baelin: Empowering Roar","Stacking 10% damage on every boss he can see.","Tank him behind the pillar, out of sight of the other three but in sight of his healer.","T"],
-  ["Starsong: Moonfire","On her tank. The dispel leaves an Arcane Weakness pool.","Dispel instantly. Tank steps out of the pool.","H"],
-  ["Starsong: Mass Insect Swarm","Poison on 10 players for 21 sec.","Cure poison fast.","A"],
-  ["Sendariel: Force of Nature","Six tough treants per cast, and he casts it often. A green swirl on his tank marks a spawn.","Main DPS target. Wait for the tank's threat, then AoE. Save big CDs for a pile.","D"],
-  ["Sendariel: Hurricane","On a random raider for 30 sec. Heavy damage.","Everyone in it moves, tanks too, even Baelin's. If it lands on Sendariel his group rotates up the platform edge.","A"],
-  ["Barkskin","Every 20 sec on one of the four.","When it is on Sendariel and few treants are up, ranged swap to another boss until it drops. Melee stay on treants.","D"]],
+ ab:[["Mave: Tranquility","1.5-sec cast that heals the council.","Kick every single one. Her tank kicks, backups stand ready.","D","spell_nature_tranquility"],
+  ["Mave: Rejuvenation","A heal over time on a boss.","Purge it.","D","spell_nature_rejuvenation"],
+  ["Baelin: Tiger's Fury","In cat form he stacks bleeds and buffs himself.","Tranq Shot it at once. The hunter stands in his line of sight.","D","ability_mount_jungletiger"],
+  ["Baelin: Dire Bear, Maul","He switches to bear and mauls the tank. At the end he is stunned 10 sec and takes 25% more.","Tank CDs for the bear. Do not chase the stun: he is too far away.","T","ability_druid_maul"],
+  ["Baelin: Empowering Roar","Stacking 10% damage on every boss he can see.","Tank him behind the pillar, out of sight of the other three but in sight of his healer.","T","spell_druid_stamedingroar"],
+  ["Starsong: Moonfire","On her tank. The dispel leaves an Arcane Weakness pool.","Dispel instantly. Tank steps out of the pool.","H","spell_nature_starfall"],
+  ["Starsong: Mass Insect Swarm","Poison on 10 players for 21 sec.","Cure poison fast.","A","spell_nature_insectswarm"],
+  ["Sendariel: Force of Nature","Six tough treants per cast, and he casts it often. A green swirl on his tank marks a spawn.","Main DPS target. Wait for the tank's threat, then AoE. Save big CDs for a pile.","D","ability_druid_forceofnature"],
+  ["Sendariel: Hurricane","On a random raider for 30 sec. Heavy damage.","Everyone in it moves, tanks too, even Baelin's. If it lands on Sendariel his group rotates up the platform edge.","A","spell_nature_cyclone"],
+  ["Barkskin","Every 20 sec on one of the four.","When it is on Sendariel and few treants are up, ranged swap to another boss until it drops. Melee stay on treants.","D","spell_nature_stoneclawtotem"]],
  T:["Keep your boss 20+ yards from the others.","Baelin's tank: pillar first, CDs for Dire Bear.","Starsong's tank: out of the Arcane Weakness pool after every dispel.","Sendariel's tank: grab each treant wave before the AoE starts."],
  H:["Your own tank first, then whoever you can reach.","Moonfire comes off the Starsong tank instantly.","Mass Insect Swarm: cure all ten."],
  D:["Kick Tranquility. Every cast.","Hold AoE until the Sendariel tank has the new treants.","Hunter: Tranq Shot on Tiger's Fury, standing where you can see Baelin.","Hurricane on you: move."],
@@ -655,20 +681,20 @@ const B = [
  maps:[{title:"Four bosses, four corners",h:460,alt:"Round platform with a ramp below. Starsong top left, Mave left by the ruin, Sendariel on the right edge with treants and melee, Baelin bottom right behind a pillar, healers and ranged loosely in the middle, the Tranq hunter below centre with a line to Baelin.",items:[["ring",300,178,150],["box",226,344,92,92,"Ramp"],["aura",214,64,56,""],["boss",214,64,"Lady Starsong","a"],["T",150,84,"Starsong tank",["C_STAR"],"l"],["aura",120,252,56,""],["boss",120,252,"Mave"],["T",178,214,"Mave tank",["C_MAVE"],"a"],["aura",470,172,56,""],["boss",470,172,"Sendariel","r"],["T",420,150,"Sendariel tank",["C_SEND"],"l"],["add",440,214,"Treants"],["M",502,232,"Melee",null,"r"],["aura",522,350,56,""],["box",442,286,12,72,""],["tx",448,278,"Pillar","d"],["boss",522,350,"Baelin","r"],["T",478,350,"Baelin tank",["C_BAELIN"]],["R",372,408,"Tranq hunter",["TRANQ"]],["mv",392,400,452,368,""],["H",292,112,"Starsong healer",["H_STAR"],"r"],["H",340,192,"Sendariel healer",["H_SEND"]],["H",262,214,"Raid",["H_R"],"l"],["H",388,288,"Baelin healer",["H_BAELIN"]],["R",300,252,"Ranged"],["mv",488,146,442,62,""],["tx",452,40,"Hurricane on Sendariel:","d","start"],["tx",452,54,"his group rotates up","d","start"]]}],
  flags:["The guide's team first killed this by kiting treants: three bosses up the ramp, Sendariel alone downstairs with a paladin and slows. They call it volatile and comp-dependent. We run the spread plan.","The pillar trick works because Empowering Roar needs line of sight. The guide says that may not be intended, so it could get fixed.","Health is shared. That settles last week's disagreement.","Mave is spelled Maeve on the guide's own picture.","The narrator says Tiger's Lust. The ability is Tiger's Fury."]},
 
-{id:"nythus",n:12,name:"Nythus the Dreambound",wing:"The Rootspire",ts:1543,
+{id:"nythus",ico:"inv_legion_faction_dreamweavers",n:12,name:"Nythus the Dreambound",wing:"The Rootspire",ts:1543,
  line:"Tank turns him to one side, melee and healers stack on the other, ranged spread. Break Brambles fast. Pop everything when he is stunned after Unstable Dream.",
  hot:"Nothing of his own on Dec 10. As of Dec 12 he is bugged: after one cycle he stops gaining mana.",
  hp:"Heavy and all Nature. Breath of Decay adds 60% Nature damage taken per stack, so the tank swap is what keeps tanks alive. Brambled players need spot heals until they are freed.",
  pos:{T:"At the boss, turning him toward one side of the room.",H:"Stacked with the melee on the side away from the breath.",M:"On his flank, away from the breath.",R:"Spread across the room, well apart."},
  pre:["The pull starts when someone talks to him. Nobody clicks until we are ready."],
- ab:[["Breath of Decay","Frontal. 60% more Nature damage taken per stack.","Face him to one side. Taunt swap at 2 stacks.","T"],
-  ["Rootbound Agony","A permanent Nature aura that hits the whole raid every 2 sec.","Constant raid healing. Nature resistance helps.","H"],
-  ["Emerald Lightning","Aimed at ranged players. Chains to anyone close.","Ranged stay spread.","A"],
-  ["Crushing Brambles","Roots 6 players with a 20-sec fuse. If the cast finishes, they die.","Kill them. You can hit your own. One about to finish? Stun or CC it to stop the cast. Melee do not run out for them.","D"],
-  ["Brambles on the tank","The current tank can be rooted too.","Ranged swap and free the tank first.","D"],
-  ["Unstable Dream","At 100% mana he knocks everyone back. 1,000% mana regen and 15% haste for 30 sec. His attacks continue.","Healers and casters unload.","A"],
-  ["Dreamless Waking","After those 30 sec he is stunned for 10 and takes double damage. Brambles go out just before.","Pop every CD. You can ignore that set of Brambles for the burn.","D"],
-  ["The bug","After one cycle he stops gaining mana.","While it lasts: everyone in melee except 3 or 4 ranged soaking the lightning. If lightning starts hitting melee, spread back out.","A"]],
+ ab:[["Breath of Decay","Frontal. 60% more Nature damage taken per stack.","Face him to one side. Taunt swap at 2 stacks.","T","spell_deathknight_necroticplague"],
+  ["Rootbound Agony","A permanent Nature aura that hits the whole raid every 2 sec.","Constant raid healing. Nature resistance helps.","H","inv_misc_root_02"],
+  ["Emerald Lightning","Aimed at ranged players. Chains to anyone close.","Ranged stay spread.","A","ability_deathwing_grasping_tendrilsgreen"],
+  ["Crushing Brambles","Roots 6 players with a 20-sec fuse. If the cast finishes, they die.","Kill them. You can hit your own. One about to finish? Stun or CC it to stop the cast. Melee do not run out for them.","D","spell_nature_stranglevines"],
+  ["Brambles on the tank","The current tank can be rooted too.","Ranged swap and free the tank first.","D","spell_nature_stranglevines"],
+  ["Unstable Dream","At 100% mana he knocks everyone back. 1,000% mana regen and 15% haste for 30 sec. His attacks continue.","Healers and casters unload.","A","spell_fire_burnoutgreen"],
+  ["Dreamless Waking","After those 30 sec he is stunned for 10 and takes double damage. Brambles go out just before.","Pop every CD. You can ignore that set of Brambles for the burn.","D","inv_legion_faction_dreamweavers"],
+  ["The bug","After one cycle he stops gaining mana.","While it lasts: everyone in melee except 3 or 4 ranged soaking the lightning. If lightning starts hitting melee, spread back out.","A","inv_misc_questionmark"]],
  T:["Swap at 2 stacks of Breath of Decay.","Brambled while tanking? Call it. Ranged will free you."],
  H:["Unstable Dream gives you mana for free. Spend it.","Spot-heal brambled players until they are out."],
  D:["Brambles die fast. Stun any that are about to finish.","Ranged: spread, or the lightning chains.","Save CDs for the stun after Unstable Dream."],
@@ -676,19 +702,19 @@ const B = [
  maps:[{title:"Breath one side, stack the other",h:400,alt:"Boss at the far side, tank to its left with the breath cone covering that side, melee and healers stacked on the right flank, ranged spread across the rest of the room.",items:[["ring",300,208,180],["cone",300,74,232,170,"Breath of Decay"],["boss",300,74,"Nythus","a"],["T",232,134,"Tank",["MT","OT"]],["M",372,100,"Melee",null,"r"],["H",362,150,"Healers",["H_T","H_R"],"r"],["R",458,182,"Soakers",["SOAK"]],["R",424,262,"Ranged"],["R",330,280,"Ranged"],["R",400,340,"Ranged"],["aura",424,262,28,"Spread"]]}],
  flags:["If the mana bug gets fixed the plan does not change. We just get the Unstable Dream buffs every cycle.","Shindigg's raid ran six healers here. This guide runs four or five.","Shindigg saw no enrage. Kills ran about 6 minutes."]},
 
-{id:"wild-king",n:13,name:"The Wild King",sub:"Valdrus Blackthorne",wing:"Pinnacle of the Dream",ts:1682,
+{id:"wild-king",ico:"inv_helm_armor_wildkingc60_d_01",n:13,name:"The Wild King",sub:"Valdrus Blackthorne",wing:"Pinnacle of the Dream",ts:1682,
  line:"Three forms, three positions. From 65% a Wild Spirit spawns every 8 seconds: fixated players run, drag it through the boss, everyone kills it. At 45% it all happens at once.",
  hot:"Dec 10: Dreamfall hits 10% softer and he now casts Dreamfall and Convoke the Spirits every time. The quest The Wild King Must Die gives no rewards yet.",
  hp:"The hardest fight to heal. Nature damage on everyone from 85%, poison and fear on top, and tanks under a 50% healing cut from Dire Laceration. Two strong tank healers, everyone else on the raid, and DPS take the dispels.",
  pos:{T:"Boss near the middle. Thunder Lizard: max range from the other tank. Dread Raven: second tank beside you for the bleed taunt.",H:"Spider and Dread Raven: stacked on the boss. Thunder Lizard: spread out behind him.",M:"Behind him. Thunder Lizard: max melee range, away from the tanks.",R:"Spider and Dread Raven: stacked on the boss. Thunder Lizard: spread wide behind him. Never on the room's edge."},
  pre:["Raid groups matter here. Tremor, Grounding and Poison Cleansing Totems only cover the shaman's own party, so up to two shamans go in the tank group and the rest are spread out.","Nature resistance all fight: Nature Resistance Totem or Aspect of the Wild, your NR trinkets from Dire Maul or Everlook, and a Magic Resistance Potion. In Forever the potion stacks with the rest.","Engineers: explosives on the first tombs, Sappers saved for Spider forms after 65%."],
- ab:[["The forms","30 sec each, random, never the same one twice running.","Tank him near the middle. The tank only moves him in Spider form.","A"],
-  ["Spider Form","Malignancy: poison on 5 players for 30 sec. Late in the form, Silken Tombs wrap 5 players.","Stack on the boss. Cure poison. AoE the tombs.","A"],
-  ["Dread Raven Form","Dreadful Screech fears 5 players about 15 sec in. Dire Laceration on the tank: heavy bleed and 50% less healing taken.","Stack. Tremor Totems down by 15 sec; a magic dispel clears the fear too. Taunt swap on Dire Laceration.","A"],
-  ["Thunder Lizard Form","Charges a player, then Savage Slam stuns around him. Chain Lightning must hit the tank and nobody else.","Ranged and healers spread behind him. Get away from the charge target. Grounding Totem in the tank group eats the lightning.","A"],
-  ["Dreamfall","From 85%. Nature damage ticks on the raid for the rest of the fight.","Nature resistance up at all times.","H"],
-  ["Convoke the Spirits","From 65%. Every 8 sec a Wild Spirit spawns at the room's edge and fixates a player: blue beam and a debuff. Within 10 yards of them it detonates and kills everything there.","Fixated: run far, and keep running until it is dead. Drag it through the boss. Casters DoT every spirit on sight. Stay off the edges.","A"],
-  ["Wild Form","At 45%, after a 15-sec cast. Every form's abilities at once, plus Assimilation: three huge pools that hurt you and heal him.","Tank keeps him centred. Out of pools instantly. Nobody steps on the tank unless two Groundings are down.","A"]],
+ ab:[["The forms","30 sec each, random, never the same one twice running.","Tank him near the middle. The tank only moves him in Spider form.","A","ability_racial_bearform"],
+  ["Spider Form","Malignancy: poison on 5 players for 30 sec. Late in the form, Silken Tombs wrap 5 players.","Stack on the boss. Cure poison. AoE the tombs.","A","inv_minespider2_wetlands"],
+  ["Dread Raven Form","Dreadful Screech fears 5 players about 15 sec in. Dire Laceration on the tank: heavy bleed and 50% less healing taken.","Stack. Tremor Totems down by 15 sec; a magic dispel clears the fear too. Taunt swap on Dire Laceration.","A","spell_nature_ravenform"],
+  ["Thunder Lizard Form","Charges a player, then Savage Slam stuns around him. Chain Lightning must hit the tank and nobody else.","Ranged and healers spread behind him. Get away from the charge target. Grounding Totem in the tank group eats the lightning.","A","inv_minespider2_wetlands"],
+  ["Dreamfall","From 85%. Nature damage ticks on the raid for the rest of the fight.","Nature resistance up at all times.","H","spell_druid_sunfall"],
+  ["Convoke the Spirits","From 65%. Every 8 sec a Wild Spirit spawns at the room's edge and fixates a player: blue beam and a debuff. Within 10 yards of them it detonates and kills everything there.","Fixated: run far, and keep running until it is dead. Drag it through the boss. Casters DoT every spirit on sight. Stay off the edges.","A","spell_nature_wispsplode"],
+  ["Wild Form","At 45%, after a 15-sec cast. Every form's abilities at once, plus Assimilation: three huge pools that hurt you and heal him.","Tank keeps him centred. Out of pools instantly. Nobody steps on the tank unless two Groundings are down.","A","achievement_dungeon_unboundabomination"]],
  T:["Taunt swap on every Dire Laceration. Late on, both tanks carry it almost all the time.","Thunder Lizard: stand apart from each other and from melee.","Wild Form: keep him in the middle so spirits have a long walk."],
  H:["Leave poison and fear to the DPS dispellers when you can. You need the mana.","Wild Form is survival: tank CDs, then the raid."],
  D:["Spirits: never greed. Fixated means you run.","Drag spirits through the boss so melee can cleave them.","Poison and fear dispels are yours.","Out of Assimilation pools at once. They heal him."],
@@ -721,7 +747,8 @@ prep:["Nature resistance for The Wild King, Nythus and Ancient of Decay: NR trin
 credit:["<a href=\"" + VID + "\" target=\"_blank\" rel=\"noopener\">Jampanos: Hyjal Summit complete raid guide</a> and the <a href=\"https://mobalytics.gg/wow-forever/hyjal-summit-raid\" target=\"_blank\" rel=\"noopener\">written boss guides on Mobalytics</a>, the base for every fight and every positioning map. The maps here are redrawn schematics, not their pictures.",
  "<a href=\"https://www.youtube.com/watch?v=itCVJvogAM0\" target=\"_blank\" rel=\"noopener\">Shindigg's first-clear walkthrough</a>, <a href=\"https://x.com/Hardaektv/status/2131046683169468467\" target=\"_blank\" rel=\"noopener\">Hardaek's notes</a> and the <a href=\"https://www.youtube.com/watch?v=4BrHsKipUDY\" target=\"_blank\" rel=\"noopener\">Ctrl Alt Flex guide</a>, for cross-checks.",
  "<a href=\"https://www.wowhead.com/blue-tracker/topic/eu/wow-forever-raid-adjustments-10-december-649917\" target=\"_blank\" rel=\"noopener\">Blizzard's December 10 raid adjustments</a>, the only official source.",
- "<a href=\"https://docs.google.com/spreadsheets/d/1nisefceYjLIcBK4r7zQ92mwG2otbmWBKdSmfT4sly88\" target=\"_blank\" rel=\"noopener\">Joardee and Kiwi's assignment sheet</a>, for the assignment layout."]
+ "<a href=\"https://docs.google.com/spreadsheets/d/1nisefceYjLIcBK4r7zQ92mwG2otbmWBKdSmfT4sly88\" target=\"_blank\" rel=\"noopener\">Joardee and Kiwi's assignment sheet</a>, for the assignment layout.",
+ "Boss, ability, class and job icons are Blizzard's own art from World of Warcraft, taken from <a href=\"https://www.wowhead.com/forever\" target=\"_blank\" rel=\"noopener\">Wowhead's icon set</a>."]
 };
 const RULES = {
 how:["<b>Every job names a rule</b>, and every rule scores each spec from 0 to 3.",
@@ -768,13 +795,8 @@ const WHO = {A:"Everyone",T:"Tanks",H:"Healers",D:"DPS"};
 const ROLE = {T:"Tank",H:"Healer",M:"Melee",R:"Ranged"};
 const GROUPS = [["T","Tanks"],["H","Healers"],["M","Melee"],["R","Ranged"]];
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform || "");
-/* Icons: Tabler (MIT), inlined. */
+/* Plain controls: Tabler line icons (MIT), inlined. */
 const IC = {
-sheet:'<path d="M13 5h8m-8 4h5m-5 6h8m-8 4h5M3 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zm0 10a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
-me:'<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"/><path d="M9 10a3 3 0 1 0 6 0a3 3 0 1 0-6 0m-2.832 8.849A4 4 0 0 1 10 16h4a4 4 0 0 1 3.834 2.855"/>',
-fights:'<path d="M21 3v5l-11 9l-4 4l-3-3l4-4l9-11zM5 13l6 6m3.32-1.68L18 21l3-3l-3.365-3.365M10 5.5L8 3H3v5l3 2.5"/>',
-roster:'<path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0-4 0m-2 8v-1a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1M15 5a2 2 0 1 0 4 0a2 2 0 0 0-4 0m2 5h2a2 2 0 0 1 2 2v1M5 5a2 2 0 1 0 4 0a2 2 0 0 0-4 0m-2 8v-1a2 2 0 0 1 2-2h2"/>',
-rules:'<path d="M7 20h10M6 6l6-1l6 1m-6-3v17m-3-8L6 6l-3 6a3 3 0 0 0 6 0m12 0l-3-6l-3 6a3 3 0 0 0 6 0"/>',
 search:'<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/>',
 check:'<path d="m5 12l5 5L20 7"/>',
 left:'<path d="m15 6l-6 6l6 6"/>',
@@ -782,6 +804,14 @@ right:'<path d="m9 6l6 6l-6 6"/>',
 x:'<path d="M18 6L6 18M6 6l12 12"/>',
 play:'<path d="M7 4v16l13-8z"/>'};
 const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+/* WoW icons: our copy of Wowhead's icon set, in /assets/wow/icons. Name an icon by its Wowhead name, in double quotes,
+   then run node tools/wow-icons.mjs to fetch any the repo lacks. Bosses and pick rules carry theirs as ico; an ability row carries
+   its icon as the fifth field. */
+const WI = "/assets/wow/icons/";
+const wi = (n, s, c) => n ? `<img class="wi${c ? " " + c : ""}" src="${WI + n}.jpg" width="${s}" height="${s}" alt="" loading="lazy" decoding="async">` : "";
+const CLSI = {Warrior:"classicon_warrior",Druid:"classicon_druid",Hunter:"classicon_hunter",Rogue:"classicon_rogue",Shaman:"classicon_shaman",Warlock:"classicon_warlock",Priest:"classicon_priest",Paladin:"classicon_paladin",Mage:"classicon_mage"};
+const ROLEI = {T:"ability_warrior_defensivestance",H:"spell_holy_flashheal",M:"ability_dualwield",R:"ability_marksmanship",D:"ability_dualwield",A:"inv_misc_grouplooking"};
+const FIGHTI = "inv_sword_04";
 
 /* ---------- assignment engine ----------
    Every job names a rule in CAP. A rule scores each spec 0 to 3. Within a boss, jobs that share a group (tanks, healers)
@@ -848,7 +878,7 @@ function picks(b, keys){ const res = PICKS[team][b.id], out = []; keys.forEach(k
 function myRows(b){ return me ? b.jobs.filter(j => (PICKS[team][b.id][j[0]] || []).some(p => p.n === me)) : []; }
 function myPos(b){ if (!me) return ""; const r = RMAP[me][4]; return b && myRows(b).some(j => (CAP[j[2]].pool || "HD") === "T") ? "T" : r; }
 function myRole(){ if (!me) return "A"; const r = RMAP[me][4]; return r === "T" ? "T" : r === "H" ? "H" : "D"; }
-function chip(n, cap){ const r = RMAP[n]; return `<span class="who${n === me ? " me" : ""}" style="color:${r ? CC[r[1]] : "inherit"}" title="${r ? esc(r[2] + " " + r[1]) + (cap ? ", fit " + fitOf(r, cap) + " of 3" : "") : ""}">${esc(n)}</span>`; }
+function chip(n, cap){ const r = RMAP[n]; return `<span class="who${n === me ? " me" : ""}" style="color:${r ? CC[r[1]] : "inherit"}" title="${r ? esc(r[2] + " " + r[1]) + (cap ? ", fit " + fitOf(r, cap) + " of 3" : "") : ""}">${r ? wi(CLSI[r[1]], 16) : ""}${esc(n)}</span>`; }
 /* what the roster cannot cover well for one job */
 function gap(b, j){
   const p = PICKS[team][b.id][j[0]] || [], c = CAP[j[2]], o = j[4] || {};
@@ -881,20 +911,20 @@ function flexHealers(b){
 
 const sec = (t, s, id) => `<div class="sec"${id ? ` id="${id}" data-s` : ""}><h2>${t}</h2>${s ? `<span>${s}</span>` : ""}</div>`;
 const fl = a => `<ol class="fl">${a.map(x => `<li><span>${x}</span></li>`).join("")}</ol>`;
-function sigil(id, small){ return `<span class="sig${small ? " s" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24">${SG[id] || ""}</svg></span>`; }
+/* A boss's picture: its WoW icon, or the line-art sigil when a boss has no ico yet. */
+function sigil(b, small){ return b.ico ? wi(b.ico, small ? 36 : 56) : `<span class="sig${small ? " s" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24">${SG[b.id] || ""}</svg></span>`; }
 
 /* ---------- positioning maps ----------
    Items: [kind, ...]. Coordinates sit in a 600 x 380 box, top of the map is the far side of the room. Degrees: 0 is up, clockwise.
    ring x y r | ringd x y r | box x y w h label | boss x y name | cone x y deg len label | zone x y r label | aura x y r label
    mv x1 y1 x2 y2 label | T/H/M/R x y label [job keys] | add x y label | pt x y label | tx x y text [class] */
-const GLYPH = {T:'<path d="M0-6l5.5 2v4.2c0 3-2.4 5-5.5 6.2-3.100-1.200-5.500-3.200-5.500-6.200V-4z"/>', H:'<path d="M0-6v12M-6 0h12"/>', M:'<path d="M-5 5l9-9M2.500-6.500l4 4M-6 2.500l3.500 3.500"/>', R:'<circle r="5"/><path d="M0-8v4M0 4v4M-8 0h4M4 0h4"/>'};
 let mapN = 0;
 function map(b, m){
   const id = "ah" + (++mapN), pos = myPos(b), W = 600, H = m.h || 380, lab = (x, y, t, c, a) => t ? `<text x="${x}" y="${y}" text-anchor="${a || "middle"}"${c ? ` class="${c}"` : ""}>${esc(t)}</text>` : "";
   const s = m.items.map(it => { const k = it[0], x = it[1], y = it[2];
     if (k === "ring" || k === "ringd") return `<circle class="ar${k === "ringd" ? " dsh" : ""}" cx="${x}" cy="${y}" r="${it[3]}"/>`;
     if (k === "box") return `<rect class="ar" x="${x}" y="${y}" width="${it[3]}" height="${it[4]}"/>` + lab(x + it[3] / 2, y + it[4] / 2 + 4, it[5], "d");
-    if (k === "boss") { const p = it[4] || "b"; return `<g class="boss"><circle cx="${x}" cy="${y}" r="15"/>` + (p === "a" ? lab(x, y - 21, it[3], "bn") : p === "l" ? lab(x - 21, y + 4, it[3], "bn", "end") : p === "r" ? lab(x + 21, y + 4, it[3], "bn", "start") : lab(x, y + 30, it[3], "bn")) + `</g>`; }
+    if (k === "boss") { const p = it[4] || "b"; return (b.ico ? `<g class="boss pic"><g transform="translate(${x} ${y})"><image href="${'' + WI + b.ico}.jpg" x="-15" y="-15" width="30" height="30" clip-path="url(#b${id})"/><circle r="15"/></g>` : `<g class="boss"><circle cx="${x}" cy="${y}" r="15"/>`) + (p === "a" ? lab(x, y - 21, it[3], "bn") : p === "l" ? lab(x - 21, y + 4, it[3], "bn", "end") : p === "r" ? lab(x + 21, y + 4, it[3], "bn", "start") : lab(x, y + 30, it[3], "bn")) + `</g>`; }
     if (k === "cone") { const d = it[3] * Math.PI / 180, L = it[4], w = 0.42, px = a => (x + L * Math.sin(a)).toFixed(1), py = a => (y - L * Math.cos(a)).toFixed(1); return `<path class="cone" d="M${x} ${y}L${px(d - w)} ${py(d - w)}A${L} ${L} 0 0 1 ${px(d + w)} ${py(d + w)}Z"/>` + lab(x + (L + 12) * Math.sin(d), y - (L + 12) * Math.cos(d) + 4, it[5], "w"); }
     if (k === "zone") return `<circle class="zone" cx="${x}" cy="${y}" r="${it[3]}"/>` + lab(x, y + 4, it[4], "w");
     if (k === "aura") return `<circle class="aura" cx="${x}" cy="${y}" r="${it[3]}"/>` + lab(x, y - it[3] - 5, it[4], "d");
@@ -905,34 +935,34 @@ function map(b, m){
     const keys = it[4] || [], nm = keys.length ? picks(b, keys) : [], you = keys.length ? nm.includes(me) : !!me && pos === k, p = it[5] || "b";
     const shown = nm.length <= 2 ? nm : nm.includes(me) ? [me, "+" + (nm.length - 1) + " more"] : [nm.length + " players"], lines = [it[3]].concat(shown), n = lines.length;
     const dx = p === "l" ? -19 : p === "r" ? 19 : 0, anc = p === "l" ? "end" : p === "r" ? "start" : "middle", ly = i => p === "b" ? 27 + 12 * i : p === "a" ? -19 - 12 * (n - 1 - i) : 4 - 6 * (n - 1) + 12 * i;
-    return `<g class="tk${you ? " you" : ""}" transform="translate(${x} ${y})"><circle r="13"/><g class="gl">${GLYPH[k]}</g>` + lines.map((t, i) => lab(dx, ly(i), t, i ? "nm" + (t === me ? " menm" : "") : "tl", anc)).join("") + `</g>`;
+    return `<g class="tk${you ? " you" : ""}" transform="translate(${x} ${y})"><image href="${'' + WI + ROLEI[k]}.jpg" x="-13" y="-13" width="26" height="26" clip-path="url(#c${id})"/><circle r="13"/>` + lines.map((t, i) => lab(dx, ly(i), t, i ? "nm" + (t === me ? " menm" : "") : "tl", anc)).join("") + `</g>`;
   }).join("");
-  return `<figure class="map"><figcaption class="lab">${esc(m.title)}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.title + ". " + (m.alt || ""))}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z"/></marker></defs>${s}</svg>${m.note ? `<p class="small">${esc(m.note)}</p>` : ""}</figure>`;
+  return `<figure class="map"><figcaption class="lab">${esc(m.title)}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.title + ". " + (m.alt || ""))}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z"/></marker><clipPath id="c${id}"><circle r="13"/></clipPath><clipPath id="b${id}"><circle r="15"/></clipPath></defs>${s}</svg>${m.note ? `<p class="small">${esc(m.note)}</p>` : ""}</figure>`;
 }
-const mapKey = `<ul class="mapkey">${GROUPS.map(k => `<li><svg viewBox="-15 -15 30 30" class="tk"><circle r="13"/><g class="gl">${GLYPH[k[0]]}</g></svg>${ROLE[k[0]]}</li>`).join("")}<li><svg viewBox="-15 -15 30 30" class="boss"><circle r="11"/></svg>Boss</li><li><svg viewBox="-15 -15 30 30"><circle class="zone" r="11"/></svg>Danger</li><li><svg viewBox="-15 -15 30 30" class="tk you"><circle r="13"/></svg>You</li></ul>`;
+const mapKey = b => `<ul class="mapkey">${GROUPS.map(k => `<li>${wi(ROLEI[k[0]], 22, "rd")}${ROLE[k[0]]}</li>`).join("")}<li>${b.ico ? wi(b.ico, 22, "rd") : '<svg viewBox="-15 -15 30 30" class="boss"><circle r="11"/></svg>'}Boss</li><li><svg viewBox="-15 -15 30 30"><circle class="zone" r="11"/></svg>Danger</li><li><span class="youk"></span>You</li></ul>`;
 
 /* ---------- shell: sidebar, phone top bar, tab bar ---------- */
-const NAV = [["run-sheet","Run sheet","sheet"],["my-jobs","My jobs","me"],["roster","Roster","roster"],["rules","Pick rules","rules"]];
+const NAV = [["run-sheet","Run sheet","inv_scroll_03"],["my-jobs","My jobs","inv_misc_note_01"],["roster","Roster","inv_misc_grouplooking"],["rules","Pick rules","inv_misc_book_09"]];
 const downCount = () => `${done[team].size} of ${B.length} down`;
 const teamSeg = () => [1, 2].map(t => `<button type="button" data-team="${t}" aria-pressed="${t === team}">Team ${t}</button>`).join("");
 function bossLinks(cur){
   let h = "", w = "";
   B.forEach(b => { if (b.wing !== w) { w = b.wing; h += `<div class="wing">${esc(w)}</div>`; }
     const d = isDown(b), mine = myRows(b).length;
-    h += `<a href="${'#' + b.id}"${d ? ' class="down"' : ""}${cur === b.id ? ' aria-current="page"' : ""}><span class="n">${d ? ic("check") : pad(b.n)}</span><span class="t">${esc(b.name)}</span><span>${mine ? '<span class="dot" title="You have a named job here"></span><span class="sr">, you have a named job</span>' : ""}${d ? '<span class="sr">, down</span>' : ""}</span></a>`; });
+    h += `<a href="${'#' + b.id}"${d ? ' class="down"' : ""}${cur === b.id ? ' aria-current="page"' : ""}><span class="n">${d ? ic("check") : pad(b.n)}</span><span class="t">${wi(b.ico, 20)}${esc(b.name)}</span><span>${mine ? '<span class="dot" title="You have a named job here"></span><span class="sr">, you have a named job</span>' : ""}${d ? '<span class="sr">, down</span>' : ""}</span></a>`; });
   return h;
 }
 function chrome(h){
   const r = me && RMAP[me];
   $("wk").textContent = "Raid night / " + WEEK.label;
-  $("ctl").innerHTML = `<button type="button" class="idb" data-act="who"><span class="lab">Playing as</span><span class="nm"${r ? ` style="color:${CC[r[1]]}"` : ""}>${r ? esc(me) : "Everyone"}</span><span class="go">${r ? "Change" : "Pick"}</span></button>
+  $("ctl").innerHTML = `<button type="button" class="idb" data-act="who">${wi(r ? CLSI[r[1]] : ROLEI.A, 34)}<span class="lab">Playing as</span><span class="nm"${r ? ` style="color:${CC[r[1]]}"` : ""}>${r ? esc(me) : "Everyone"}</span><span class="go">${r ? "Change" : "Pick"}</span></button>
 <div class="seg" role="group" aria-label="Team">${teamSeg()}</div>
 <button type="button" class="sbtn" data-act="pal">${ic("search")}<span>Search</span><kbd>${MAC ? "⌘ K" : "Ctrl K"}</kbd></button>`;
-  $("rail").innerHTML = NAV.map(x => `<a href="${'#' + x[0]}"${h === x[0] ? ' aria-current="page"' : ""}><span class="n">${ic(x[2])}</span><span class="t">${x[1]}</span></a>`).join("") + `<div class="wing"><span>Fights</span><span>${downCount()}</span></div>` + bossLinks(h);
+  $("rail").innerHTML = NAV.map(x => `<a href="${'#' + x[0]}"${h === x[0] ? ' aria-current="page"' : ""}><span class="n">${wi(x[2], 20)}</span><span class="t">${x[1]}</span></a>`).join("") + `<div class="wing"><span>Fights</span><span>${downCount()}</span></div>` + bossLinks(h);
   const a = document.querySelector('#rail a[aria-current="page"]'); if (a && a.scrollIntoView) a.scrollIntoView({block:"nearest"});
-  const c = $("idc"); c.textContent = r ? me : "Team " + team; c.style.color = r ? CC[r[1]] : ""; c.setAttribute("aria-label", (r ? "Playing as " + me : "Browsing Team " + team) + ". Pick your character");
-  const tab = (x, on) => `<a href="${'#' + x[0]}"${on ? ' aria-current="page"' : ""}>${ic(x[2])}<span>${x[1].replace("Pick rules", "Rules")}</span></a>`;
-  $("tabs").innerHTML = tab(NAV[0], h === NAV[0][0]) + tab(NAV[1], h === NAV[1][0]) + `<button type="button" data-act="fights"${BY[h] ? ' aria-current="page"' : ""}>${ic("fights")}<span>Fights</span></button>` + tab(NAV[2], h === NAV[2][0]) + tab(NAV[3], h === NAV[3][0]);
+  const c = $("idc"); c.innerHTML = r ? wi(CLSI[r[1]], 20) + esc(me) : "Team " + team; c.style.color = r ? CC[r[1]] : ""; c.setAttribute("aria-label", (r ? "Playing as " + me : "Browsing Team " + team) + ". Pick your character");
+  const tab = (x, on) => `<a href="${'#' + x[0]}"${on ? ' aria-current="page"' : ""}>${wi(x[2], 24)}<span>${x[1].replace("Pick rules", "Rules")}</span></a>`;
+  $("tabs").innerHTML = tab(NAV[0], h === NAV[0][0]) + tab(NAV[1], h === NAV[1][0]) + `<button type="button" data-act="fights"${BY[h] ? ' aria-current="page"' : ""}>${wi(FIGHTI, 24)}<span>Fights</span></button>` + tab(NAV[2], h === NAV[2][0]) + tab(NAV[3], h === NAV[3][0]);
 }
 const banner = () => edited ? `<div class="note local"><p class="lab">Local roster edits</p>You are looking at roster changes saved on this device only. Nobody else sees them. <button type="button" class="lnk" data-act="reset-roster">Reset to the posted roster</button></div>` : "";
 
@@ -940,7 +970,7 @@ const banner = () => edited ? `<div class="note local"><p class="lab">Local rost
 function progress(){
   const n = done[team].size, nx = nextUp(), r = nx ? myRows(nx) : [];
   return `<div class="prog"><p class="lab">Team ${team} tonight / ${downCount()}</p><div class="ticks" aria-hidden="true">${B.map(b => `<i${isDown(b) ? ' class="d"' : b === nx ? ' class="n"' : ""}></i>`).join("")}</div>
-${nx ? `<div class="next"><div><p class="lab">${n ? "Up next" : "First pull"} / fight ${pad(nx.n)} of ${B.length}</p><h3>${esc(nx.name)}</h3>${me ? `<p class="small">${r.length ? "Your job: " + esc(r.map(x => x[1]).join(" / ")) : "No named job for you here."}</p>` : ""}</div><a class="btn pri" href="${'#' + nx.id}">Open the fight ${ic("right")}</a></div>`
+${nx ? `<div class="next"><div class="nx">${wi(nx.ico, 48)}<div><p class="lab">${n ? "Up next" : "First pull"} / fight ${pad(nx.n)} of ${B.length}</p><h3>${esc(nx.name)}</h3>${me ? `<p class="small">${r.length ? "Your job: " + esc(r.map(x => x[1]).join(" / ")) : "No named job for you here."}</p>` : ""}</div></div><a class="btn pri" href="${'#' + nx.id}">Open the fight ${ic("right")}</a></div>`
  : `<div class="next"><div><p class="lab">Night over</p><h3>All ${B.length} down</h3></div></div>`}
 <p class="small">${n ? `<button type="button" class="lnk" data-act="reset-night">Clear tonight's kills</button>` : "Mark a boss as down on its page and the sheet keeps your place. "}Kills are saved on this device only.</p></div>`;
 }
@@ -948,11 +978,11 @@ function vHome(){
   const r = me && RMAP[me], nx = nextUp(), nj = me ? B.filter(b => myRows(b).length).length : 0;
   return `<p class="lab">WoW Forever / 20-man / 13 bosses / ${esc(WEEK.label)}</p><h1 class="zt">Hyjal Summit</h1>
 <p class="plan">Pick your team, pick your toon. Every fight opens on your job and where you stand.</p>${banner()}
-${r ? `<div class="mine"><p class="lab">Playing as</p><ul><li><span style="color:${CC[r[1]]}">${esc(me)}</span><small>${esc(r[2] + " " + r[1])}, Team ${team}</small></li><li class="none">${nj ? `A named job on ${nj} of ${B.length} fights.` : "No named jobs this week. Follow the " + WHO[myRole()].toLowerCase() + " calls."}</li></ul><div class="bar"><a class="btn" href="${'#' + 'my-jobs'}">See my jobs</a><button type="button" class="btn" data-act="who">Change character</button></div></div>`
+${r ? `<div class="mine"><p class="lab">Playing as</p><ul><li>${wi(CLSI[r[1]], 32)}<span style="color:${CC[r[1]]}">${esc(me)}</span><small>${esc(r[2] + " " + r[1])}, Team ${team}</small></li><li class="none">${nj ? `A named job on ${nj} of ${B.length} fights.` : "No named jobs this week. Follow the " + WHO[myRole()].toLowerCase() + " calls."}</li></ul><div class="bar"><a class="btn" href="${'#' + 'my-jobs'}">See my jobs</a><button type="button" class="btn" data-act="who">Change character</button></div></div>`
  : `<div class="mine"><p class="lab">Start here</p><ul><li class="none">Nobody picked yet. You are looking at all of Team ${team}.</li></ul><div class="bar"><button type="button" class="btn pri" data-act="who">Pick your character</button></div></div>`}
 ${progress()}
 ${sec("Run sheet", `Team ${team} / 13 fights`)}
-<div>${B.map(b => { const m = myRows(b), d = isDown(b); return `<a class="fr${d ? " down" : b === nx ? " next-up" : ""}" href="${'#' + b.id}"><span class="n">${d ? ic("check") + '<span class="sr">Down</span>' : pad(b.n)}</span>${sigil(b.id, 1)}<h3>${esc(b.name)}</h3><p class="p">${esc(b.line)}</p>${m.length ? `<span class="j"><b>You</b>${esc(m.map(x => x[1]).join(" / "))}</span>` : ""}</a>`; }).join("")}</div>
+<div>${B.map(b => { const m = myRows(b), d = isDown(b); return `<a class="fr${d ? " down" : b === nx ? " next-up" : ""}" href="${'#' + b.id}"><span class="n">${d ? ic("check") + '<span class="sr">Down</span>' : pad(b.n)}</span>${sigil(b, 1)}<h3>${esc(b.name)}</h3><p class="p">${esc(b.line)}</p>${m.length ? `<span class="j"><b>You</b>${esc(m.map(x => x[1]).join(" / "))}</span>` : ""}</a>`; }).join("")}</div>
 ${(g => g.length ? sec("Roster gaps", "Team " + team) + `<ol class="fl gaps">${g.map(x => `<li><span>${x}</span></li>`).join("")}</ol>` : "")(teamGaps())}
 ${sec("New this week")}${fl(HOME.fresh)}
 ${sec("House rules")}${fl(HOME.rules)}
@@ -967,21 +997,21 @@ function vBoss(b){
   const chips = [["", "Overview"]].concat(b.pre ? [["s-pre", "Before the pull"]] : [], [["s-pos", "Positioning"], ["s-mech", "Mechanics"], ["s-jobs", "Assignments"], ["s-calls", "Role calls"], ["s-ends", "Loose ends"]]);
   const downBtn = `<button type="button" class="btn${d ? " on" : ""}" data-act="down" aria-pressed="${d}">${ic("check")}${d ? "Down" : "Mark as down"}</button>`;
   return `<div class="fbar">${prev ? `<a class="ib" href="${'#' + prev.id}" aria-label="Previous fight: ${esc(prev.name)}" title="Previous fight (left arrow)">${ic("left")}</a>` : `<span class="ib off">${ic("left")}</span>`}<span class="fpos">${pad(b.n)} / ${B.length}</span>${next ? `<a class="ib" href="${'#' + next.id}" aria-label="Next fight: ${esc(next.name)}" title="Next fight (right arrow)">${ic("right")}</a>` : `<span class="ib off">${ic("right")}</span>`}<div class="chips" role="group" aria-label="Jump to a section">${chips.map((c, k) => `<button type="button" data-sec="${c[0]}"${k ? "" : ' aria-current="true"'}>${c[1]}</button>`).join("")}</div></div>
-<p class="lab">Fight ${pad(b.n)} of ${B.length} / ${esc(b.wing)}${b.sub ? " / " + esc(b.sub) : ""}${d ? " / Down" : ""}</p><div class="bh">${sigil(b.id)}<h1 class="zt">${esc(b.name)}</h1></div>
+<p class="lab">Fight ${pad(b.n)} of ${B.length} / ${esc(b.wing)}${b.sub ? " / " + esc(b.sub) : ""}${d ? " / Down" : ""}</p><div class="bh">${sigil(b)}<h1 class="zt">${esc(b.name)}</h1></div>
 <p class="plan rw">${esc(b.line)}</p>${banner()}
-${me ? `<div class="mine"><p class="lab">${esc(me)} / your job</p><ul>${r.length ? r.map(x => `<li>${esc(x[1])}</li>`).join("") : `<li class="none">No named job here. Follow the ${WHO[myRole()].toLowerCase()} calls below.</li>`}<li class="stand"><b>Stand</b>${esc(b.pos[pos])}</li></ul></div>` : ""}
+${me ? `<div class="mine"><p class="lab">${esc(me)} / your job</p><ul>${r.length ? r.map(x => `<li>${wi(CAP[x[2]].ico, 28)}${esc(x[1])}</li>`).join("") : `<li class="none">No named job here. Follow the ${WHO[myRole()].toLowerCase()} calls below.</li>`}<li class="stand"><b>Stand</b>${esc(b.pos[pos])}</li></ul></div>` : ""}
 <div class="hot"><b>Hotfixes</b><span>${esc(b.hot)}</span></div>
-<div class="bar"><div class="seg" role="group" aria-label="Show abilities for">${["A","T","H","D"].map(k => `<button type="button" data-role="${k}" aria-pressed="${role === k}">${k === "A" ? "All roles" : WHO[k]}</button>`).join("")}</div>
+<div class="bar"><div class="seg" role="group" aria-label="Show abilities for">${["A","T","H","D"].map(k => `<button type="button" data-role="${k}" aria-pressed="${role === k}">${k === "A" ? "All roles" : wi(ROLEI[k], 18) + WHO[k]}</button>`).join("")}</div>
 <a class="btn" href="${VID + "&t=" + b.ts + "s"}" target="_blank" rel="noopener">${ic("play")}Watch the strat</a>${downBtn}</div>
 ${b.pre ? sec("Before the pull", "", "s-pre") + fl(b.pre.map(esc)) : ""}
-${sec("Positioning", "Schematic, not to scale", "s-pos")}${mapKey}<div class="maps${b.maps.length === 1 ? " one" : ""}">${b.maps.map(m => map(b, m)).join("")}</div>
-${me ? "" : `<div class="roles pos">${["T","H","M","R"].map(k => `<section class="role"><span class="tg">${ROLE[k]}s stand</span><p>${esc(b.pos[k])}</p></section>`).join("")}</div>`}
+${sec("Positioning", "Schematic, not to scale", "s-pos")}${mapKey(b)}<div class="maps${b.maps.length === 1 ? " one" : ""}">${b.maps.map(m => map(b, m)).join("")}</div>
+${me ? "" : `<div class="roles pos">${["T","H","M","R"].map(k => `<section class="role"><span class="tg">${wi(ROLEI[k], 18)}${ROLE[k]}s stand</span><p>${esc(b.pos[k])}</p></section>`).join("")}</div>`}
 ${sec("Mechanics", pad(b.ab.length), "s-mech")}
-<div>${b.ab.map((a, k) => `<article class="ab" id="m${k}" data-who="${a[3]}"><span class="tg">${WHO[a[3]]}</span><div><h3>${esc(a[0])}</h3><p class="what">${esc(a[1])}</p></div><p class="do"><span>${esc(a[2])}</span></p></article>`).join("")}</div>
+<div>${b.ab.map((a, k) => `<article class="ab" id="m${k}" data-who="${a[3]}"><span class="tg">${wi(ROLEI[a[3]], 16)}${WHO[a[3]]}</span><div class="abn">${wi(a[4], 36)}<div><h3>${esc(a[0])}</h3><p class="what">${esc(a[1])}</p></div></div><p class="do"><span>${esc(a[2])}</span></p></article>`).join("")}</div>
 ${sec("Assignments", `Team ${team} <button type="button" class="lnk" data-act="why" aria-pressed="${why}">${why ? "Hide" : "Show"} pick rules</button>`, "s-jobs")}
 <p class="small heal"><b>Healing:</b> ${esc(b.hp)}</p>${fh ? `<div class="note"><p class="lab">Healer count</p>${esc(fh)}</div>` : ""}
-<div class="${why ? "why" : ""}">${b.jobs.map(j => { const p = PICKS[team][b.id][j[0]] || [], g = gap(b, j); return `<div class="row"><div class="l">${esc(j[1])}<span class="rule">${esc(CAP[j[2]].label + ": " + CAP[j[2]].rule)}</span></div><div><div class="whos">${p.length ? p.map(x => chip(x.n, j[2])).join("") : '<span class="small">Unfilled</span>'}</div>${g ? `<p class="gapn">${esc(g)}</p>` : ""}${hint(b, j) ? `<p class="hintn">${esc(hint(b, j))}</p>` : ""}</div></div>`; }).join("")}</div>
-${sec("Role calls", "", "s-calls")}<div class="roles">${["T","H","D"].map(k => `<section class="role" data-who="${k}"><span class="tg">${WHO[k]}</span><ul>${b[k].map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>`).join("")}</div>
+<div class="${why ? "why" : ""}">${b.jobs.map(j => { const p = PICKS[team][b.id][j[0]] || [], g = gap(b, j); return `<div class="row"><div class="l jl">${wi(CAP[j[2]].ico, 24)}<div>${esc(j[1])}<span class="rule">${esc(CAP[j[2]].label + ": " + CAP[j[2]].rule)}</span></div></div><div><div class="whos">${p.length ? p.map(x => chip(x.n, j[2])).join("") : '<span class="small">Unfilled</span>'}</div>${g ? `<p class="gapn">${esc(g)}</p>` : ""}${hint(b, j) ? `<p class="hintn">${esc(hint(b, j))}</p>` : ""}</div></div>`; }).join("")}</div>
+${sec("Role calls", "", "s-calls")}<div class="roles">${["T","H","D"].map(k => `<section class="role" data-who="${k}"><span class="tg">${wi(ROLEI[k], 18)}${WHO[k]}</span><ul>${b[k].map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>`).join("")}</div>
 ${sec("Loose ends", pad(b.flags.length), "s-ends")}${fl(b.flags.map(esc))}
 <div class="bar" style="margin-top:36px">${prev ? `<a class="btn" href="${'#' + prev.id}">${ic("left")}${pad(prev.n)} ${esc(prev.name)}</a>` : ""}${downBtn}${next ? `<a class="btn" href="${'#' + next.id}">${pad(next.n)} ${esc(next.name)}${ic("right")}</a>` : `<a class="btn" href="#run-sheet">Back to the run sheet</a>`}</div>`;
 }
@@ -990,15 +1020,15 @@ function vMine(){
   if (!me) return `<p class="lab">My jobs</p><h1>Pick your character</h1><p class="plan">This page lists your job and your spot on every boss, once the sheet knows who you are.</p><div class="bar"><button type="button" class="btn pri" data-act="who">Pick your character</button></div>`;
   const r = RMAP[me];
   return `<p class="lab">Team ${team} / ${esc(r[2])} ${esc(r[1])} / ${esc(WEEK.label)}</p><h1>${esc(me)}</h1><p class="plan">Your jobs and where you stand, boss by boss.</p>${banner()}
-${sec("Your night", downCount())}<div>${B.map(b => { const m = myRows(b); return `<div class="row"><div class="l"><a href="${'#' + b.id}" style="text-decoration:none"><span class="lab">${pad(b.n)}</span> &nbsp;<b>${esc(b.name)}</b></a>${isDown(b) ? ' <span class="small">&nbsp;Down</span>' : ""}</div><div>${m.length ? m.map(x => `<div><b>${esc(x[1])}</b></div>`).join("") : `<span class="small">No named job. Follow the ${WHO[myRole()].toLowerCase()} calls.</span>`}<div class="small">Stand: ${esc(b.pos[myPos(b)])}</div></div></div>`; }).join("")}</div>`;
+${sec("Your night", downCount())}<div>${B.map(b => { const m = myRows(b); return `<div class="row"><div class="l jl">${wi(b.ico, 24)}<div><a href="${'#' + b.id}" style="text-decoration:none"><span class="lab">${pad(b.n)}</span> &nbsp;<b>${esc(b.name)}</b></a>${isDown(b) ? ' <span class="small">&nbsp;Down</span>' : ""}</div></div><div>${m.length ? m.map(x => `<div><b>${esc(x[1])}</b></div>`).join("") : `<span class="small">No named job. Follow the ${WHO[myRole()].toLowerCase()} calls.</span>`}<div class="small">Stand: ${esc(b.pos[myPos(b)])}</div></div></div>`; }).join("")}</div>`;
 }
 
 function coverage(t){
   const pl = ros.filter(r => r[3] === t);
-  return COVER.map(k => { const c = CAP[k], n = pl.filter(r => inPool(r, c.pool || "HD") && fitOf(r, k) >= 2).length, w = pl.filter(r => inPool(r, c.pool || "HD") && fitOf(r, k) > 0 && fitOf(r, k) < 2).length; return `<div class="row"><div class="l">${esc(c.label)}</div><div>${n ? `<b>${n}</b> strong` : `<span class="gapn">No strong pick</span>`}${w ? `<span class="small"> / ${w} can cover</span>` : ""}</div></div>`; }).join("");
+  return COVER.map(k => { const c = CAP[k], n = pl.filter(r => inPool(r, c.pool || "HD") && fitOf(r, k) >= 2).length, w = pl.filter(r => inPool(r, c.pool || "HD") && fitOf(r, k) > 0 && fitOf(r, k) < 2).length; return `<div class="row"><div class="l jl">${wi(c.ico, 22)}<div>${esc(c.label)}</div></div><div>${n ? `<b>${n}</b> strong` : `<span class="gapn">No strong pick</span>`}${w ? `<span class="small"> / ${w} can cover</span>` : ""}</div></div>`; }).join("");
 }
 function vRoster(){
-  const grp = t => { const rs = ros.filter(r => r[3] === t); return GROUPS.map(g => { const x = rs.filter(r => r[4] === g[0]); return x.length ? `<p class="lab">${g[1]} / ${pad(x.length)}</p><div class="whos">${x.map(r => chip(r[0])).join("")}</div>` : ""; }).join(""); };
+  const grp = t => { const rs = ros.filter(r => r[3] === t); return GROUPS.map(g => { const x = rs.filter(r => r[4] === g[0]); return x.length ? `<p class="lab">${wi(ROLEI[g[0]], 16)}${g[1]} / ${pad(x.length)}</p><div class="whos">${x.map(r => chip(r[0])).join("")}</div>` : ""; }).join(""); };
   return `<p class="lab">${esc(WEEK.label)} / ${esc(WEEK.source)}</p><h1>Roster</h1><p class="plan">Class colours. Hover a name for the spec.</p>${banner()}
 ${sec("Teams")}<div class="cols"><section><h3>Team 1</h3>${grp(1)}</section><section><h3>Team 2</h3>${grp(2)}</section><section><h3>Bench</h3>${grp(0)}</section></div>
 ${sec("What each team can cover", "Strong means fit 2 or better")}<div class="cols two"><section><h3>Team 1</h3>${coverage(1)}</section><section><h3>Team 2</h3>${coverage(2)}</section></div>
@@ -1011,8 +1041,8 @@ function vRules(){
   return `<p class="lab">How the sheet fills itself</p><h1>Pick rules</h1><p class="plan">Every job on every boss names one of these rules. The roster goes in, the best fit comes out.</p>
 ${sec("How a pick is made")}${fl(RULES.how)}
 ${sec("What the guide says about comp")}${fl(RULES.comp)}
-${sec("The rules", "Fit 3 is first pick, 1 can cover")}<div>${Object.keys(CAP).map(k => `<div class="row"><div class="l"><b>${esc(CAP[k].label)}</b><span class="rule on">${esc(CAP[k].rule)}</span></div><div class="small">${order(k)}</div></div>`).join("")}</div>
-${sec("Healing by boss")}<div>${B.map(b => `<div class="row"><div class="l"><a href="${'#' + b.id}" style="text-decoration:none"><span class="lab">${pad(b.n)}</span> &nbsp;<b>${esc(b.name)}</b></a></div><div>${esc(b.hp)}</div></div>`).join("")}</div>
+${sec("The rules", "Fit 3 is first pick, 1 can cover")}<div>${Object.keys(CAP).map(k => `<div class="row"><div class="l jl">${wi(CAP[k].ico, 28)}<div><b>${esc(CAP[k].label)}</b><span class="rule on">${esc(CAP[k].rule)}</span></div></div><div class="small">${order(k)}</div></div>`).join("")}</div>
+${sec("Healing by boss")}<div>${B.map(b => `<div class="row"><div class="l jl">${wi(b.ico, 24)}<a href="${'#' + b.id}" style="text-decoration:none"><span class="lab">${pad(b.n)}</span> &nbsp;<b>${esc(b.name)}</b></a></div><div>${esc(b.hp)}</div></div>`).join("")}</div>
 ${sec("Where the rules come from")}${fl(RULES.src)}`;
 }
 
@@ -1072,20 +1102,20 @@ function openWho(){ whoTeam = team; $("who-q").value = ""; whoList(); openDlg("w
 function whoList(){
   const q = $("who-q").value.trim().toLowerCase(), hit = r => !q || (r[0] + " " + r[1] + " " + r[2]).toLowerCase().includes(q), pl = ros.filter(r => r[3] === whoTeam && hit(r));
   $("who-seg").innerHTML = [1, 2].map(t => `<button type="button" data-wteam="${t}" aria-pressed="${t === whoTeam}">Team ${t}</button>`).join("");
-  $("who-list").innerHTML = (q ? "" : `<div class="wgrid top"><button type="button" class="wb" data-pick="" aria-pressed="${!me && team === whoTeam}"><b>Everyone on Team ${whoTeam}</b><span>Browse without a character</span></button></div>`)
-    + GROUPS.map(g => { const x = pl.filter(r => r[4] === g[0]); return x.length ? `<p class="lab wg">${g[1]}</p><div class="wgrid">${x.map(r => `<button type="button" class="wb" data-pick="${esc(r[0])}" aria-pressed="${r[0] === me}"><b style="color:${CC[r[1]]}">${esc(r[0])}</b><span>${esc(r[2] + " " + r[1])}</span></button>`).join("")}</div>` : ""; }).join("")
+  $("who-list").innerHTML = (q ? "" : `<div class="wgrid top"><button type="button" class="wb" data-pick="" aria-pressed="${!me && team === whoTeam}">${wi(ROLEI.A, 32)}<span><b>Everyone on Team ${whoTeam}</b><small>Browse without a character</small></span></button></div>`)
+    + GROUPS.map(g => { const x = pl.filter(r => r[4] === g[0]); return x.length ? `<p class="lab wg">${wi(ROLEI[g[0]], 16)}${g[1]}</p><div class="wgrid">${x.map(r => `<button type="button" class="wb" data-pick="${esc(r[0])}" aria-pressed="${r[0] === me}">${wi(CLSI[r[1]], 32)}<span><b style="color:${CC[r[1]]}">${esc(r[0])}</b><small>${esc(r[2] + " " + r[1])}</small></span></button>`).join("")}</div>` : ""; }).join("")
     + (pl.length ? "" : `<p class="none-msg">Nobody on Team ${whoTeam} matches that. Try the other team.</p>`);
 }
 
 /* ---------- search palette ----------
-   Items: g group, t title, s side note, k extra words to match, c colour, deep: only shown once you type. */
+   Items: g group, t title, s side note, k extra words to match, c colour, i WoW icon, deep: only shown once you type. */
 function palItems(){
   const it = [], h = cur(), nx = nextUp();
-  if (nx && nx.id !== h) it.push({g: done[team].size ? "Up next" : "First pull", t: pad(nx.n) + " " + nx.name, s: nx.wing, top: 1, run: () => go(nx.id)});
-  NAV.forEach(x => it.push({g: "Pages", t: x[1], run: () => go(x[0])}));
-  B.forEach(b => it.push({g: "Fights", t: pad(b.n) + " " + b.name, s: b.wing + (isDown(b) ? " / Down" : ""), k: b.sub || "", run: () => go(b.id)}));
-  B.forEach(b => b.ab.forEach((a, k) => it.push({g: "Mechanics", t: a[0], s: b.name + " / " + WHO[a[3]], k: a[1], deep: 1, run: () => go(b.id, {mech: k})})));
-  ros.filter(r => r[3]).forEach(r => it.push({g: "Play as", t: r[0], s: r[2] + " " + r[1] + " / Team " + r[3], c: CC[r[1]], deep: 1, run: () => setMe(r[0], r[3])}));
+  if (nx && nx.id !== h) it.push({g: done[team].size ? "Up next" : "First pull", t: pad(nx.n) + " " + nx.name, s: nx.wing, i: nx.ico, top: 1, run: () => go(nx.id)});
+  NAV.forEach(x => it.push({g: "Pages", t: x[1], i: x[2], run: () => go(x[0])}));
+  B.forEach(b => it.push({g: "Fights", t: pad(b.n) + " " + b.name, s: b.wing + (isDown(b) ? " / Down" : ""), k: b.sub || "", i: b.ico, run: () => go(b.id)}));
+  B.forEach(b => b.ab.forEach((a, k) => it.push({g: "Mechanics", t: a[0], s: b.name + " / " + WHO[a[3]], k: a[1], i: a[4], deep: 1, run: () => go(b.id, {mech: k})})));
+  ros.filter(r => r[3]).forEach(r => it.push({g: "Play as", t: r[0], s: r[2] + " " + r[1] + " / Team " + r[3], c: CC[r[1]], i: CLSI[r[1]], deep: 1, run: () => setMe(r[0], r[3])}));
   if (BY[h]) it.push({g: "Actions", t: isDown(BY[h]) ? "Put " + BY[h].name + " back on the list" : "Mark " + BY[h].name + " as down", k: "kill dead done", run: () => toggleDown(BY[h])});
   it.push({g: "Actions", t: "Switch to Team " + (3 - team), k: "team", run: () => setTeam(3 - team)});
   it.push({g: "Actions", t: "Pick your character", k: "who toon change", run: openWho});
@@ -1107,7 +1137,7 @@ function palRender(){
   if (tok.length) { gs.forEach(g => { g.items.sort((a, z) => a.sc - z.sc); g.items = g.items.slice(0, 7); }); gs.sort((a, z) => a.sc - z.sc); }
   palRes = gs.flatMap(g => g.items); palAct = 0;
   let i = 0;
-  $("pal-list").innerHTML = palRes.length ? gs.map(g => `<div role="group" aria-label="${esc(g.g)}"><p class="lab pg-h" aria-hidden="true">${esc(g.g)}</p>${g.items.map(x => { const n = i++; return `<div class="opt" role="option" id="po${n}" data-i="${n}" aria-selected="${n === 0}"><span class="t"${x.c ? ` style="color:${x.c}"` : ""}>${esc(x.t)}</span>${x.s ? `<span class="s">${esc(x.s)}</span>` : ""}</div>`; }).join("")}</div>`).join("")
+  $("pal-list").innerHTML = palRes.length ? gs.map(g => `<div role="group" aria-label="${esc(g.g)}"><p class="lab pg-h" aria-hidden="true">${esc(g.g)}</p>${g.items.map(x => { const n = i++; return `<div class="opt" role="option" id="po${n}" data-i="${n}" aria-selected="${n === 0}"><span class="t"${x.c ? ` style="color:${x.c}"` : ""}>${wi(x.i, 26)}${esc(x.t)}</span>${x.s ? `<span class="s">${esc(x.s)}</span>` : ""}</div>`; }).join("")}</div>`).join("")
     : `<p class="none-msg">Nothing matches. Try a boss, an ability like Starfall, or a player's name.</p>`;
   $("pal-list").scrollTop = 0; palMark(false);
 }

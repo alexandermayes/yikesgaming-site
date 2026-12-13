@@ -26,6 +26,9 @@ Hard rules:
   sink into it when pressed (transform only). Cards: 2px outline with a heavier bottom edge, never soft shadows.
 - Use the real brand art in `assets/brand/` (logo, Bing and Beti, guild emoji). Never redraw or fake it.
 - Icons: Tabler only, inline SVG, from `https://api.iconify.design/tabler/<name>.svg`.
+- WoW pages: bosses, spells, items, classes and roles use the game's own icons from `assets/wow/icons/`
+  (Wowhead's set). Find a name with `node tools/wow-icons.mjs --find "<spell>"`, write it in the page in double
+  quotes, run `node tools/wow-icons.mjs` to fetch it. Rules are in DESIGN.md under "WoW icons".
 - Motion: GSAP 3.15.0 from jsDelivr with SRI, following DESIGN.md's Motion section (one intro, one reveal,
   click responses, reduced-motion safe).
 - Every page needs og tags plus a 1200x630 image built in `tools/` and rendered with `pwsh tools/render.ps1`.

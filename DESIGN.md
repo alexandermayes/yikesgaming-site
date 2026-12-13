@@ -162,11 +162,37 @@ from the `<head>` of `valheim/index.html`). Behaviour is in `assets/js/site.js`.
 - Never communicate status by color alone; every badge or dot carries words.
 - Icons: **Tabler** only (MIT), inlined as SVG with `class="icon"` and `aria-hidden="true"`. Get more from
   `https://api.iconify.design/tabler/<name>.svg`. No emoji as icons; guild emoji appear only as stickers.
+- WoW icons: on WoW pages, anything the game already has a picture for (a boss, a spell, an item, a class, a role)
+  uses the game's own icon, not a drawn one. See "WoW icons" below. Tabler stays for plain controls (search, close,
+  arrows, check, play).
 - Link previews: every page gets `og:title`, `og:description` and a 1200x630 `og:image` built as HTML in
   `tools/` and rendered with `pwsh tools/render.ps1`. Bump the file version when an image changes.
   Keep `assets/img/og-yikesheim-v4.png`: the pinned Discord post uses it.
 - Copy: plain words, short sentences, name things the way the game names them ("Join IP", "Connect").
 - Never put passwords or keys in this repo. It's public.
+
+## WoW icons
+
+One source and one folder, so every WoW page shows the same art.
+
+- **Source**: Wowhead's icon set, the one behind https://www.wowhead.com/forever. Each icon has a name such as
+  `spell_nature_starfall` or `classicon_druid`.
+- **Where they live**: `assets/wow/icons/<name>.jpg`, 56 x 56. Pages load them from there, never from Wowhead's
+  servers. `assets/wow/README.md` has the credit line.
+- **Find one**: `node tools/wow-icons.mjs --find "Starfall"` searches the Forever database and prints the icon
+  name of each hit. Use the icon of the exact spell, item or boss when it has one. When it has none, pick the
+  nearest thing a player would recognise (a class spell that does the same job) and skip the cog placeholder
+  `trade_engineering`.
+- **Use one**: write the name in double quotes in the page (`ico:"spell_nature_starfall"`), then run
+  `node tools/wow-icons.mjs`. It fetches every named icon the repo lacks and lists files no page names.
+  `node tools/check.mjs` fails when a page names an icon that is not in the folder.
+- **Same thing, same icon**: classes use `classicon_<class>`. Roles: tank `ability_warrior_defensivestance`,
+  healer `spell_holy_flashheal`, melee `ability_dualwield`, ranged `ability_marksmanship`. A job keeps one icon
+  on every page (interrupt is `ability_kick`, magic dispel is `spell_holy_dispelmagic`). The full set is in
+  `hyjal/index.html` (`CLSI`, `ROLEI`, `CAP`).
+- **Look**: square, hard corners, a 1px outline, shown at 16 to 56px. Round only inside a map token. Icons sit
+  beside words and never replace them, so they carry `alt=""`.
+- **Credit**: the art is Blizzard's. Any page that uses it says so and links Wowhead.
 
 ## Ship checks
 - `python tools/voice-check.py` (changed pages, or pass files): flags copy that drifts from the voice guide. Rules catch banned words, "clan", exclamation marks and generic buttons; Jev flags hype and vague claims (needs TYPESAFE_API_KEY). Exit 1 means something was flagged.
