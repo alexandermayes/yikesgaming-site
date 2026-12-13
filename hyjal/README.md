@@ -6,7 +6,7 @@ Read this before changing `hyjal/index.html` in the `yikesgaming-site` repo.
 
 A weekly raid assignment sheet for both Big Yikes teams in WoW Forever's Hyjal Summit (20 players, 13 bosses). Live at https://yikesgaming.com/hyjal/. Raiders pick their team and character; every fight then shows their job, where they stand on a positioning map, the mechanics and the assignments.
 
-The whole page is one self-contained file: `hyjal/index.html` (styles, data and code inline, no build step, no dependencies). That file on `main` is the source of truth. Last commit: "Hyjal page: new strats, positioning maps, class-fit pick rules".
+The whole page is one self-contained file: `hyjal/index.html` (styles, data and code inline, no build step, no dependencies). That file on `main` is the source of truth. Next to it sit `manifest.webmanifest` and the icons (`icon.svg`, `icon-192.png`, `icon-512.png`) that let people add the sheet to a home screen.
 
 ## Where things are inside the file
 
@@ -18,6 +18,9 @@ All in the single `<script>` at the bottom, in this order:
 4. `HOME`, `RULES`: copy for the home and pick-rules pages.
 5. `SG`: one original line-art sigil per boss.
 6. The engine and views: `assign()` fills every job from the roster, `map()` draws the diagrams, `vHome`, `vBoss`, `vMine`, `vRoster`, `vRules` render the pages. Routing is by URL hash.
+7. The app shell: `chrome()` draws the sidebar (desktop), the top bar and the bottom tab bar (phones). `palItems()` and `palRender()` are the search palette (Ctrl K or `/`), `whoList()` is the character picker, `toggleDown()` and `progress()` track which bosses are down, `toast()` shows confirmations, `spy()` keeps the section jumps on a fight page in step with scrolling. The three overlays are native `<dialog>` elements in the HTML above the script.
+
+What a device remembers (localStorage): `hs-team`, `hs-me`, `hs-roster` (local roster edits) and `hs-done` (bosses marked down, per team). The last two are dropped when `WEEK.id` changes.
 
 The Roster page has a text box that lets a raid lead paste a changed roster and see every boss re-pick. That only changes their own device (localStorage). To change it for everyone, edit `ROSTER` and push.
 
@@ -41,8 +44,12 @@ The Roster page has a text box that lets a raid lead paste a changed roster and 
 - The written guides for Gharalis and Kathris could not be read, so those two fights rest on the video.
 - The warning on Ancient of Decay about Abolish Disease and cleansing totems is inferred from Classic rules, not stated by the guide.
 
-## What the owner wants next
+## App shell (Dec 13)
 
-Make this feel like a full app, using 21st.dev for inspiration (`npm i -g @21st-dev/cli`, `21st login`, `21st find ...`). `21st check hyjal/index.html` currently reports 13 info notes, all `copy-no-all-caps` on the small uppercase labels.
+The sheet stayed plain HTML. 21st components are React and Tailwind and this site has no build step, so the app feel borrows the patterns (sidebar, command palette, bottom tab bar, sheet dialogs, toasts) and writes them by hand. The 21st sign-in had expired that day, so nothing was pulled from the catalog. Labels are sentence case now, which is what the `copy-no-all-caps` notes asked for.
 
-One decision to settle first: 21st components are React and Tailwind, installed with the shadcn CLI, and this site is plain HTML with no build step. Either borrow the patterns and keep the page static, or rebuild the sheet as a React app with its own build and deploy.
+## Still open
+
+- Run `21st login` again if you want real 21st references for a later pass. The shell was built without them.
+- Kills are per device. Sharing them across the raid would need a backend, which this page does not have.
+- The page keeps its own look. Moving it onto `brand.css` (Lilita One, Nunito, the yellow) is a separate decision.

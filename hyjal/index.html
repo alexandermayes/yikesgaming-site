@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hyjal Summit raid night | Big Yikes</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://yikesgaming.com/hyjal/">
@@ -11,6 +11,12 @@
 <meta property="og:description" content="Pick your team and your toon. Every fight opens on your job.">
 <meta property="og:url" content="https://yikesgaming.com/hyjal/">
 <meta name="theme-color" content="#0d0c0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Hyjal">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="/assets/img/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,55 +25,81 @@
 /* Design plan: two typefaces, one accent.
    Marcellus (a display serif close to WoW's zone text) sets the boss name, page titles and section heads. Archivo sets everything else.
    Gold means "this is yours" or "you are here", plus the one page title. One muted red is kept for warnings. Class colours appear only on player names.
-   Hard corners and hairline rows, no cards, no glows, no gradients. */
+   Hard corners and hairline rows, no cards, no glows, no gradients. Labels are sentence case, never all caps.
+   App shell (v3): a sidebar on desktop; a top bar and a bottom tab bar on phones. Search, the character picker and the
+   fight list are native <dialog>s. Solid near-white means "picked" or "done"; gold stays for "yours" and "here". */
 :root{
-  --bg:#0d0c0b; --panel:#181715; --ink:#ebe8e0; --dim:#9b978d; --rule:#2b2926; --line:#4a4640;
+  --bg:#0d0c0b; --panel:#181715; --panel2:#22201d; --ink:#ebe8e0; --dim:#9b978d; --rule:#2b2926; --line:#4a4640;
   --gold:#e9bb4a; --gold-dim:#6e5c2b; --warn:#e0705e;
   --sans:"Archivo","Helvetica Neue",Arial,sans-serif;
   --disp:"Marcellus","Palatino Linotype",Georgia,serif;
+  --side:268px; --bar:52px; --fbar:48px; --tabs:58px; --stick:var(--fbar);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
+html{scroll-padding-top:calc(var(--stick) + 14px)}
 body{background:var(--bg);color:var(--ink);font:400 15.5px/1.55 var(--sans);-webkit-text-size-adjust:100%}
 a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main:focus{outline:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.lab{font:600 11.5px/1.4 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim);margin:0}
+.lab{font:600 12.5px/1.4 var(--sans);letter-spacing:.01em;color:var(--dim);margin:0}
 .hv{font:600 18px/1.2 var(--sans)}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-80px;z-index:50;padding:10px 14px;background:var(--ink);color:var(--bg);font-weight:600}
+.skip:focus{top:8px}
 
-.top{position:sticky;top:0;z-index:10;display:flex;align-items:stretch;background:var(--bg);border-bottom:1px solid var(--rule)}
-.brand{display:flex;align-items:baseline;gap:12px;margin-right:auto;padding:15px 16px 0;min-height:52px;text-decoration:none;color:var(--ink);font:400 20px/1 var(--disp);letter-spacing:.01em}
-.brand span{font:600 11.5px/1 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim)}
-.seg{display:flex}
-.seg button{min-height:52px;padding:0 16px;border:0;border-left:1px solid var(--rule);background:none;color:var(--dim);font:600 11.5px/1 var(--sans);text-transform:uppercase;letter-spacing:.09em;cursor:pointer}
+/* ---- shell ---- */
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+#side{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--rule)}
+.brand{display:block;padding:18px 16px 14px;text-decoration:none;color:var(--ink);font:400 22px/1.1 var(--disp);letter-spacing:.01em}
+.brand span{display:block;margin-top:6px;font:600 12.5px/1.3 var(--sans);letter-spacing:.01em;color:var(--dim)}
+.ctl{display:grid;gap:8px;padding:0 12px 14px;border-bottom:1px solid var(--rule)}
+.idb{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1px 10px;width:100%;min-height:56px;padding:8px 12px;border:1px solid var(--line);background:var(--panel);text-align:left;cursor:pointer}
+.idb:hover{background:var(--panel2)}
+.idb .nm{grid-column:1;font:600 15.5px/1.25 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idb .go{grid-column:2;grid-row:1/3;font:600 12.5px/1 var(--sans);color:var(--dim)}
+.seg{display:flex;border:1px solid var(--line)}
+.seg button{flex:1;min-height:40px;padding:0 14px;border:0;border-left:1px solid var(--line);background:none;color:var(--dim);font:600 13px/1 var(--sans);white-space:nowrap;cursor:pointer}
+.seg button:first-child{border-left:0}
 .seg button:hover{color:var(--ink);background:var(--panel)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.pick{display:flex;align-items:center;gap:10px;padding:0 14px;border-left:1px solid var(--rule);font:600 11.5px/1 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim)}
-select{min-height:36px;max-width:52vw;padding:0 8px;border:1px solid var(--line);border-radius:0;background:var(--bg);color:var(--ink);font:600 14px var(--sans);letter-spacing:0;text-transform:none}
+.sbtn{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 8px 0 12px;border:1px solid var(--line);background:none;color:var(--dim);font:500 14px/1 var(--sans);text-align:left;cursor:pointer}
+.sbtn:hover{color:var(--ink);background:var(--panel)}
+.sbtn span{flex:1}
+.sbtn .ic{width:17px;height:17px}
+kbd{font:600 11.5px/1 var(--sans);color:var(--dim);border:1px solid var(--line);padding:4px 6px;white-space:nowrap}
+#rail{flex:1;overflow:auto;overscroll-behavior:contain;padding:8px 0 24px}
+.nav a{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;min-height:40px;padding:0 14px;text-decoration:none;font-weight:500;font-size:14.5px;color:var(--ink)}
+.nav a .n{display:flex;align-items:center;font:600 12px/1 var(--sans);color:var(--dim);font-variant-numeric:tabular-nums}
+.nav a .n .ic{width:17px;height:17px}
+.nav a .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav a:hover{background:var(--panel)}
+.nav a[aria-current="page"]{background:var(--panel);box-shadow:inset 2px 0 0 var(--gold);font-weight:600}
+.nav a[aria-current="page"] .n{color:var(--gold)}
+.nav a.down .t{color:var(--dim)}
+.nav .dot{display:block;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.nav .wing{display:flex;justify-content:space-between;gap:10px;font:600 12px/1 var(--sans);letter-spacing:.01em;color:var(--dim);padding:20px 14px 8px}
+main{padding:30px 40px 96px;min-width:0;max-width:1100px}
+main.enter{animation:vin .18s ease-out}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}}
+.mtop,.tabs{display:none}
+.ib{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border:0;background:none;color:var(--ink);text-decoration:none;cursor:pointer}
+.ib:hover{background:var(--panel)}
+.ib.off{color:var(--line);pointer-events:none}
 
-.shell{display:grid;grid-template-columns:252px minmax(0,1fr)}
-#rail{position:sticky;top:53px;align-self:start;height:calc(100vh - 53px);overflow:auto;border-right:1px solid var(--rule)}
-#rail .wing{font:600 11px/1 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim);padding:20px 14px 8px}
-#rail a{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;min-height:40px;padding:0 14px;text-decoration:none;font-weight:500;font-size:14.5px;color:var(--ink)}
-#rail a .n{font:600 11.5px/1 var(--sans);color:var(--dim)}
-#rail a:hover{background:var(--panel)}
-#rail a[aria-current="page"]{background:var(--panel);box-shadow:inset 2px 0 0 var(--gold);font-weight:600}
-#rail a[aria-current="page"] .n{color:var(--gold)}
-#rail .dot{width:6px;height:6px;border-radius:50%;background:var(--gold)}
-main{padding:30px 36px 96px;min-width:0;max-width:1060px}
-@media (max-width:860px){
-  .top{position:static;flex-wrap:wrap}
-  .brand{flex:1 0 100%;border-bottom:1px solid var(--rule)}
-  .seg button:first-child{border-left:0}
-  .pick{flex:1}
-  .shell{grid-template-columns:minmax(0,1fr)}
-  #rail{position:static;height:auto;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--rule)}
-  #rail .wing{display:none}
-  #rail a{display:flex;gap:8px;white-space:nowrap;min-height:44px;border-right:1px solid var(--rule)}
-  #rail a[aria-current="page"]{box-shadow:inset 0 -2px 0 var(--gold)}
-  main{padding:22px 16px 72px}
-}
+/* ---- fight bar: pager and section jumps, sticks under the top edge ---- */
+.fbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;height:var(--fbar);margin:-30px -40px 26px;padding:0 28px;background:var(--bg);border-bottom:1px solid var(--rule)}
+.fpos{padding:0 6px;font:600 12.5px/1 var(--sans);color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.chips{display:flex;align-self:stretch;min-width:0;margin-left:10px;padding-left:6px;border-left:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:0 12px;border:0;background:none;color:var(--dim);font:600 13px/1 var(--sans);white-space:nowrap;cursor:pointer}
+.chips button:hover{color:var(--ink)}
+.chips button[aria-current="true"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--gold)}
+.chips button:focus-visible{outline-offset:-3px}
 
 h1{margin:10px 0 0;font:400 clamp(34px,5.4vw,60px)/1.05 var(--disp);letter-spacing:.01em;color:var(--gold);text-wrap:balance}
 .bh{display:flex;gap:18px;align-items:center;margin-top:12px}
@@ -77,10 +109,10 @@ h1{margin:10px 0 0;font:400 clamp(34px,5.4vw,60px)/1.05 var(--disp);letter-spaci
 .sig.s{width:36px;height:36px;align-self:center}
 .sig.s svg{stroke:var(--dim)}
 .plan{font:500 clamp(18px,2.1vw,22px)/1.38 var(--sans);max-width:34em;margin:18px 0 0;text-wrap:balance}
-.plan.rw::before{content:"Raid warning";display:block;margin-bottom:6px;font:600 11.5px/1.4 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim)}
+.plan.rw::before{content:"Raid warning";display:block;margin-bottom:6px;font:600 12.5px/1.4 var(--sans);letter-spacing:.01em;color:var(--dim)}
 .sec{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid var(--rule);padding-top:16px;margin:48px 0 6px}
 .sec h2{margin:0;font:400 23px/1.1 var(--disp);letter-spacing:.01em}
-.sec span{font:600 11.5px/1 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim);white-space:nowrap}
+.sec span{font:600 12.5px/1 var(--sans);letter-spacing:.01em;color:var(--dim);white-space:nowrap}
 p{max-width:66ch}
 
 .mine{background:var(--panel);border-left:2px solid var(--gold);padding:14px 18px 8px;margin:26px 0 0;max-width:780px}
@@ -88,20 +120,33 @@ p{max-width:66ch}
 .mine ul{list-style:none;margin:10px 0 0;padding:0}
 .mine li{font:600 19px/1.3 var(--sans);padding:9px 0;border-top:1px solid var(--rule)}
 .mine li.none{font:400 15.5px/1.5 var(--sans);color:var(--dim)}
+.mine li small{margin-left:10px;font:400 14.5px/1.4 var(--sans);color:var(--dim)}
+.mine .bar{margin:4px 0 10px}
 .hot{display:flex;gap:16px;align-items:baseline;border-bottom:1px solid var(--rule);padding:12px 0;margin-top:22px;font-size:14.5px;color:var(--dim);max-width:780px}
-.hot b{font:600 11.5px/1.5 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim);white-space:nowrap}
+.hot b{font:600 12.5px/1.5 var(--sans);letter-spacing:.01em;color:var(--dim);white-space:nowrap}
 .hot span{color:var(--ink)}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
-.seg.b{border:1px solid var(--line)}
-.seg.b button{min-height:40px;border-left:1px solid var(--line)}
-.seg.b button:first-child{border-left:0}
-.btn,.btn.y{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border:1px solid var(--line);background:none;color:var(--ink);text-decoration:none;font:600 11.5px/1 var(--sans);text-transform:uppercase;letter-spacing:.09em}
-.btn:hover,.btn.y:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.keys{margin-left:auto}
-@media (max-width:860px){.keys{display:none}}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);background:none;color:var(--ink);text-decoration:none;font:600 13.5px/1 var(--sans);white-space:nowrap;cursor:pointer}
+.btn:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn:active{transform:translateY(1px)}
+.btn.pri,.btn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.pri:hover,.btn.on:hover{background:#fff;border-color:#fff}
+.btn .ic{width:17px;height:17px}
+
+/* ---- the night: kills so far and the next pull ---- */
+.prog{margin:30px 0 0;max-width:780px}
+.ticks{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin-top:10px}
+.ticks i{height:6px;background:var(--rule)}
+.ticks i.d{background:var(--ink)}
+.ticks i.n{background:var(--gold)}
+.next{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;border:1px solid var(--line);padding:14px 16px;margin-top:14px}
+.next h3{margin:3px 0 0;font:400 25px/1.1 var(--disp);letter-spacing:.01em}
+.next .small{margin:4px 0 0}
+.prog>.small{margin:10px 0 0}
 
 .ab{display:grid;grid-template-columns:96px minmax(0,1.45fr) minmax(0,1fr);gap:6px 20px;padding:14px 0;border-bottom:1px solid var(--rule);transition:opacity .12s}
-.tg{font:600 11.5px/2 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim);white-space:nowrap}
+.ab.hit{background:var(--panel);box-shadow:inset 2px 0 0 var(--gold);margin:0 -12px;padding-left:12px;padding-right:12px;opacity:1!important}
+.tg{font:600 12.5px/1.8 var(--sans);letter-spacing:.01em;color:var(--dim);white-space:nowrap}
 .ab h3{margin:0;font:600 16.5px/1.35 var(--sans)}
 .ab .what{margin:2px 0 0;color:var(--dim);font-size:14.5px}
 .ab .do{margin:0;font-weight:600;display:grid;grid-template-columns:22px minmax(0,1fr)}
@@ -131,46 +176,19 @@ body[data-role="T"] .role:not([data-who="T"]),body[data-role="H"] .role:not([dat
 
 ol.fl{list-style:none;counter-reset:f;margin:0;padding:0;max-width:860px}
 ol.fl li{counter-increment:f;display:grid;grid-template-columns:38px minmax(0,1fr);padding:11px 0;border-bottom:1px solid var(--rule)}
-ol.fl li::before{content:counter(f,decimal-leading-zero);font:600 11.5px/2.1 var(--sans);letter-spacing:.06em;color:var(--dim)}
+ol.fl li::before{content:counter(f,decimal-leading-zero);font:600 12px/2 var(--sans);letter-spacing:.04em;color:var(--dim)}
 ol.fl a{color:var(--ink);text-underline-offset:3px}
 
 .fr{display:grid;grid-template-columns:36px 36px minmax(0,1fr) minmax(0,1.15fr);gap:4px 18px;align-items:center;padding:14px 12px;margin:0 -12px;border-bottom:1px solid var(--rule);text-decoration:none}
-.fr .n{font:600 11.5px/1 var(--sans);letter-spacing:.06em;color:var(--dim)}
+.fr .n{display:flex;align-items:center;font:600 12px/1 var(--sans);letter-spacing:.04em;color:var(--dim);font-variant-numeric:tabular-nums}
 .fr h3{margin:0;font:400 22px/1.1 var(--disp);letter-spacing:.01em}
 .fr .p{margin:0;font:400 14.5px/1.4 var(--sans);color:var(--dim)}
 .fr .j{grid-column:3/-1;font:500 13.5px/1.5 var(--sans);color:var(--ink)}
-.fr .j b{margin-right:10px;font:600 11px/1 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--gold)}
+.fr .j b{margin-right:10px;font:600 12.5px/1 var(--sans);letter-spacing:.01em;color:var(--gold)}
 .fr:hover{background:var(--panel)}
+.fr.down h3{color:var(--dim)}
+.fr.next-up{box-shadow:inset 2px 0 0 var(--gold)}
 @media (max-width:700px){.fr{grid-template-columns:28px 36px minmax(0,1fr)}.fr .p{grid-column:3}.bh{gap:14px}}
-
-.dia{border:1px solid var(--rule);padding:18px;display:flex;flex-wrap:wrap;gap:22px;align-items:center;margin-top:10px}
-.dia>svg{flex:1 1 300px;max-width:500px;min-width:0;height:auto}
-.dia.wide{display:block;overflow-x:auto}
-.dia.wide>svg{min-width:600px;max-width:none;width:100%}
-.dia text{fill:#ebe8e0;font:500 12px "Archivo","Helvetica Neue",Arial,sans-serif;letter-spacing:.06em}
-.dia .q{fill:#9b978d}
-.legend{flex:1 1 220px;margin:0;padding:0;list-style:none;font-size:14.5px}
-.legend li{display:grid;grid-template-columns:24px minmax(0,1fr);padding:7px 0;border-bottom:1px solid var(--rule)}
-.sw{width:12px;height:12px;margin-top:5px}
-.mkr{width:20px;height:20px;flex:none}
-.flow{stroke-dasharray:7 7;animation:flow 1.1s linear infinite}
-@keyframes flow{to{stroke-dashoffset:-14}}
-.split{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:center;width:100%}
-.zone{border:1px solid var(--line);padding:14px}
-.zone p{margin:4px 0 0;font-size:14.5px;color:var(--dim)}
-.zone .b{display:flex;gap:10px;align-items:center;margin-top:12px;font:600 17px/1.2 var(--sans)}
-.gap{text-align:center;color:var(--ink);font:600 18px/1.1 var(--sans)}
-.gap span{display:block;margin-top:6px;font:600 11.5px/1.3 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--dim)}
-@media (max-width:700px){.split{grid-template-columns:minmax(0,1fr)}}
-.hp{display:flex;width:100%;border:1px solid var(--line)}
-.hp div{padding:0 14px 14px;min-width:0}
-.hp div+div{border-left:1px solid var(--line)}
-.hp i{display:block;height:4px;margin:0 -14px 12px;background:var(--dim)}
-.hp b{display:block;font:600 18px/1.2 var(--sans)}
-.hp .lab{margin:4px 0 8px}
-.hp p{margin:0;font-size:14.5px}
-.hp .wipe{margin-top:8px;font-weight:600;color:var(--warn)}
-@media (max-width:700px){.hp{flex-direction:column}.hp div{width:auto!important}.hp div+div{border-left:0;border-top:1px solid var(--line)}}
 
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--rule)}
 .cols section{padding:14px 18px 18px 0}
@@ -217,15 +235,16 @@ ol.fl a{color:var(--ink);text-underline-offset:3px}
 .roles.pos p{margin:6px 0 0;font-size:14.5px;max-width:none}
 @media (max-width:760px){.roles.pos{grid-template-columns:minmax(0,1fr)}}
 .mine li.stand{display:grid;grid-template-columns:64px minmax(0,1fr);font:400 15.5px/1.5 var(--sans)}
-.mine li.stand b{font:600 11.5px/2.1 var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--gold)}
+.mine li.stand b{font:600 12.5px/1.9 var(--sans);letter-spacing:.01em;color:var(--gold)}
 .rule{display:none;margin-top:3px;font-size:13px;color:var(--dim)}
 .why .rule,.rule.on{display:block}
 .gapn{margin:4px 0 0;font-size:13.5px;color:var(--warn);max-width:none}
 .hintn{margin:4px 0 0;font-size:13.5px;color:var(--dim);max-width:none}
 .heal{margin:10px 0 2px;max-width:780px;color:var(--dim)}
 .heal b{color:var(--ink)}
-.lnk{background:none;border:0;padding:0;margin-left:10px;color:var(--ink);font:inherit;text-transform:inherit;letter-spacing:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lnk{background:none;border:0;padding:0;margin-left:10px;color:var(--ink);font:inherit;letter-spacing:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .note .lnk{margin-left:4px}
+.small .lnk{margin:0 8px 0 0}
 .note.local{border-left-color:var(--gold)}
 .note.local .lab{color:var(--gold)}
 ol.fl.gaps li::before{color:var(--warn)}
@@ -233,23 +252,115 @@ ol.fl.gaps li::before{color:var(--warn)}
 .cols.two .row{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 @media (max-width:760px){.cols.two{grid-template-columns:minmax(0,1fr)}}
 textarea{display:block;width:100%;max-width:860px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:0;background:var(--panel);color:var(--ink);font:400 13.5px/1.6 var(--sans);resize:vertical}
-button.btn{cursor:pointer}
 @media (max-width:700px){.map{overflow-x:auto}.map svg{min-width:560px}.maps{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- dialogs: search, character picker, fight list ---- */
+dialog{padding:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:min(620px,calc(100vw - 24px));max-width:none;max-height:min(640px,calc(100dvh - 24px));margin:11vh auto auto;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column;animation:pop .14s ease-out}
+dialog::backdrop{background:rgba(0,0,0,.68)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px 4px 16px;border-bottom:1px solid var(--rule)}
+.dh h2{margin:0;font:400 21px/1.1 var(--disp);letter-spacing:.01em}
+.dh .lab{margin-left:auto}
+.dbody{overflow:auto;overscroll-behavior:contain;padding-bottom:14px}
+.palin{display:flex;align-items:center;gap:10px;padding:0 10px 0 16px;border-bottom:1px solid var(--rule)}
+.palin .ic{color:var(--dim)}
+.palin input{flex:1;min-width:0;height:54px;border:0;background:none;color:var(--ink);font:500 16.5px var(--sans);outline:none}
+.palin input::placeholder,.dbar input::placeholder{color:var(--dim);opacity:1}
+.palin button{border:1px solid var(--line);background:none;color:var(--dim);font:600 11.5px/1 var(--sans);padding:6px 8px;cursor:pointer}
+.palin button:hover{color:var(--ink)}
+#pal-list{overflow:auto;overscroll-behavior:contain;padding:4px 0 8px}
+.pg-h{padding:12px 16px 6px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;min-height:44px;padding:6px 16px;cursor:pointer}
+.opt .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt .s{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
+.opt[aria-selected="true"]{background:var(--panel);box-shadow:inset 2px 0 0 var(--gold)}
+.none-msg{margin:0;padding:22px 16px;color:var(--dim)}
+.palfoot{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:10px 16px;border-top:1px solid var(--rule)}
+.dbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.dbar input{min-width:0;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:0;background:var(--panel);color:var(--ink);font:500 16px var(--sans)}
+.wg{padding:16px 16px 6px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:6px;padding:0 16px}
+.wgrid.top{padding-top:14px}
+.wb{display:block;width:100%;min-height:52px;padding:8px 12px;border:1px solid var(--rule);background:none;text-align:left;cursor:pointer}
+.wb:hover{background:var(--panel);border-color:var(--line)}
+.wb b{display:block;font:600 15px/1.25 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb span{display:block;font-size:12.5px;color:var(--dim)}
+.wb[aria-pressed="true"]{background:var(--panel);border-color:var(--gold)}
+
+/* ---- toasts ---- */
+#toasts{position:fixed;right:20px;bottom:20px;z-index:60;display:grid;gap:8px;justify-items:end;pointer-events:none}
+.toast{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:min(440px,calc(100vw - 24px));min-height:48px;padding:8px 8px 8px 16px;background:var(--ink);color:var(--bg);font:600 14.5px/1.3 var(--sans);pointer-events:auto;animation:rise .16s ease-out}
+.toast button{flex:none;min-height:32px;padding:0 10px;border:1px solid var(--bg);background:none;color:var(--bg);font:600 13px/1 var(--sans);cursor:pointer}
+.toast button:hover{background:var(--bg);color:var(--ink)}
+
+@media (pointer:coarse){.seg button{min-height:44px}.palfoot{display:none}.nav a{min-height:46px}}
+@media (max-width:900px){
+  :root{--stick:calc(var(--bar) + var(--fbar))}
+  .app{display:block}
+  #side{display:none}
+  .mtop{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;height:var(--bar);padding:0 4px 0 16px;background:var(--bg);border-bottom:1px solid var(--rule)}
+  .mtop .brand{padding:0;margin-right:auto;font-size:19px;white-space:nowrap}
+  .idc{min-width:0;max-width:46vw;min-height:36px;padding:0 10px;border:1px solid var(--line);background:var(--panel);font:600 13.5px/1 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  main{padding:22px 16px calc(var(--tabs) + 48px + env(safe-area-inset-bottom))}
+  .fbar{top:var(--bar);margin:-22px -16px 20px;padding:0 0 0 2px}
+  .chips{margin-left:4px;padding-left:2px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs a,.tabs button{display:grid;justify-items:center;align-content:center;gap:5px;height:var(--tabs);padding:0;border:0;background:none;color:var(--dim);text-decoration:none;font:600 11.5px/1 var(--sans);cursor:pointer}
+  .tabs [aria-current]{color:var(--ink);box-shadow:inset 0 2px 0 var(--gold)}
+  .tabs :focus-visible{outline-offset:-3px}
+  #toasts{left:12px;right:12px;bottom:calc(var(--tabs) + 12px + env(safe-area-inset-bottom));justify-items:stretch}
+  .toast{max-width:none}
+  dialog{margin-top:8px}
+  dialog.sheet{margin:auto 0 0;width:100vw;max-height:86dvh;border-width:1px 0 0}
+  dialog.sheet[open]{animation-name:rise}
+  dialog.sheet .dbody{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+@media (max-width:420px){.dbar{grid-template-columns:minmax(0,1fr)}.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<header class="top" id="run-sheet">
-  <a class="brand" href="#run-sheet">Hyjal Summit<span>raid night</span></a>
-  <div class="seg" role="group" aria-label="Team">
-    <button type="button" data-team="1" aria-pressed="true">Team 1</button>
-    <button type="button" data-team="2" aria-pressed="false">Team 2</button>
+<a class="skip" href="#view">Skip to the sheet</a>
+<div class="app" id="run-sheet">
+  <aside id="side" aria-label="Raid sheet">
+    <a class="brand" href="#run-sheet">Hyjal Summit<span id="wk">Raid night</span></a>
+    <div class="ctl" id="ctl"></div>
+    <nav id="rail" class="nav" aria-label="Pages and fights"></nav>
+  </aside>
+  <div>
+    <header class="mtop">
+      <a class="brand" href="#run-sheet">Hyjal Summit</a>
+      <button type="button" class="idc" id="idc" data-act="who">Team 1</button>
+      <button type="button" class="ib" data-act="pal" data-ic="search" aria-label="Search fights, mechanics and players"></button>
+    </header>
+    <main id="view" tabindex="-1"><h1>Hyjal Summit</h1></main>
   </div>
-  <label class="pick" for="me">I am<select id="me"><option value="">everyone</option></select></label>
-</header>
-<div class="shell">
-  <nav id="rail" aria-label="Bosses"></nav>
-  <main id="view"><h1>Hyjal Summit</h1></main>
 </div>
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
+
+<dialog id="pal" aria-label="Search">
+  <div class="palin">
+    <span data-ic="search"></span>
+    <input id="pal-q" type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" aria-label="Search fights, mechanics and players" placeholder="Fights, mechanics, players" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+    <button type="button" data-act="close">Esc</button>
+  </div>
+  <div id="pal-list" role="listbox" aria-label="Results"></div>
+  <p class="palfoot lab"><span>&uarr; &darr; to move</span><span>Enter to open</span><span>&larr; &rarr; step through fights when this is closed</span></p>
+</dialog>
+
+<dialog id="who" class="sheet" aria-labelledby="who-h">
+  <div class="dh"><h2 id="who-h">Pick your character</h2><button type="button" class="ib" data-act="close" data-ic="x" aria-label="Close"></button></div>
+  <div class="dbar"><div class="seg" id="who-seg" role="group" aria-label="Team"></div><input id="who-q" type="text" aria-label="Filter by name, class or spec" placeholder="Filter by name, class or spec" autocomplete="off" spellcheck="false"></div>
+  <div class="dbody" id="who-list"></div>
+</dialog>
+
+<dialog id="fights" class="sheet" aria-labelledby="fights-h">
+  <div class="dh"><h2 id="fights-h">Fights</h2><span class="lab" id="fights-n"></span><button type="button" class="ib" data-act="close" data-ic="x" aria-label="Close"></button></div>
+  <div class="dbody nav" id="fights-list"></div>
+</dialog>
+
+<div id="toasts" role="status" aria-live="polite"></div>
 <script>
 const VID = "https://www.youtube.com/watch?v=de8iFcsMWbM";
 const CC = {Warrior:"#c69b6d",Druid:"#ff7c0a",Hunter:"#aad372",Rogue:"#fff468",Shaman:"#4d9dff",Warlock:"#a3a4f5",Priest:"#ffffff",Paladin:"#f48cba",Mage:"#3fc7eb"};
@@ -647,11 +758,30 @@ nythus:'<circle cx="12" cy="12" r="2"/><path d="M12 6a6 6 0 016 6M12 18a6 6 0 01
 "wild-king":'<path d="M3 18L2 8l5 4 5-8 5 8 5-4-1 10z"/><path d="M3 21h18"/>'};
 /* ---------- state ---------- */
 let team = 1, me = "", role = "A", ros = ROSTER, edited = false, RMAP = {}, PICKS = {}, why = false;
+let done = {1: new Set(), 2: new Set()}, pend = null, shown = "", navType = "", whoTeam = 1, palRes = [], palAct = 0;
+const pos = {};
 const store = { get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} } };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pad = n => String(n).padStart(2, "0");
+const $ = id => document.getElementById(id);
 const WHO = {A:"Everyone",T:"Tanks",H:"Healers",D:"DPS"};
 const ROLE = {T:"Tank",H:"Healer",M:"Melee",R:"Ranged"};
+const GROUPS = [["T","Tanks"],["H","Healers"],["M","Melee"],["R","Ranged"]];
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform || "");
+/* Icons: Tabler (MIT), inlined. */
+const IC = {
+sheet:'<path d="M13 5h8m-8 4h5m-5 6h8m-8 4h5M3 5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zm0 10a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
+me:'<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"/><path d="M9 10a3 3 0 1 0 6 0a3 3 0 1 0-6 0m-2.832 8.849A4 4 0 0 1 10 16h4a4 4 0 0 1 3.834 2.855"/>',
+fights:'<path d="M21 3v5l-11 9l-4 4l-3-3l4-4l9-11zM5 13l6 6m3.32-1.68L18 21l3-3l-3.365-3.365M10 5.5L8 3H3v5l3 2.5"/>',
+roster:'<path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0-4 0m-2 8v-1a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1M15 5a2 2 0 1 0 4 0a2 2 0 0 0-4 0m2 5h2a2 2 0 0 1 2 2v1M5 5a2 2 0 1 0 4 0a2 2 0 0 0-4 0m-2 8v-1a2 2 0 0 1 2-2h2"/>',
+rules:'<path d="M7 20h10M6 6l6-1l6 1m-6-3v17m-3-8L6 6l-3 6a3 3 0 0 0 6 0m12 0l-3-6l-3 6a3 3 0 0 0 6 0"/>',
+search:'<path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/>',
+check:'<path d="m5 12l5 5L20 7"/>',
+left:'<path d="m15 6l-6 6l6 6"/>',
+right:'<path d="m9 6l6 6l-6 6"/>',
+x:'<path d="M18 6L6 18M6 6l12 12"/>',
+play:'<path d="M7 4v16l13-8z"/>'};
+const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 
 /* ---------- assignment engine ----------
    Every job names a rule in CAP. A rule scores each spec 0 to 3. Within a boss, jobs that share a group (tanks, healers)
@@ -704,6 +834,15 @@ function parseRoster(txt){
 }
 const rosterText = rows => rows.map(r => [r[0], r[1], r[2], r[3] || "bench", ROLE[r[4]]].join(", ")).join("\n");
 
+/* ---------- the night: which bosses are down. Saved on this device, per team, and dropped when WEEK.id changes. ---------- */
+function loadDone(){
+  done = {1: new Set(), 2: new Set()};
+  try { const j = JSON.parse(store.get("hs-done") || "null"); if (j && j.week === WEEK.id) [1, 2].forEach(t => (j[t] || []).forEach(id => { if (BY[id]) done[t].add(id); })); } catch (e) {}
+}
+const saveDone = () => store.set("hs-done", done[1].size + done[2].size ? JSON.stringify({week: WEEK.id, 1: [...done[1]], 2: [...done[2]]}) : null);
+const isDown = b => done[team].has(b.id);
+const nextUp = () => B.find(b => !isDown(b));
+
 /* ---------- lookups ---------- */
 function picks(b, keys){ const res = PICKS[team][b.id], out = []; keys.forEach(k => (res[k] || []).forEach(p => { if (!out.includes(p.n)) out.push(p.n); })); return out; }
 function myRows(b){ return me ? b.jobs.filter(j => (PICKS[team][b.id][j[0]] || []).some(p => p.n === me)) : []; }
@@ -740,7 +879,7 @@ function flexHealers(b){
   return `The guide runs ${b.heal[0]}${b.heal[1] > b.heal[0] ? " to " + b.heal[1] : ""} healers here and this team has ${n}.` + (bench.length ? ` Bench: ${bench.join(", ")}.` : "") + (flex.length ? ` Could flex to heals: ${flex.join(", ")}.` : "");
 }
 
-const sec = (t, s) => `<div class="sec"><h2>${t}</h2>${s ? `<span>${s}</span>` : ""}</div>`;
+const sec = (t, s, id) => `<div class="sec"${id ? ` id="${id}" data-s` : ""}><h2>${t}</h2>${s ? `<span>${s}</span>` : ""}</div>`;
 const fl = a => `<ol class="fl">${a.map(x => `<li><span>${x}</span></li>`).join("")}</ol>`;
 function sigil(id, small){ return `<span class="sig${small ? " s" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24">${SG[id] || ""}</svg></span>`; }
 
@@ -770,24 +909,50 @@ function map(b, m){
   }).join("");
   return `<figure class="map"><figcaption class="lab">${esc(m.title)}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.title + ". " + (m.alt || ""))}"><defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z"/></marker></defs>${s}</svg>${m.note ? `<p class="small">${esc(m.note)}</p>` : ""}</figure>`;
 }
-const mapKey = `<ul class="mapkey">${[["T","Tank"],["H","Healer"],["M","Melee"],["R","Ranged"]].map(k => `<li><svg viewBox="-15 -15 30 30" class="tk"><circle r="13"/><g class="gl">${GLYPH[k[0]]}</g></svg>${k[1]}</li>`).join("")}<li><svg viewBox="-15 -15 30 30" class="boss"><circle r="11"/></svg>Boss</li><li><svg viewBox="-15 -15 30 30"><circle class="zone" r="11"/></svg>Danger</li><li><svg viewBox="-15 -15 30 30" class="tk you"><circle r="13"/></svg>You</li></ul>`;
+const mapKey = `<ul class="mapkey">${GROUPS.map(k => `<li><svg viewBox="-15 -15 30 30" class="tk"><circle r="13"/><g class="gl">${GLYPH[k[0]]}</g></svg>${ROLE[k[0]]}</li>`).join("")}<li><svg viewBox="-15 -15 30 30" class="boss"><circle r="11"/></svg>Boss</li><li><svg viewBox="-15 -15 30 30"><circle class="zone" r="11"/></svg>Danger</li><li><svg viewBox="-15 -15 30 30" class="tk you"><circle r="13"/></svg>You</li></ul>`;
 
-/* ---------- views ---------- */
-function rail(cur){
-  const top = [["run-sheet","Run sheet"],["my-jobs","My jobs"],["roster","Roster"],["rules","Pick rules"]];
-  let h = top.map(x => `<a href="${'#' + x[0]}"${cur === x[0] ? ' aria-current="page"' : ""}><span class="n">&mdash;</span>${x[1]}</a>`).join(""), w = "";
+/* ---------- shell: sidebar, phone top bar, tab bar ---------- */
+const NAV = [["run-sheet","Run sheet","sheet"],["my-jobs","My jobs","me"],["roster","Roster","roster"],["rules","Pick rules","rules"]];
+const downCount = () => `${done[team].size} of ${B.length} down`;
+const teamSeg = () => [1, 2].map(t => `<button type="button" data-team="${t}" aria-pressed="${t === team}">Team ${t}</button>`).join("");
+function bossLinks(cur){
+  let h = "", w = "";
   B.forEach(b => { if (b.wing !== w) { w = b.wing; h += `<div class="wing">${esc(w)}</div>`; }
-    h += `<a href="${'#' + b.id}"${cur === b.id ? ' aria-current="page"' : ""}><span class="n">${pad(b.n)}</span>${esc(b.name)}${myRows(b).length ? '<span class="dot" title="You have a named job here"></span>' : ""}</a>`; });
-  document.getElementById("rail").innerHTML = h;
-  const a = document.querySelector('#rail a[aria-current="page"]'); if (a && a.scrollIntoView && window.innerWidth <= 860) a.scrollIntoView({inline:"center", block:"nearest"});
+    const d = isDown(b), mine = myRows(b).length;
+    h += `<a href="${'#' + b.id}"${d ? ' class="down"' : ""}${cur === b.id ? ' aria-current="page"' : ""}><span class="n">${d ? ic("check") : pad(b.n)}</span><span class="t">${esc(b.name)}</span><span>${mine ? '<span class="dot" title="You have a named job here"></span><span class="sr">, you have a named job</span>' : ""}${d ? '<span class="sr">, down</span>' : ""}</span></a>`; });
+  return h;
+}
+function chrome(h){
+  const r = me && RMAP[me];
+  $("wk").textContent = "Raid night / " + WEEK.label;
+  $("ctl").innerHTML = `<button type="button" class="idb" data-act="who"><span class="lab">Playing as</span><span class="nm"${r ? ` style="color:${CC[r[1]]}"` : ""}>${r ? esc(me) : "Everyone"}</span><span class="go">${r ? "Change" : "Pick"}</span></button>
+<div class="seg" role="group" aria-label="Team">${teamSeg()}</div>
+<button type="button" class="sbtn" data-act="pal">${ic("search")}<span>Search</span><kbd>${MAC ? "⌘ K" : "Ctrl K"}</kbd></button>`;
+  $("rail").innerHTML = NAV.map(x => `<a href="${'#' + x[0]}"${h === x[0] ? ' aria-current="page"' : ""}><span class="n">${ic(x[2])}</span><span class="t">${x[1]}</span></a>`).join("") + `<div class="wing"><span>Fights</span><span>${downCount()}</span></div>` + bossLinks(h);
+  const a = document.querySelector('#rail a[aria-current="page"]'); if (a && a.scrollIntoView) a.scrollIntoView({block:"nearest"});
+  const c = $("idc"); c.textContent = r ? me : "Team " + team; c.style.color = r ? CC[r[1]] : ""; c.setAttribute("aria-label", (r ? "Playing as " + me : "Browsing Team " + team) + ". Pick your character");
+  const tab = (x, on) => `<a href="${'#' + x[0]}"${on ? ' aria-current="page"' : ""}>${ic(x[2])}<span>${x[1].replace("Pick rules", "Rules")}</span></a>`;
+  $("tabs").innerHTML = tab(NAV[0], h === NAV[0][0]) + tab(NAV[1], h === NAV[1][0]) + `<button type="button" data-act="fights"${BY[h] ? ' aria-current="page"' : ""}>${ic("fights")}<span>Fights</span></button>` + tab(NAV[2], h === NAV[2][0]) + tab(NAV[3], h === NAV[3][0]);
 }
 const banner = () => edited ? `<div class="note local"><p class="lab">Local roster edits</p>You are looking at roster changes saved on this device only. Nobody else sees them. <button type="button" class="lnk" data-act="reset-roster">Reset to the posted roster</button></div>` : "";
 
+/* ---------- views ---------- */
+function progress(){
+  const n = done[team].size, nx = nextUp(), r = nx ? myRows(nx) : [];
+  return `<div class="prog"><p class="lab">Team ${team} tonight / ${downCount()}</p><div class="ticks" aria-hidden="true">${B.map(b => `<i${isDown(b) ? ' class="d"' : b === nx ? ' class="n"' : ""}></i>`).join("")}</div>
+${nx ? `<div class="next"><div><p class="lab">${n ? "Up next" : "First pull"} / fight ${pad(nx.n)} of ${B.length}</p><h3>${esc(nx.name)}</h3>${me ? `<p class="small">${r.length ? "Your job: " + esc(r.map(x => x[1]).join(" / ")) : "No named job for you here."}</p>` : ""}</div><a class="btn pri" href="${'#' + nx.id}">Open the fight ${ic("right")}</a></div>`
+ : `<div class="next"><div><p class="lab">Night over</p><h3>All ${B.length} down</h3></div></div>`}
+<p class="small">${n ? `<button type="button" class="lnk" data-act="reset-night">Clear tonight's kills</button>` : "Mark a boss as down on its page and the sheet keeps your place. "}Kills are saved on this device only.</p></div>`;
+}
 function vHome(){
+  const r = me && RMAP[me], nx = nextUp(), nj = me ? B.filter(b => myRows(b).length).length : 0;
   return `<p class="lab">WoW Forever / 20-man / 13 bosses / ${esc(WEEK.label)}</p><h1 class="zt">Hyjal Summit</h1>
 <p class="plan">Pick your team, pick your toon. Every fight opens on your job and where you stand.</p>${banner()}
+${r ? `<div class="mine"><p class="lab">Playing as</p><ul><li><span style="color:${CC[r[1]]}">${esc(me)}</span><small>${esc(r[2] + " " + r[1])}, Team ${team}</small></li><li class="none">${nj ? `A named job on ${nj} of ${B.length} fights.` : "No named jobs this week. Follow the " + WHO[myRole()].toLowerCase() + " calls."}</li></ul><div class="bar"><a class="btn" href="${'#' + 'my-jobs'}">See my jobs</a><button type="button" class="btn" data-act="who">Change character</button></div></div>`
+ : `<div class="mine"><p class="lab">Start here</p><ul><li class="none">Nobody picked yet. You are looking at all of Team ${team}.</li></ul><div class="bar"><button type="button" class="btn pri" data-act="who">Pick your character</button></div></div>`}
+${progress()}
 ${sec("Run sheet", `Team ${team} / 13 fights`)}
-<div>${B.map(b => { const r = myRows(b); return `<a class="fr" href="${'#' + b.id}"><span class="n">${pad(b.n)}</span>${sigil(b.id, 1)}<h3>${esc(b.name)}</h3><p class="p">${esc(b.line)}</p>${r.length ? `<span class="j"><b>You</b>${esc(r.map(x => x[1]).join(" / "))}</span>` : ""}</a>`; }).join("")}</div>
+<div>${B.map(b => { const m = myRows(b), d = isDown(b); return `<a class="fr${d ? " down" : b === nx ? " next-up" : ""}" href="${'#' + b.id}"><span class="n">${d ? ic("check") + '<span class="sr">Down</span>' : pad(b.n)}</span>${sigil(b.id, 1)}<h3>${esc(b.name)}</h3><p class="p">${esc(b.line)}</p>${m.length ? `<span class="j"><b>You</b>${esc(m.map(x => x[1]).join(" / "))}</span>` : ""}</a>`; }).join("")}</div>
 ${(g => g.length ? sec("Roster gaps", "Team " + team) + `<ol class="fl gaps">${g.map(x => `<li><span>${x}</span></li>`).join("")}</ol>` : "")(teamGaps())}
 ${sec("New this week")}${fl(HOME.fresh)}
 ${sec("House rules")}${fl(HOME.rules)}
@@ -798,31 +963,34 @@ ${sec("Credit where due")}${fl(HOME.credit)}
 }
 
 function vBoss(b){
-  const i = B.indexOf(b), prev = B[i - 1], next = B[i + 1], r = myRows(b), pos = myPos(b), fh = flexHealers(b);
-  return `<p class="lab">Fight ${pad(b.n)}/13 / ${esc(b.wing)}${b.sub ? " / " + esc(b.sub) : ""}</p><div class="bh">${sigil(b.id)}<h1 class="zt">${esc(b.name)}</h1></div>
+  const i = B.indexOf(b), prev = B[i - 1], next = B[i + 1], r = myRows(b), pos = myPos(b), fh = flexHealers(b), d = isDown(b);
+  const chips = [["", "Overview"]].concat(b.pre ? [["s-pre", "Before the pull"]] : [], [["s-pos", "Positioning"], ["s-mech", "Mechanics"], ["s-jobs", "Assignments"], ["s-calls", "Role calls"], ["s-ends", "Loose ends"]]);
+  const downBtn = `<button type="button" class="btn${d ? " on" : ""}" data-act="down" aria-pressed="${d}">${ic("check")}${d ? "Down" : "Mark as down"}</button>`;
+  return `<div class="fbar">${prev ? `<a class="ib" href="${'#' + prev.id}" aria-label="Previous fight: ${esc(prev.name)}" title="Previous fight (left arrow)">${ic("left")}</a>` : `<span class="ib off">${ic("left")}</span>`}<span class="fpos">${pad(b.n)} / ${B.length}</span>${next ? `<a class="ib" href="${'#' + next.id}" aria-label="Next fight: ${esc(next.name)}" title="Next fight (right arrow)">${ic("right")}</a>` : `<span class="ib off">${ic("right")}</span>`}<div class="chips" role="group" aria-label="Jump to a section">${chips.map((c, k) => `<button type="button" data-sec="${c[0]}"${k ? "" : ' aria-current="true"'}>${c[1]}</button>`).join("")}</div></div>
+<p class="lab">Fight ${pad(b.n)} of ${B.length} / ${esc(b.wing)}${b.sub ? " / " + esc(b.sub) : ""}${d ? " / Down" : ""}</p><div class="bh">${sigil(b.id)}<h1 class="zt">${esc(b.name)}</h1></div>
 <p class="plan rw">${esc(b.line)}</p>${banner()}
 ${me ? `<div class="mine"><p class="lab">${esc(me)} / your job</p><ul>${r.length ? r.map(x => `<li>${esc(x[1])}</li>`).join("") : `<li class="none">No named job here. Follow the ${WHO[myRole()].toLowerCase()} calls below.</li>`}<li class="stand"><b>Stand</b>${esc(b.pos[pos])}</li></ul></div>` : ""}
 <div class="hot"><b>Hotfixes</b><span>${esc(b.hot)}</span></div>
-<div class="bar"><div class="seg b" role="group" aria-label="Show abilities for">${["A","T","H","D"].map(k => `<button type="button" data-role="${k}" aria-pressed="${role === k}">${k === "A" ? "All roles" : WHO[k]}</button>`).join("")}</div>
-<a class="btn y" href="${VID + "&t=" + b.ts + "s"}" target="_blank" rel="noopener">Watch the strat &nearr;</a><span class="lab keys">&larr; &rarr; next fight</span></div>
-${b.pre ? sec("Before the pull") + fl(b.pre.map(esc)) : ""}
-${sec("Positioning", "Schematic, not to scale")}${mapKey}<div class="maps${b.maps.length === 1 ? " one" : ""}">${b.maps.map(m => map(b, m)).join("")}</div>
+<div class="bar"><div class="seg" role="group" aria-label="Show abilities for">${["A","T","H","D"].map(k => `<button type="button" data-role="${k}" aria-pressed="${role === k}">${k === "A" ? "All roles" : WHO[k]}</button>`).join("")}</div>
+<a class="btn" href="${VID + "&t=" + b.ts + "s"}" target="_blank" rel="noopener">${ic("play")}Watch the strat</a>${downBtn}</div>
+${b.pre ? sec("Before the pull", "", "s-pre") + fl(b.pre.map(esc)) : ""}
+${sec("Positioning", "Schematic, not to scale", "s-pos")}${mapKey}<div class="maps${b.maps.length === 1 ? " one" : ""}">${b.maps.map(m => map(b, m)).join("")}</div>
 ${me ? "" : `<div class="roles pos">${["T","H","M","R"].map(k => `<section class="role"><span class="tg">${ROLE[k]}s stand</span><p>${esc(b.pos[k])}</p></section>`).join("")}</div>`}
-${sec("Mechanics", pad(b.ab.length))}
-<div>${b.ab.map(a => `<article class="ab" data-who="${a[3]}"><span class="tg">${WHO[a[3]]}</span><div><h3>${esc(a[0])}</h3><p class="what">${esc(a[1])}</p></div><p class="do"><span>${esc(a[2])}</span></p></article>`).join("")}</div>
-${sec("Assignments", `Team ${team} <button type="button" class="lnk" data-act="why" aria-pressed="${why}">${why ? "Hide" : "Show"} pick rules</button>`)}
+${sec("Mechanics", pad(b.ab.length), "s-mech")}
+<div>${b.ab.map((a, k) => `<article class="ab" id="m${k}" data-who="${a[3]}"><span class="tg">${WHO[a[3]]}</span><div><h3>${esc(a[0])}</h3><p class="what">${esc(a[1])}</p></div><p class="do"><span>${esc(a[2])}</span></p></article>`).join("")}</div>
+${sec("Assignments", `Team ${team} <button type="button" class="lnk" data-act="why" aria-pressed="${why}">${why ? "Hide" : "Show"} pick rules</button>`, "s-jobs")}
 <p class="small heal"><b>Healing:</b> ${esc(b.hp)}</p>${fh ? `<div class="note"><p class="lab">Healer count</p>${esc(fh)}</div>` : ""}
 <div class="${why ? "why" : ""}">${b.jobs.map(j => { const p = PICKS[team][b.id][j[0]] || [], g = gap(b, j); return `<div class="row"><div class="l">${esc(j[1])}<span class="rule">${esc(CAP[j[2]].label + ": " + CAP[j[2]].rule)}</span></div><div><div class="whos">${p.length ? p.map(x => chip(x.n, j[2])).join("") : '<span class="small">Unfilled</span>'}</div>${g ? `<p class="gapn">${esc(g)}</p>` : ""}${hint(b, j) ? `<p class="hintn">${esc(hint(b, j))}</p>` : ""}</div></div>`; }).join("")}</div>
-${sec("Role calls")}<div class="roles">${["T","H","D"].map(k => `<section class="role" data-who="${k}"><span class="tg">${WHO[k]}</span><ul>${b[k].map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>`).join("")}</div>
-${sec("Loose ends", pad(b.flags.length))}${fl(b.flags.map(esc))}
-<div class="bar" style="margin-top:36px">${prev ? `<a class="btn" href="${'#' + prev.id}">&larr; ${pad(prev.n)} ${esc(prev.name)}</a>` : ""}${next ? `<a class="btn" href="${'#' + next.id}">${pad(next.n)} ${esc(next.name)} &rarr;</a>` : `<a class="btn" href="#run-sheet">Back to the run sheet</a>`}</div>`;
+${sec("Role calls", "", "s-calls")}<div class="roles">${["T","H","D"].map(k => `<section class="role" data-who="${k}"><span class="tg">${WHO[k]}</span><ul>${b[k].map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>`).join("")}</div>
+${sec("Loose ends", pad(b.flags.length), "s-ends")}${fl(b.flags.map(esc))}
+<div class="bar" style="margin-top:36px">${prev ? `<a class="btn" href="${'#' + prev.id}">${ic("left")}${pad(prev.n)} ${esc(prev.name)}</a>` : ""}${downBtn}${next ? `<a class="btn" href="${'#' + next.id}">${pad(next.n)} ${esc(next.name)}${ic("right")}</a>` : `<a class="btn" href="#run-sheet">Back to the run sheet</a>`}</div>`;
 }
 
 function vMine(){
-  if (!me) return `<p class="lab">My jobs</p><h1>Who are you playing?</h1><p class="plan">Pick your team, then your toon up top. This page lists your job and your spot on every boss.</p>`;
+  if (!me) return `<p class="lab">My jobs</p><h1>Pick your character</h1><p class="plan">This page lists your job and your spot on every boss, once the sheet knows who you are.</p><div class="bar"><button type="button" class="btn pri" data-act="who">Pick your character</button></div>`;
   const r = RMAP[me];
   return `<p class="lab">Team ${team} / ${esc(r[2])} ${esc(r[1])} / ${esc(WEEK.label)}</p><h1>${esc(me)}</h1><p class="plan">Your jobs and where you stand, boss by boss.</p>${banner()}
-${sec("Your night", "13 fights")}<div>${B.map(b => { const m = myRows(b); return `<div class="row"><div class="l"><a href="${'#' + b.id}" style="text-decoration:none"><span class="lab">${pad(b.n)}</span> &nbsp;<b>${esc(b.name)}</b></a></div><div>${m.length ? m.map(x => `<div><b>${esc(x[1])}</b></div>`).join("") : `<span class="small">No named job. Follow the ${WHO[myRole()].toLowerCase()} calls.</span>`}<div class="small">Stand: ${esc(b.pos[myPos(b)])}</div></div></div>`; }).join("")}</div>`;
+${sec("Your night", downCount())}<div>${B.map(b => { const m = myRows(b); return `<div class="row"><div class="l"><a href="${'#' + b.id}" style="text-decoration:none"><span class="lab">${pad(b.n)}</span> &nbsp;<b>${esc(b.name)}</b></a>${isDown(b) ? ' <span class="small">&nbsp;Down</span>' : ""}</div><div>${m.length ? m.map(x => `<div><b>${esc(x[1])}</b></div>`).join("") : `<span class="small">No named job. Follow the ${WHO[myRole()].toLowerCase()} calls.</span>`}<div class="small">Stand: ${esc(b.pos[myPos(b)])}</div></div></div>`; }).join("")}</div>`;
 }
 
 function coverage(t){
@@ -830,13 +998,13 @@ function coverage(t){
   return COVER.map(k => { const c = CAP[k], n = pl.filter(r => inPool(r, c.pool || "HD") && fitOf(r, k) >= 2).length, w = pl.filter(r => inPool(r, c.pool || "HD") && fitOf(r, k) > 0 && fitOf(r, k) < 2).length; return `<div class="row"><div class="l">${esc(c.label)}</div><div>${n ? `<b>${n}</b> strong` : `<span class="gapn">No strong pick</span>`}${w ? `<span class="small"> / ${w} can cover</span>` : ""}</div></div>`; }).join("");
 }
 function vRoster(){
-  const grp = t => { const rs = ros.filter(r => r[3] === t); return [["T","Tanks"],["H","Healers"],["M","Melee"],["R","Ranged"]].map(g => { const x = rs.filter(r => r[4] === g[0]); return x.length ? `<p class="lab">${g[1]} / ${pad(x.length)}</p><div class="whos">${x.map(r => chip(r[0])).join("")}</div>` : ""; }).join(""); };
+  const grp = t => { const rs = ros.filter(r => r[3] === t); return GROUPS.map(g => { const x = rs.filter(r => r[4] === g[0]); return x.length ? `<p class="lab">${g[1]} / ${pad(x.length)}</p><div class="whos">${x.map(r => chip(r[0])).join("")}</div>` : ""; }).join(""); };
   return `<p class="lab">${esc(WEEK.label)} / ${esc(WEEK.source)}</p><h1>Roster</h1><p class="plan">Class colours. Hover a name for the spec.</p>${banner()}
 ${sec("Teams")}<div class="cols"><section><h3>Team 1</h3>${grp(1)}</section><section><h3>Team 2</h3>${grp(2)}</section><section><h3>Bench</h3>${grp(0)}</section></div>
 ${sec("What each team can cover", "Strong means fit 2 or better")}<div class="cols two"><section><h3>Team 1</h3>${coverage(1)}</section><section><h3>Team 2</h3>${coverage(2)}</section></div>
 ${sec("Raid lead: try a roster change")}<p>One raider per line: <b>Name, Class, Spec, Team, Role</b>. Team is 1, 2 or bench. Role is Tank, Healer, Melee or Ranged. Hit Apply and every boss re-picks from the <a href="${'#' + 'rules'}">pick rules</a>. Changes stay on this device until the posted roster is updated.</p>
 <textarea id="ros-txt" rows="14" spellcheck="false" aria-label="Roster, one raider per line">${esc(rosterText(ros))}</textarea>
-<div class="bar"><button type="button" class="btn" data-act="apply-roster">Apply on this device</button><button type="button" class="btn" data-act="copy-roster">Copy roster text</button>${edited ? `<button type="button" class="btn" data-act="reset-roster">Reset to the posted roster</button>` : ""}<span id="ros-msg" class="small" role="status"></span></div>`;
+<div class="bar"><button type="button" class="btn" data-act="apply-roster">Apply on this device</button><button type="button" class="btn" data-act="copy-roster">Copy roster text</button>${edited ? `<button type="button" class="btn" data-act="reset-roster">Reset to the posted roster</button>` : ""}<span id="ros-msg" class="small" role="alert"></span></div>`;
 }
 function vRules(){
   const order = k => Object.entries(CAP[k].fit).filter(e => e[1] > 0).sort((a, z) => z[1] - a[1]).map(e => `${e[0].split("/").reverse().join(" ")} <span class="small">${e[1]}</span>`).join(", ");
@@ -848,36 +1016,173 @@ ${sec("Healing by boss")}<div>${B.map(b => `<div class="row"><div class="l"><a h
 ${sec("Where the rules come from")}${fl(RULES.src)}`;
 }
 
+/* ---------- routing and render ---------- */
 const PAGES = ["run-sheet","my-jobs","roster","rules"];
 function cur(){ const h = (location.hash || "#run-sheet").slice(1); return BY[h] || PAGES.includes(h) ? h : "run-sheet"; }
-function render(){
-  const h = cur(); mapN = 0;
+function render(nav){
+  const h = cur(), b = BY[h], v = $("view"); mapN = 0; shown = h;
   document.body.dataset.role = role;
-  document.querySelectorAll("[data-team]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.team === team)));
-  document.getElementById("me").innerHTML = `<option value="">everyone</option>` + [["T","Tanks"],["H","Healers"],["M","Melee"],["R","Ranged"]].map(g => `<optgroup label="${g[1]}">${ros.filter(r => r[3] === team && r[4] === g[0]).map(r => `<option${r[0] === me ? " selected" : ""}>${esc(r[0])}</option>`).join("")}</optgroup>`).join("");
-  rail(h);
-  document.getElementById("view").innerHTML = BY[h] ? vBoss(BY[h]) : h === "my-jobs" ? vMine() : h === "roster" ? vRoster() : h === "rules" ? vRules() : vHome();
+  chrome(h);
+  v.innerHTML = b ? vBoss(b) : h === "my-jobs" ? vMine() : h === "roster" ? vRoster() : h === "rules" ? vRules() : vHome();
+  const pg = NAV.find(x => x[0] === h);
+  document.title = b ? b.name + " | Hyjal Summit" : pg && h !== "run-sheet" ? pg[1] + " | Hyjal Summit" : "Hyjal Summit raid night | Big Yikes";
+  if (nav) { v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); }
+  if ($("who").open) whoList();
+  if ($("fights").open) fightList();
+  spy();
 }
 function save(){ store.set("hs-team", team); store.set("hs-me", me); }
+/* Go to a page or fight. p.mech scrolls to one mechanic and marks it. */
+function go(id, p){ pend = p || null; if (cur() === id) arrive(false); else location.hash = id; }
+function arrive(back){
+  render(true);
+  const m = pend && pend.mech != null && $("m" + pend.mech); pend = null;
+  if (m) { m.classList.add("hit"); m.scrollIntoView({block:"center"}); }
+  else window.scrollTo(0, back ? pos[shown] || 0 : 0);
+  spy();
+}
+function setTeam(t){ team = t; if (me && RMAP[me][3] !== team) me = ""; role = myRole(); save(); render(); }
+function setMe(name, t){ team = t; me = name; role = myRole(); save(); render(); toast(name ? "Playing as " + name + "." : "Browsing all of Team " + t + "."); }
+function toggleDown(b){
+  const s = done[team], was = s.has(b.id);
+  if (was) s.delete(b.id); else s.add(b.id);
+  saveDone(); render();
+  const n = nextUp();
+  if (was) toast(b.name + " is back on the list.");
+  else if (n) toast(b.name + " down.", "Next: " + n.name, () => go(n.id));
+  else toast("All " + B.length + " down. That's the raid.");
+}
+
+/* ---------- toasts ---------- */
+function toast(msg, label, fn){
+  const box = $("toasts"), t = document.createElement("div");
+  t.className = "toast"; t.innerHTML = `<span>${esc(msg)}</span>`;
+  if (label) { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.addEventListener("click", () => { t.remove(); fn(); }); t.appendChild(b); }
+  while (box.children.length > 1) box.firstChild.remove();
+  box.appendChild(t);
+  setTimeout(() => t.remove(), label ? 7000 : 3500);
+}
+
+/* ---------- dialogs ---------- */
+const closeAll = () => document.querySelectorAll("dialog[open]").forEach(d => d.close());
+function openDlg(id){ closeAll(); const d = $(id); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); return d; }
+function fightList(){ $("fights-n").textContent = downCount(); $("fights-list").innerHTML = bossLinks(cur()); }
+function openFights(){ fightList(); openDlg("fights"); const a = document.querySelector('#fights-list a[aria-current="page"]'); if (a) { a.scrollIntoView({block:"center"}); a.focus(); } }
+function openWho(){ whoTeam = team; $("who-q").value = ""; whoList(); openDlg("who"); if (matchMedia("(pointer:fine)").matches) $("who-q").focus(); }
+function whoList(){
+  const q = $("who-q").value.trim().toLowerCase(), hit = r => !q || (r[0] + " " + r[1] + " " + r[2]).toLowerCase().includes(q), pl = ros.filter(r => r[3] === whoTeam && hit(r));
+  $("who-seg").innerHTML = [1, 2].map(t => `<button type="button" data-wteam="${t}" aria-pressed="${t === whoTeam}">Team ${t}</button>`).join("");
+  $("who-list").innerHTML = (q ? "" : `<div class="wgrid top"><button type="button" class="wb" data-pick="" aria-pressed="${!me && team === whoTeam}"><b>Everyone on Team ${whoTeam}</b><span>Browse without a character</span></button></div>`)
+    + GROUPS.map(g => { const x = pl.filter(r => r[4] === g[0]); return x.length ? `<p class="lab wg">${g[1]}</p><div class="wgrid">${x.map(r => `<button type="button" class="wb" data-pick="${esc(r[0])}" aria-pressed="${r[0] === me}"><b style="color:${CC[r[1]]}">${esc(r[0])}</b><span>${esc(r[2] + " " + r[1])}</span></button>`).join("")}</div>` : ""; }).join("")
+    + (pl.length ? "" : `<p class="none-msg">Nobody on Team ${whoTeam} matches that. Try the other team.</p>`);
+}
+
+/* ---------- search palette ----------
+   Items: g group, t title, s side note, k extra words to match, c colour, deep: only shown once you type. */
+function palItems(){
+  const it = [], h = cur(), nx = nextUp();
+  if (nx && nx.id !== h) it.push({g: done[team].size ? "Up next" : "First pull", t: pad(nx.n) + " " + nx.name, s: nx.wing, top: 1, run: () => go(nx.id)});
+  NAV.forEach(x => it.push({g: "Pages", t: x[1], run: () => go(x[0])}));
+  B.forEach(b => it.push({g: "Fights", t: pad(b.n) + " " + b.name, s: b.wing + (isDown(b) ? " / Down" : ""), k: b.sub || "", run: () => go(b.id)}));
+  B.forEach(b => b.ab.forEach((a, k) => it.push({g: "Mechanics", t: a[0], s: b.name + " / " + WHO[a[3]], k: a[1], deep: 1, run: () => go(b.id, {mech: k})})));
+  ros.filter(r => r[3]).forEach(r => it.push({g: "Play as", t: r[0], s: r[2] + " " + r[1] + " / Team " + r[3], c: CC[r[1]], deep: 1, run: () => setMe(r[0], r[3])}));
+  if (BY[h]) it.push({g: "Actions", t: isDown(BY[h]) ? "Put " + BY[h].name + " back on the list" : "Mark " + BY[h].name + " as down", k: "kill dead done", run: () => toggleDown(BY[h])});
+  it.push({g: "Actions", t: "Switch to Team " + (3 - team), k: "team", run: () => setTeam(3 - team)});
+  it.push({g: "Actions", t: "Pick your character", k: "who toon change", run: openWho});
+  if (me) it.push({g: "Actions", t: "Browse all of Team " + team, k: "everyone clear", run: () => setMe("", team)});
+  if (done[team].size) it.push({g: "Actions", t: "Clear tonight's kills", k: "reset progress", run: resetNight});
+  return it;
+}
+function palRender(){
+  const q = $("pal-q").value.trim().toLowerCase(), tok = q.split(/\s+/).filter(Boolean);
+  let items = palItems();
+  if (!tok.length) items = items.filter(x => !x.deep);
+  else items = items.filter(x => !x.top).map(x => {
+    const t = x.t.toLowerCase(), all = t + " " + (x.s || "").toLowerCase() + " " + (x.k || "").toLowerCase();
+    if (!tok.every(k => all.includes(k))) return null;
+    x.sc = t.startsWith(q) ? 0 : t.split(/\s+/).some(w => w.startsWith(tok[0])) ? 1 : t.includes(tok[0]) ? 2 : 3; return x;
+  }).filter(Boolean);
+  const gs = [];
+  items.forEach(x => { let g = gs.find(y => y.g === x.g); if (!g) gs.push(g = {g: x.g, items: [], sc: 9}); g.items.push(x); g.sc = Math.min(g.sc, x.sc || 0); });
+  if (tok.length) { gs.forEach(g => { g.items.sort((a, z) => a.sc - z.sc); g.items = g.items.slice(0, 7); }); gs.sort((a, z) => a.sc - z.sc); }
+  palRes = gs.flatMap(g => g.items); palAct = 0;
+  let i = 0;
+  $("pal-list").innerHTML = palRes.length ? gs.map(g => `<div role="group" aria-label="${esc(g.g)}"><p class="lab pg-h" aria-hidden="true">${esc(g.g)}</p>${g.items.map(x => { const n = i++; return `<div class="opt" role="option" id="po${n}" data-i="${n}" aria-selected="${n === 0}"><span class="t"${x.c ? ` style="color:${x.c}"` : ""}>${esc(x.t)}</span>${x.s ? `<span class="s">${esc(x.s)}</span>` : ""}</div>`; }).join("")}</div>`).join("")
+    : `<p class="none-msg">Nothing matches. Try a boss, an ability like Starfall, or a player's name.</p>`;
+  $("pal-list").scrollTop = 0; palMark(false);
+}
+function palMark(scroll){
+  document.querySelectorAll("#pal-list .opt").forEach(o => o.setAttribute("aria-selected", String(+o.dataset.i === palAct)));
+  const a = $("po" + palAct);
+  if (a) { $("pal-q").setAttribute("aria-activedescendant", a.id); if (scroll) a.scrollIntoView({block:"nearest"}); } else $("pal-q").removeAttribute("aria-activedescendant");
+}
+function palRun(i){ const x = palRes[i]; if (!x) return; closeAll(); x.run(); }
+function openPal(){ $("pal-q").value = ""; palRender(); openDlg("pal"); $("pal-q").focus(); }
+function resetNight(){ done[team] = new Set(); saveDone(); render(); toast("Tonight's kills cleared for Team " + team + "."); }
+
+/* ---------- section jumps on a fight page ---------- */
+let spyQ = 0;
+function spy(){
+  const chips = document.querySelector(".chips"); if (!chips) return;
+  const line = chips.getBoundingClientRect().bottom + 28, secs = [...document.querySelectorAll("#view [data-s]")];
+  let id = "";
+  secs.forEach(el => { if (el.getBoundingClientRect().top <= line) id = el.id; });
+  if (secs.length && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) id = secs[secs.length - 1].id;
+  chips.querySelectorAll("button").forEach(c => { const on = c.dataset.sec === id; if (on !== (c.getAttribute("aria-current") === "true")) { if (on) { c.setAttribute("aria-current", "true"); chips.scrollLeft = Math.max(0, c.offsetLeft - chips.offsetLeft - 40); } else c.removeAttribute("aria-current"); } });
+}
+
+/* ---------- events ---------- */
 document.addEventListener("click", e => {
-  const t = e.target.closest("button[data-team]"); if (t) { team = +t.dataset.team; if (me && RMAP[me][3] !== team) me = ""; role = myRole(); save(); render(); return; }
-  const r = e.target.closest("button[data-role]"); if (r) { role = r.dataset.role; render(); return; }
+  const dlg = e.target.closest("dialog"); if (dlg && e.target === dlg) { dlg.close(); return; }
+  if (e.target.closest("a.skip")) { e.preventDefault(); $("view").focus(); return; }
+  const o = e.target.closest(".opt"); if (o) { palRun(+o.dataset.i); return; }
+  const t = e.target.closest("button[data-team]"); if (t) { setTeam(+t.dataset.team); return; }
+  const wt = e.target.closest("button[data-wteam]"); if (wt) { whoTeam = +wt.dataset.wteam; whoList(); const b = document.querySelector('#who-seg [aria-pressed="true"]'); if (b) b.focus(); return; }
+  const pk = e.target.closest("button[data-pick]"); if (pk) { closeAll(); setMe(pk.dataset.pick, whoTeam); return; }
+  const r = e.target.closest("button[data-role]"); if (r) { role = r.dataset.role; render(); const b = document.querySelector('#view [data-role="' + role + '"]'); if (b) b.focus({preventScroll: true}); return; }
+  const s = e.target.closest("button[data-sec]"); if (s) { const el = s.dataset.sec && $(s.dataset.sec); if (el) el.scrollIntoView(); else window.scrollTo(0, 0); spy(); return; }
   const a = e.target.closest("[data-act]"); if (!a) return;
-  const act = a.dataset.act, msg = m => { const el = document.getElementById("ros-msg"); if (el) el.textContent = m; };
-  if (act === "why") { why = !why; render(); }
-  if (act === "reset-roster") { store.set("hs-roster", null); loadRoster(); role = myRole(); render(); }
-  if (act === "apply-roster") { const p = parseRoster(document.getElementById("ros-txt").value); if (p.errs.length) { msg(p.errs.slice(0, 3).join(" ")); return; } if (!p.rows.length) { msg("Nothing to apply."); return; } store.set("hs-roster", JSON.stringify({week: WEEK.id, rows: p.rows})); loadRoster(); role = myRole(); render(); msg("Applied. Every boss re-picked."); }
-  if (act === "copy-roster") { const v = document.getElementById("ros-txt").value; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => msg("Copied."), () => { const el = document.getElementById("ros-txt"); el.focus(); el.select(); msg("Select all and copy."); }); }
+  const act = a.dataset.act, msg = m => { const el = $("ros-msg"); if (el) el.textContent = m; };
+  if (act === "close") a.closest("dialog").close();
+  if (act === "pal") openPal();
+  if (act === "who") openWho();
+  if (act === "fights") openFights();
+  if (act === "down" && BY[cur()]) toggleDown(BY[cur()]);
+  if (act === "reset-night") resetNight();
+  if (act === "why") { why = !why; render(); const b = document.querySelector('#view [data-act="why"]'); if (b) b.focus({preventScroll: true}); }
+  if (act === "reset-roster") { store.set("hs-roster", null); loadRoster(); role = myRole(); render(); toast("Back to the posted roster."); }
+  if (act === "apply-roster") { const p = parseRoster($("ros-txt").value); if (p.errs.length) { msg(p.errs.slice(0, 3).join(" ")); return; } if (!p.rows.length) { msg("Nothing to apply."); return; } store.set("hs-roster", JSON.stringify({week: WEEK.id, rows: p.rows})); loadRoster(); role = myRole(); render(); toast("Applied. Every boss re-picked."); }
+  if (act === "copy-roster") { const v = $("ros-txt").value; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast("Roster text copied."), () => { const el = $("ros-txt"); el.focus(); el.select(); msg("Select all and copy."); }); }
 });
-document.getElementById("me").addEventListener("change", e => { me = e.target.value; role = myRole(); save(); render(); });
+$("pal-q").addEventListener("input", palRender);
+$("pal-q").addEventListener("keydown", e => {
+  const n = palRes.length; if (!n) return;
+  if (e.key === "ArrowDown") { e.preventDefault(); palAct = (palAct + 1) % n; palMark(true); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); palAct = (palAct - 1 + n) % n; palMark(true); }
+  else if (e.key === "Home") { e.preventDefault(); palAct = 0; palMark(true); }
+  else if (e.key === "End") { e.preventDefault(); palAct = n - 1; palMark(true); }
+  else if (e.key === "Enter") { e.preventDefault(); palRun(palAct); }
+});
+$("pal-list").addEventListener("mousemove", e => { const o = e.target.closest(".opt"); if (o && +o.dataset.i !== palAct) { palAct = +o.dataset.i; palMark(false); } });
+$("who-q").addEventListener("input", whoList);
 document.addEventListener("keydown", e => {
-  if (e.target.closest("select,input,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") { e.preventDefault(); if ($("pal").open) $("pal").close(); else openPal(); return; }
+  if (e.target.closest("select,input,textarea") || e.metaKey || e.ctrlKey || e.altKey || document.querySelector("dialog[open]")) return;
+  if (e.key === "/") { e.preventDefault(); openPal(); return; }
   const b = BY[cur()]; if (!b) return; const i = B.indexOf(b), n = e.key === "ArrowRight" ? B[i + 1] : e.key === "ArrowLeft" ? B[i - 1] : null;
   if (n) location.hash = n.id;
 });
-window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+window.addEventListener("scroll", () => {
+  if (cur() === shown) pos[shown] = window.scrollY;
+  if (!spyQ) spyQ = requestAnimationFrame(() => { spyQ = 0; spy(); });
+}, {passive: true});
+/* Back and forward put you where you were on that page. Links start at the top. */
+if (window.navigation && navigation.addEventListener) navigation.addEventListener("navigate", e => { navType = e.navigationType; if (cur() === shown) pos[shown] = window.scrollY; });
+try { history.scrollRestoration = "manual"; } catch (e) {}
+window.addEventListener("hashchange", () => { const back = navType === "traverse"; navType = ""; closeAll(); arrive(back); $("view").focus({preventScroll: true}); });
+document.querySelectorAll("[data-ic]").forEach(el => { el.innerHTML = ic(el.dataset.ic); });
 team = +store.get("hs-team") === 2 ? 2 : 1; me = store.get("hs-me") || "";
-loadRoster(); role = myRole(); render();
+loadRoster(); loadDone(); role = myRole(); render();
 </script>
 </body>
 </html>
