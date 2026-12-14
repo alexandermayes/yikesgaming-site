@@ -4,7 +4,15 @@
   "discordInviteShort": "discord.gg/bigyikes",
   "weakauras": "https://wago.io/6cL-70vN-",
   "membersFallback": "~400",
+  "founded": "2019",
+  "faction": "Horde",
+  "mainGame": "WoW Forever",
+  "otherGame": "Classic MoP",
+  "raidNights": "Tuesday and Thursday",
+  "raidTeams": "two teams of 20",
+  "raidNow": "Hyjal Summit",
   "realm": "Grobbulus (US)",
   "realmNote": "The live site says Grobbulus; the parallel build's sources say Pagle. Confirm with Zev (WEB-3).",
-  "valheimHost": "valheim.yikesgaming.com"
+  "valheimHost": "valheim.yikesgaming.com",
+  "raidNote": "Confirmed in AGENTS.md and the Raid-Helper events of Dec 15 and 17. Start times and time zone are not confirmed yet, so no page prints them."
 }
