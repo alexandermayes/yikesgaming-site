@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Big Yikes raid assignments: Hyjal Summit</title>
+<title>Big Yikes raid assignments</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://yikesgaming.com/hyjal/">
-<meta name="description" content="Big Yikes raid assignments for Hyjal Summit: the call for all 13 bosses, mechanics, positioning and who is on what, for both teams.">
-<meta property="og:title" content="Big Yikes raid assignments: Hyjal Summit">
+<meta name="description" content="Big Yikes raid assignments for Hyjal Summit and Barrow Deeps: the call for every boss, mechanics, positioning and who is on what, for both teams.">
+<meta property="og:title" content="Big Yikes raid assignments">
 <meta property="og:description" content="Sign in with Discord and see your job on every fight.">
 <meta property="og:url" content="https://yikesgaming.com/hyjal/">
 <meta name="theme-color" content="#0d0c0b">
@@ -488,6 +488,16 @@ dialog{border-radius:var(--r-box)}
   .nav a[aria-current="page"]{background:var(--panel2);box-shadow:none}
   .nav .wing{padding-left:var(--s-4);padding-right:var(--s-4)}
 }
+/* Raids and groups. The raid is the top level: its switch sits above the pages in the sidebar, above the title on a phone
+   and at the top of the phone's fight list. A raid smaller than a team adds a group switch under the team switch. */
+.rseg{padding:2px 12px 10px}
+.rseg .seg button,.rsw button{padding:0 8px}
+#fights-list .rseg{padding:12px 14px 4px}
+.rsw,.gseg{display:none}
+.bh.hm .rsz{margin-left:auto;white-space:nowrap}
+.nav .lockr{margin:0;padding:2px 14px 14px;font-size:var(--t-xs);color:var(--dim)}
+.lockn{margin:14px 0 0}
+@media (max-width:900px){.rsw{display:flex;margin:0 0 16px}.gseg{display:flex;margin:0 0 12px}}
 </style>
 </head>
 <body>
@@ -600,7 +610,11 @@ aoe:{ico:"spell_frost_icestorm", label:"Area damage", pool:"D", rule:"Mage, warl
 dot:{ico:"spell_shadow_abominationexplosion", label:"Instant DoTs at range", pool:"D", rule:"Warlock, Shadow Priest and Balance Druid, then hunter (Serpent Sting) and Elemental Shaman (Flame Shock).", fit:{"Warlock":3,"Priest/Shadow":3,"Druid/Balance":3,"Hunter":2.5,"Shaman/Elemental":2.2,"Mage":2}, miss:"Few instant DoTs."},
 soak:{ico:"inv_weapon_bow_07", label:"Ranged soaker", pool:"D", rule:"Ranged DPS that live on their own: warlock, hunter, Elemental Shaman, mage.", fit:{"Warlock":3,"Hunter":3,"Shaman/Elemental":3,"Mage":3}, miss:"Not enough ranged DPS to soak."},
 swim:{ico:"ability_druid_aquaticform", label:"Pearl runner", pool:"D", rule:"Druids first (Aquatic Form), then anyone fast on their feet.", fit:{"Druid":3,"Rogue":2,"Shaman/Enhancement":2,"Warrior":1.5}, miss:"No fast swimmers."},
-pets:{ico:"ability_hunter_beastcall", label:"Pet pull", pool:"D", rule:"Hunters, then warlocks.", fit:{"Hunter":3,"Warlock":2}, miss:"No pets to pull with."}
+pets:{ico:"ability_hunter_beastcall", label:"Pet pull", pool:"D", rule:"Hunters, then warlocks.", fit:{"Hunter":3,"Warlock":2}, miss:"No pets to pull with."},
+fres:{ico:"spell_frost_wizardmark", label:"Frost resistance", pool:"HD", rule:"A paladin's Frost Resistance Aura covers the whole raid. A shaman's Frost Resistance Totem only covers the shaman's party, so that shaman goes in the tank's party.", fit:{"Paladin":3,"Shaman":2.5}, miss:"No Frost resistance buff. Frost Protection Potions instead."},
+snare:{ico:"ability_shockwave", label:"Slow on one target", pool:"D", rule:"Kept up for the whole fight. Rogue (Crippling Poison) and warrior (Hamstring) already stand where she is led. Then shaman (Frost Shock, Earthbind Totem), Frost Mage and hunter.", fit:{"Rogue":3,"Warrior":3,"Shaman":2.8,"Mage/Frost":2.8,"Mage":2.2,"Hunter":2.2,"Druid/Feral":1}, miss:"Nobody to keep a slow on her. She can be outrun, but only just."},
+taunt:{ico:"ability_physical_taunt", label:"Spare taunt", pool:"any", rule:"The second tank when the fight only needs one, then a DPS warrior or a druid who can go bear.", fit:{"Warrior/Protection":3,"Druid/Guardian":3,"Paladin/Protection":2.6,"Warrior":2.5,"Druid/Feral":2.2}, miss:"Nobody spare with a taunt. The tank has to catch every add."},
+rswap:{ico:"ability_marksmanship", label:"Ranged swap", pool:"D", rule:"Ranged DPS reach a bubbled healer without running: hunter, mage, warlock, then Elemental Shaman, Shadow Priest and Balance Druid.", fit:{"Hunter":3,"Mage":3,"Warlock":3,"Shaman/Elemental":2.6,"Priest/Shadow":2.6,"Druid/Balance":2.6}, miss:"No ranged DPS. Melee have to run to every bubble."}
 };
 const COVER = ["bossTank","addTank","tankHeal","raidHeal","magic","curse","disease","poison","kick","stun","slow","tranq","ground","hwrath","aoe"];
 
@@ -608,7 +622,7 @@ const COVER = ["bossTank","addTank","tankHeal","raidHeal","magic","curse","disea
 const TK = (mt, ot, cap) => [["MT", mt, "bossTank", 1, {g:"t"}], ["OT", ot, cap || "swapTank", 1, {g:"t"}]];
 const HL = (nT, tLabel, rLabel) => [["H_T", tLabel || "Tank healers", "tankHeal", nT, {g:"h"}], ["H_R", rLabel || "Raid healers", "raidHeal", 9, {g:"h"}]];
 
-const B = [
+const HYJAL = [
 {id:"bandalar",ico:"inv_sword_1h_nature_d_01",n:1,name:"Bandalar",sub:"Summit Guardian",wing:"Entrance",ts:83,
  line:"MT faces him away. Healers and melee stack behind him, ranged a bit further back. Dispel roots fast, then marked players run out to the sides.",
  hot:"Dec 10: boss and treants have 20% less HP. Thorns Aura hits 15% softer.",
@@ -883,9 +897,9 @@ const B = [
   {title:"From 65%: Wild Spirits",h:340,alt:"Boss in the middle, a spirit spawning at the room's edge, the fixated player running away so the spirit is dragged through the boss.",items:[["ring",300,168,156],["ringd",300,168,118],["boss",300,168,"The Wild King","r"],["zone",300,20,14,""],["tx",322,24,"Spirit spawns at the edge","w","start"],["mv",300,38,300,138,""],["R",204,262,"Fixated: run"],["mv",286,194,226,246,""],["tx",250,208,"Through the boss","d","end"],["tx",300,337,"Stay inside the dashed ring, off the edge","d"],["tx",462,206,"Detonates within","w"],["tx",462,220,"10 yd of its target","w"]]}],
  flags:["The guide's team three-tanked the last phase. Physical damage has been nerfed since, and the written guide still calls a third tank viable.","Last week's page said spirits detonate within 20 yards. Both Progress sources say 10.","Last week's middle form was called Rhino. It is Thunder Lizard.","The written guide spells him Blackthorne. The video chapter says Blackthorn."]}
 ];
-const BY = {}; B.forEach(b => BY[b.id] = b);
 
-const HOME = {
+
+const HOME_H = {
 fresh:["Strats now follow the <a href=\"" + VID + "\" target=\"_blank\" rel=\"noopener\">Jampanos and Progress guide</a> from Dec 12, with a positioning map on every fight.",
  "<b>Old Gloomlurker changed most.</b> Both tanks on the boss, Foglurker never hit, and every Horror gets found and killed where it stands.",
  "<b>Anara is settled.</b> Marks go clockwise. The raid steps counterclockwise after Starfall.",
@@ -926,6 +940,140 @@ src:["Comp advice and the class picks on Council of Thorns, Kathris and The Wild
  "Tuesday's tuning buffs Holy Paladin, Priest and Resto Shaman healing. If that moves the tier lists, the scores on this page are the thing to change."]
 };
 
+/* ============ BARROW DEEPS ============
+   Ten players. Five bosses open, in one connected cave, in any order. Sources: the four videos in HOME_B.credit. */
+const BVID = "https://www.youtube.com/watch?v=rjgiGq1GTy8";
+const BHOT = "Dec 10: everything in the raid melees for 25% less, and four of the five open bosses lost health.";
+const BARROW = [
+{id:"chillhowl",ico:"spell_frost_iceclaw",n:1,name:"Chillhowl",wing:"Open bosses",ts:76,heal:[2,3],
+ line:"Spread 5 yards. Tanks swap at about 10 stacks. When he leaps, run against the pull and be 20 yards out before it ends.",
+ hot:BHOT + " Stalagmite Upheaval no longer hits twice.",
+ hp:"Light until the leap. Top everyone before Frigid Squall, then watch the tank as Bitter Cold stacks up.",
+ pos:{T:"In front of him, away from the ice. After every leap, drag him to clean ground.",H:"Spread 5 yards, in range of the tanks. Run out with everyone on the leap.",M:"Behind him, 5 yards from the next player.",R:"Spread 5 yards, loose around the room."},
+ pre:["The easiest of the five, and the first one in from Winterspring.","Turn on a 5-yard range check.","Pull him near the edge of the room so the first ice patch lands out of the way."],
+ ab:[["Rime Slam","Hits the tank and adds a stack of Bitter Cold. Each stack makes it hit 2% harder, and stacks never fall off.","Swap at about 10 stacks so both tanks share them. Past 10, a defensive on every slam. Past 20 it kills.","T","spell_frost_iceclaw"],
+  ["Stalagmite Upheaval","Ice spikes under 3 players. It cannot be dodged, and it splashes anyone within 5 yards.","Stay 5 yards from everyone, all fight.","A","spell_frost_iceshard"],
+  ["Snowball","About every 20 sec, thrown at one player. Around 3,000 damage where it lands.","He turns to face his target. If that is you or your neighbour, step out of the 5-yard circle.","A","inv_ammo_snowball"],
+  ["Frigid Squall","Three times a fight he leaps, then pulls everyone toward him for 10 sec under a blizzard.","Run against the pull. Be 20 yards out before it ends, or Furious Smash hits you.","A","spell_shadow_soulleech_2"],
+  ["Furious Smash","Ends the Squall. Hits everyone still within 20 yards.","Nobody is in it. Tanks run out too.","A","ability_deathknight_pillaroffrost"],
+  ["Ice patch","Every leap leaves ice on the floor for the rest of the fight.","Tank drags him to clean ground. Kill him before the room fills up.","T","ability_mage_freeze"]],
+ T:["Swap at about 10 stacks, or on every leap. The stacks stay on you through immunities.","Big defensives once you pass 10.","After each leap, pick him up on clean ground."],
+ H:["Top the raid before each leap. Nobody heals well while running.","Tank damage climbs all fight. Save cooldowns for the last third."],
+ D:["5 yards apart, always.","Run out early on the leap. Being pulled back in is how people die.","Cloth: a Snowball is more than half your health."],
+ jobs:[...TK("Main tank: Chillhowl, dragged to clean ground after each leap","Off-tank: taunts at about 10 stacks of Bitter Cold"),...HL(1,"Tank healer","Raid healers: everyone topped before each leap"),["FRES","Frost resistance for the raid","fres",1]],
+ maps:[{title:"Between leaps",alt:"Boss in the middle, main tank in front, off-tank at his side, everyone else spread 5 yards apart around the room.",items:[["ring",300,195,170],["boss",300,160,"Chillhowl"],["T",300,92,"Main tank",["MT"],"r"],["T",392,150,"Off-tank",["OT"],"r"],["M",248,226,"Melee"],["M",352,226,"Melee"],["H",170,262,"Healers",["H_T","H_R"]],["R",300,300,"Ranged"],["R",430,262,"Ranged"],["tx",300,30,"Everyone 5 yards apart"]]},
+  {title:"Frigid Squall",alt:"Boss has leapt to one side with a blizzard around him. Everyone runs away from him to beyond 20 yards.",items:[["ring",300,195,170],["zone",190,195,56,""],["aura",190,195,132,""],["boss",190,195,"Chillhowl"],["tx",190,128,"Blizzard: pulls you in","w"],["tx",300,56,"20 yards"],["mv",262,170,404,136,"Run against the pull"],["mv",262,226,404,262,""],["pt",424,130,"Everyone"],["T",424,262,"Tanks",["MT","OT"],"r"]],note:"The ice stays where he lands. Pick him up on clean ground."}],
+ flags:["One guide swaps tanks at 10 stacks, another on every leap. Both split the stacks.","A guide filmed in week one calls Stalagmite Upheaval the top killer. Its double hit was a bug and is fixed.","Frost resistance helps here. Nobody says how much."]},
+
+{id:"amethrax",ico:"inv_datacrystal07",n:2,name:"Amethrax",wing:"Open bosses",ts:222,heal:[2,3],
+ line:"Tank's back to the outer wall, everyone else stacked behind him. Taunt on every Crystal Breaker. After each pull-in, the tank moves one spot along the wall.",
+ hot:BHOT,
+ hp:"Two Geode Pulses in a row hit everyone, then three hard hits on the tanks. Everyone is stacked, so group heals do the work.",
+ pos:{T:"On the outer wall with your back to it. The other tank waits with the stack behind him.",H:"Stacked behind him, toward the middle of the room.",M:"Stacked behind him.",R:"Stacked behind him with the melee. Not spread."},
+ pre:["A crystal golem in the Shimmering Cavern. This one needs two tanks.","Agree which way the tank moves along the wall, clockwise or counterclockwise, before the pull."],
+ ab:[["Geode Pulse","Twice in a row: damage to everyone plus a 4-sec DoT. Crystals around the room burst.","Stay stacked and heal through both.","H","spell_mage_focusingcrystal"],
+  ["Amethyst Crystal","He pulls everyone in and grows a big crystal there. It hurts anyone near it for the rest of the fight.","Tank walks him one spot along the wall. Everyone restacks behind him.","A","inv_datacrystal07"],
+  ["Crystal Breaker","Three in a row. A frontal cone that launches the tank and wipes their threat.","The other tank taunts at once, on every Breaker. Nobody else is ever in front of him.","T","inv_weapon_hand_08"],
+  ["Jagged Wounds","Left by Crystal Breaker. The next Breaker on you within 20 sec hits 50% harder.","One tank takes two of the three. A defensive on that second one.","T","inv_weapon_hand_08"]],
+ T:["Taunt the moment the other tank is launched. A late taunt sends him into the raid.","Three Breakers a cycle: one tank takes the first and third, with a defensive on the third.","Same direction along the wall every time."],
+ H:["Two Geode Pulses back to back. Have the raid topped before the first.","Whoever takes two Breakers needs a big heal ready for the second."],
+ D:["Behind him, stacked, always.","He turns on you after a Breaker? The taunt was missed. Fade, Feign Death, or run to a tank.","Every cycle leaves another crystal. This is a race against the room."],
+ jobs:[...TK("Main tank: first and third Crystal Breaker","Off-tank: taunts the second Crystal Breaker"),...HL(1,"Tank healer","Raid healers: Geode Pulse, twice in a row")],
+ maps:[{title:"Whole fight",alt:"Boss near the outer wall facing the main tank, whose back is to the wall. Off-tank, melee, healers and ranged stacked behind the boss. After each pull-in the tank moves one spot along the wall.",items:[["ring",300,195,170],["cone",300,112,0,62,""],["boss",300,112,"Amethrax","l"],["T",300,48,"Main tank, back to the wall",["MT"],"l"],["T",372,176,"Off-tank",["OT"],"r"],["M",262,176,"Melee"],["H",244,246,"Healers",["H_T","H_R"]],["R",350,252,"Ranged"],["pt",428,84,"Next spot"],["mv",338,56,416,74,""],["add",170,170,"Crystal"]],note:"Every pull-in leaves a crystal. Move one spot along the wall, the same way every time."}],
+ flags:["One guide has each tank taunt from their own spot on the wall. Another keeps the off-tank in the stack. The map shows the stack.","A day-one kill solo-tanked it from 40%. That guide still says bring two tanks.","Nobody gives the size of the crystal's damage ring."]},
+
+{id:"tangleclaw",ico:"spell_nature_chainlightning",n:3,name:"Elder Tangleclaw",wing:"Open bosses",ts:353,heal:[2,3],
+ line:"Tank him in the middle, everyone else in a wide circle. Totems die the moment they appear: fire, wind, water, earth.",
+ hot:BHOT,
+ hp:"Chain Lightning is a third of a cloth wearer's health. Flame Nova ramps until the fire totem dies. At 30% all four totems are up at once.",
+ pos:{T:"In the middle of the room. Rumblers come to you.",H:"On the circle, 5 to 8 yards from your neighbours, in range of the tank.",M:"Behind him. Not on top of each other.",R:"On the circle around him, 5 to 8 yards apart."},
+ pre:["A furbolg shaman in the furbolg tunnels. One tank.","Single target only. Stray AoE pulls the Rumblers off the tank.","A bad pull can be reset by running back to the room's entrance."],
+ ab:[["Chain Lightning","About 30% of a cloth wearer's health, and it jumps to up to five players standing close.","5 to 8 yards apart.","A","spell_nature_chainlightning"],
+  ["Totems","Two random totems at a time.","Everyone swaps to them at once. Fire, then wind, then water, then earth.","D","spell_nature_strengthofearthtotem02"],
+  ["Fire Totem","Flame Nova on the whole raid. Each pulse hits 20% harder than the last.","First to die, every time.","D","spell_fire_searingtotem"],
+  ["Wind Totem","He gains 10% attack speed with every melee hit until the totem dies.","Second to die. Tank uses a defensive while it is up.","T","spell_nature_windfury"],
+  ["Water Totem","Crushing Waters: a bubble on a random player. They cannot act and it keeps hurting them, even after the totem dies.","Break the bubble itself. On a healer, ranged free them and melee stay on the totems.","D","inv_elemental_primal_water"],
+  ["Earth Totem","Four Raging Rumblers, then one more every 5 sec. They vanish when the totem dies.","Tank holds them. Nobody AoEs them.","T","spell_nature_earthelemental_totem"],
+  ["All four totems","Once, at about 30%.","Cooldowns, potions and a Fire Protection Potion. Same order.","A","spell_shaman_improvedfirenova"]],
+ T:["Stay in the middle and grab Rumblers as they appear. Consecration if you have it.","Wind totem up: a defensive until it dies.","You can be bubbled too. A defensive before it lands if you can."],
+ H:["You are on the circle with everyone else. Keep an eye on your range to the tank.","Fire and water together is the worst pair. Call it when you are the one in the bubble.","Save a cooldown for all four totems at 30%."],
+ D:["Totems the moment they appear: fire, wind, water, earth.","A bubble on a melee: everyone breaks it. A bubble on a healer: ranged break it, melee stay on fire.","No AoE, ever.","30%: potion, cooldowns, same order."],
+ jobs:[["MT","Tank: Tangleclaw in the middle, and every Rumbler","addTank",1,{g:"t"}],...HL(1,"Tank healer","Raid healers: Flame Nova and Chain Lightning"),["BUB","First on a bubbled healer","rswap",2]],
+ maps:[{title:"Whole fight",alt:"Boss and tank in the middle, melee behind, healers and ranged on a wide circle 5 to 8 yards apart. Totems appear near the boss.",items:[["ring",300,195,170],["ringd",300,190,118],["boss",300,182,"Elder Tangleclaw"],["T",300,120,"Tank",["MT"],"r"],["M",300,256,"Melee"],["add",232,150,"Totem"],["add",372,226,"Totem"],["R",186,150,"Ranged","","l"],["H",190,236,"Healer","","l"],["R",414,150,"Ranged","","r"],["H",410,236,"Healer","","r"],["R",300,322,"Ranged"],["tx",300,30,"5 to 8 yards apart"]],note:"Kill order: fire, wind, water, earth."}],
+ flags:["One guide says all four totems come at 30%, another says about a quarter. Call it at 35%.","The kill order is one guide's. The others agree fire dies first.","Nobody says where the totems appear. The map marks are a guess."]},
+
+{id:"khalith",ico:"inv_minespider2_blood",n:4,name:"Khalith and Arrax",sub:"The Dreadspinner and the Broodweaver",wing:"Open bosses",ts:545,heal:[2,3],
+ line:"Arrax, the big one, is tanked in the middle and never moves. Whoever Khalith chases runs laps around Arrax. Keep her slowed, cure the poison, kill both together.",
+ hot:BHOT,
+ hp:"The heaviest raid healing in here. Ruinous Blight hits everyone about 8 times a fight, then leaves a poison. The tank needs a defensive or a shield on every Dreadful Pierce.",
+ pos:{T:"Arrax in the middle of the room. Do not move him.",H:"Loose around the middle, clear of the white webs.",M:"On Arrax. Khalith is led past you, so cleave both.",R:"Loose around the middle, clear of the white webs."},
+ pre:["Two spiders in the webbed room. One tank.","Arrax is the big one and can be tanked. Khalith is the small one and cannot.","Call who has the slow on Khalith before the pull."],
+ ab:[["Fixate","Khalith chases a random player for about 20 sec, about 10 times a fight. If she catches them they are cocooned.","Chased? Run laps around Arrax so the melee hit both. Everyone frees a cocooned player.","A","spell_nature_web"],
+  ["White webs","Patches on the floor that slow you by 30%.","Plan your lap around them.","A","ability_hunter_pet_spider"],
+  ["Ruinous Blight","No cast bar. About 2,000 Nature damage to everyone, then a poison for 15 sec.","Cure it fast and keep the raid topped. This is what kills groups here.","H","inv_ability_poison_orb"],
+  ["Dreadful Pierce","A 2-sec cast on the tank about every 15 sec. About 9,000 before armor.","A defensive or a shield on every cast.","T","inv_minespider2_blood"],
+  ["Enrage","When one spider dies the other enrages.","Bring both down together. Arrax has far more health, so most damage goes there.","D","ability_druid_challangingroar"]],
+ T:["Arrax stays in the middle. The laps only work if he does not move.","Something for every Dreadful Pierce. Ask for a shield when you have nothing left.","Pierce and Blight together is the worst moment of the fight."],
+ H:["Poison off everyone after each Blight. Poison Cleansing Totem and Abolish Poison do it for you.","Top the raid between Blights.","Watch the Pierce cast and have a heal landing with it."],
+ D:["Khalith on you: laps around Arrax, around the webs.","Keep her slowed, the whole fight.","Watch both health bars. They die together.","Nature resistance potion on the pull."],
+ jobs:[["MT","Tank: Arrax, in the middle","bossTank",1,{g:"t"}],...HL(1,"Tank healer: a heal on every Dreadful Pierce","Raid healers: Ruinous Blight"),["SLOW","Slow on Khalith, the whole fight","snare",1],["POISON","Poison cures after every Ruinous Blight","poison",2],["PCT","Poison Cleansing Totem at the melee","pcleanse",1],["NR","Nature resistance for the raid","nres",1]],
+ maps:[{title:"Whole fight",alt:"Arrax and the tank in the middle. Khalith chases one player in laps around Arrax, past the melee. Healers and ranged loose around the room, off the white webs.",items:[["ring",300,195,170],["ringd",300,190,112],["boss",300,190,"Arrax"],["T",300,130,"Tank",["MT"],"l"],["M",248,236,"Melee"],["add",412,190,"Khalith"],["pt",388,118,"Chased player"],["mv",376,106,316,82,""],["tx",300,60,"Laps around Arrax"],["H",150,290,"Healers",["H_T","H_R"]],["R",456,290,"Ranged"],["zone",176,106,26,""],["tx",176,150,"White web: slows","w"]]}],
+ flags:["One guide says the two share health. The other three say kill them together. Plan for the second.","Blight's damage and Pierce's 9,000 come from week-one kills, before the Dec 10 nerf.","Nobody says how long a cocoon lasts if it is not broken."]},
+
+{id:"sorrow",ico:"ability_shawaterelemental_split",n:5,name:"Well of Sorrow",wing:"Open bosses",ts:672,heal:[2,3],
+ line:"Four minutes to kill it. Keep Power Overwhelming as long as your healers can keep you up, then clear it in a puddle. At 30%, stop clearing and burn.",
+ hot:"Dec 10: 20% less health, and Power Overwhelming hits 20% softer per stack. Everything in the raid melees for 25% less.",
+ hp:"The hardest check in here. Buffed players pulse Frost on themselves and anyone within 8 yards, harder every 3 sec. Merciless Flood hits everyone about every 30 sec. Buffed healers have free mana.",
+ pos:{T:"On the boss's left side. Never leave melee range.",H:"8 yards from everyone. Tears come for you: stand still and let them be taunted.",M:"Spread around him, not stacked.",R:"8 yards apart, in an arc behind the melee."},
+ pre:["The first boss in from the Hyjal door, and the hardest of the five. Most pulls on record are wipes.","One tank. The second tank goes DPS and taunts Tears.","Turn on an 8-yard range check.","Hard enrage at 4 minutes. A clean kill is about 3:50."],
+ ab:[["Power Overwhelming","About every 30 sec on 3 players. Free mana, rage and energy, haste and a lot more damage. It also pulses Frost on you and anyone within 8 yards every 3 sec, harder each time.","Keep it while your healers can keep you up. Then step in a puddle.","A","inv_artifact_powerofthedarkside"],
+  ["Corrupted Tears","Three adds at a time. They run at the healers.","Taunt them in and kill them apart from each other. Each leaves a green puddle.","D","inv_maldraxxusslime_green"],
+  ["Green puddle","Stepping in clears all your stacks and blocks the buff for 30 sec. One player uses it up. Two that overlap are both used up by one player.","First players buffed get the first puddles. Always leave one for a buffed healer.","A","ability_creature_poison_06"],
+  ["Merciless Flood","2-sec cast, about every 30 sec. Frost damage to everyone.","Topped before it lands.","H","spell_frost_summonwaterelemental"],
+  ["Hydraulic Press","A big Frost hit on the tank.","Frost resistance and a defensive when stacks are high.","T","spell_frost_frostshock"],
+  ["Violent Swell","Hits the whole raid when nobody is in melee range of the boss.","The tank never steps out.","T","ability_shawaterelemental_split"]],
+ T:["Left side, in melee, the whole fight. Stepping out wipes the raid.","Buffed? You can hold more stacks than anyone. Clear when your healers call it.","Frost Protection Potion on the pull."],
+ H:["Buffed means free mana: spend it. Clear your own stacks when you need to.","Tears run at you. Do not drag them through the raid.","Flood about every 30 sec. Call out who is high on stacks."],
+ D:["8 yards apart. Your pulse hits your neighbours.","Tears die apart from each other so the puddles do not overlap.","Hold the buff as long as you are being healed, then clear.","30%: nobody clears. Everything you have."],
+ jobs:[["MT","Tank: Well of Sorrow, left side, never out of melee","bossTank",1,{g:"t"}],["TEARS","Corrupted Tears: taunted off the healers, kept apart","taunt",1,{g:"t"}],...HL(1,"Tank healer","Raid healers: a puddle is always left for you"),["FRES","Frost resistance for the raid","fres",1]],
+ maps:[{title:"Whole fight",alt:"Boss at the far side with the tank on its left. Melee spread around it. The Tears tank holds three adds apart in the middle. Healers and ranged spread 8 yards apart behind.",items:[["ring",300,195,170],["boss",300,120,"Well of Sorrow","a"],["T",236,120,"Tank, left side",["MT"],"l"],["M",364,112,"Melee","","r"],["M",344,170,"Melee","","r"],["T",300,214,"Tears",["TEARS"],"r"],["add",236,222,"Tear"],["add",262,262,""],["add",338,262,"Tears, kept apart"],["H",170,300,"Healer"],["H",430,300,"Healer"],["R",120,200,"Ranged"],["R",480,200,"Ranged"],["R",300,326,"Ranged"]],note:"Each dead Tear leaves a puddle. One player per puddle."}],
+ flags:["Nobody gives a stack number for clearing since the nerf. A week-one tank cleared at 18 to 20.","The 3:50 kill time is from before the nerf.","Whether the Frost pulse can be resisted is not covered."]}
+];
+const HOME_B = {
+fresh:["<b>Ten players.</b> Two tanks, two or three healers, five or six DPS. Three of the five fights only use one tank.",
+ "<b>Five bosses are open, in any order.</b> Ours: Chillhowl, Amethrax, Elder Tangleclaw, Khalith and Arrax, then Well of Sorrow.",
+ "<b>Go in through Winterspring</b>, south of Lake Kel'Theril. That door opens on Chillhowl, the easiest. The Hyjal door in the Tainted Foothills opens on Well of Sorrow, the hardest.",
+ "<b>Three more bosses are locked</b> in Vord'anaar Prison. The door takes the Brooch of the Wardens: one Corrupted Shard from each open boss, combined and taken to Thera Duskwhisper in Winterspring."],
+rules:["<b>Range check on.</b> 5 yards on Chillhowl and Elder Tangleclaw, 8 on Well of Sorrow. Amethrax is the one fight where everyone stacks.",
+ "<b>Three fights are races.</b> Chillhowl and Amethrax fill the room. Well of Sorrow enrages at 4 minutes.",
+ "<b>Topped before the big hit.</b> Chillhowl's leap, Geode Pulse, Ruinous Blight and Merciless Flood all land on everyone.",
+ "<b>No stray AoE</b> on Elder Tangleclaw."],
+hotfix:"<b>Live since Dec 10:</b> everything in the raid melees for 25% less, and four of the five open bosses lost health. Well of Sorrow has 20% less, and Power Overwhelming hits 20% softer per stack. Stalagmite Upheaval on Chillhowl no longer hits twice.",
+prep:["Frost Protection Potions for Chillhowl and Well of Sorrow.",
+ "A Fire Protection Potion for Elder Tangleclaw's four totems at 30%.",
+ "Nature resistance potions for Khalith and Arrax.",
+ "World buffs drop when you zone in. The Hyjal raid flask works here too.",
+ "Trash gives Watchers reputation up to Friendly. The Unsullied Owl Statuette quest gives 1,500 more."],
+credit:["<a href=\"" + BVID + "\" target=\"_blank\" rel=\"noopener\">Skook: Barrow Deeps raid guide, all 5 bosses, post-nerf</a>, the base for every fight and the link behind Watch the strat.",
+ "<a href=\"https://www.youtube.com/watch?v=xTaEG7UCXyI\" target=\"_blank\" rel=\"noopener\">Whiter's guide to the first 5 bosses</a>, <a href=\"https://www.youtube.com/watch?v=h7NFumzqjhs\" target=\"_blank\" rel=\"noopener\">Kesslive's week-one kills</a> and <a href=\"https://www.youtube.com/watch?v=dsUPYdQe6qo\" target=\"_blank\" rel=\"noopener\">Hozitojones's 30-second guides</a>, for cross-checks. The maps here are drawn from what they describe.",
+ "Boss, ability, class and job icons are Blizzard's own art from World of Warcraft, taken from <a href=\"https://www.wowhead.com/forever\" target=\"_blank\" rel=\"noopener\">Wowhead's icon set</a>."]
+};
+
+/* ============ RAIDS ============
+   The app holds every raid the guild runs. A raid has its own fights, home notes and guide video. The roster, the teams and
+   the week are shared. size is the player cap: under 20, each team runs the raid in groups of that size (see split()). */
+const RAIDS = [
+{id:"hyjal", name:"Hyjal Summit", ico:"achievement_zone_mount-hyjal", size:20, vid:VID, B:HYJAL, home:HOME_H,
+ need:{heal:5, tanks:"The guide runs two, plus two DPS with a tank off-spec for Council of Thorns. A DPS is off-tanking every fight.", heals:"The guide runs 4 or 5, and asks for the fifth on Tracker Stillwind and Council of Thorns."}},
+{id:"barrow", name:"Barrow Deeps", ico:"inv_pet_wardenowl", size:10, vid:BVID, B:BARROW, home:HOME_B,
+ need:{heal:2, tanks:"Amethrax needs two tanks and Chillhowl wants a swap. A DPS is off-tanking those two.", heals:"The guides run two or three in a group of ten."},
+ locked:{wing:"Vord'anaar Prison", short:"3 bosses, door locked", note:"Vord'anaar Prison: three more bosses behind a door that takes the Brooch of the Wardens."}}
+];
+const BY = {}; RAIDS.forEach(R => R.B.forEach(b => { b.r = R.id; BY[b.id] = b; }));
+let raid = RAIDS[0], B = raid.B, HOME = raid.home;
+const rOf = b => RAIDS.find(R => R.id === b.r);
+function useRaid(id){ raid = RAIDS.find(R => R.id === id) || RAIDS[0]; B = raid.B; HOME = raid.home; }
+
 const SG = {
 bandalar:'<path d="M12 22v-8M12 17l-3-2.5M12 15.5l3-2.5"/><path d="M12 14c-4 0-7-2.5-7-6a7 6 0 0114 0c0 3.5-3 6-7 6z"/>',
 gloomlurker:'<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 21h7M14 21h6M6 3h7"/>',
@@ -941,8 +1089,8 @@ council:'<path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>',
 nythus:'<circle cx="12" cy="12" r="2"/><path d="M12 6a6 6 0 016 6M12 18a6 6 0 01-6-6M12 2.5a9.5 9.5 0 019.5 9.5M12 21.5A9.5 9.5 0 012.5 12"/>',
 "wild-king":'<path d="M3 18L2 8l5 4 5-8 5 8 5-4-1 10z"/><path d="M3 21h18"/>'};
 /* ---------- state ---------- */
-let team = 1, me = "", role = "A", ros = ROSTER, edited = false, RMAP = {}, PICKS = {}, why = false;
-let done = {1: new Set(), 2: new Set()}, pend = null, shown = "", navType = "", whoTeam = 1, palRes = [], palAct = 0;
+let team = 1, gp = "A", me = "", role = "A", ros = ROSTER, edited = false, RMAP = {}, PICKS = {}, SPL = {1: [[]], 2: [[]]}, why = false, fRaid = "";
+let done = {}, pend = null, shown = "", navType = "", whoTeam = 1, palRes = [], palAct = 0;
 const pos = {};
 const store = { get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} } };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -993,9 +1141,9 @@ const FIGHTI = "inv_sword_04";
    take one player each, and a player goes where their edge over the other open jobs is biggest. PINS always win. */
 const fitOf = (r, cap) => { const f = CAP[cap].fit, v = f[r[1] + "/" + r[2]]; return v != null ? v : (f[r[1]] || 0); };
 const inPool = (r, p) => p === "any" || p === "T" || (p === "H" ? r[4] === "H" : p === "D" ? r[4] === "M" || r[4] === "R" : r[4] !== "T");
-function assign(t){
-  const pl = ros.filter(r => r[3] === t), idx = r => ros.indexOf(r), out = {};
-  B.forEach(b => {
+function assign(pl, list, t){
+  const idx = r => ros.indexOf(r), out = {};
+  list.forEach(b => {
     const res = {}, used = {}, tanking = new Set(), pin = k => { const p = PINS[t] || {}; return p[b.id + ":" + k] || p[k]; };
     const take = (j, names, pinned) => { const o = j[4] || {}; res[j[0]] = names.map(n => ({n, pin: pinned, fit: fitOf(RMAP[n], j[2])})); if (o.g) names.forEach(n => (used[o.g] = used[o.g] || new Set()).add(n)); if ((CAP[j[2]].pool || "HD") === "T") names.forEach(n => tanking.add(n)); };
     b.jobs.forEach(j => { const p = pin(j[0]); if (p) { const ok = p.filter(n => pl.some(r => r[0] === n)); if (ok.length) take(j, ok, 1); } });
@@ -1018,9 +1166,33 @@ function loadRoster(){
   const raw = store.get("hs-roster");
   if (raw) { try { const j = JSON.parse(raw); if (j.week === wkId() && Array.isArray(j.rows) && j.rows.length) { ros = j.rows; edited = true; } } catch (e) {} }
   RMAP = Object.fromEntries(ros.map(r => [r[0], r]));
-  PICKS = {1: assign(1), 2: assign(2)};
+  SPL = {1: split(1), 2: split(2)}; PICKS = {};
+  RAIDS.forEach(R => [1, 2].forEach(t => (grouped(R) ? SPL[t] : [teamRows(t)]).forEach((rows, i) => { const k = grouped(R) ? t + GL[i] : "" + t; PICKS[k] = Object.assign(PICKS[k] || {}, assign(rows, R.B, t)); })));
   if (me && (!RMAP[me] || RMAP[me][3] !== team)) me = "";
+  syncGp();
 }
+/* ---------- groups ----------
+   A raid smaller than a team (Barrow Deeps takes 10) is run in groups: A, B and so on. split() is the one place that decides
+   who is in which. Tanks, then healers, then melee, then ranged are dealt out one at a time to the group shortest on that role,
+   class by class, so two players of one class land in different groups and each group gets a spread of cures, taunts and slows. */
+const GL = ["A","B","C","D"];
+const GSIZE = Math.min(...RAIDS.map(R => R.size));
+const grouped = R => (R || raid).size < 20;
+const teamRows = t => ros.filter(r => r[3] === t);
+function split(t){
+  const rows = teamRows(t), n = Math.min(GL.length, Math.max(1, Math.ceil(rows.length / GSIZE))), out = GL.slice(0, n).map(() => []);
+  "THMR".split("").forEach(k => rows.filter(r => r[4] === k).sort((a, z) => (a[1] + a[2] < z[1] + z[2] ? -1 : a[1] + a[2] > z[1] + z[2] ? 1 : rows.indexOf(a) - rows.indexOf(z))).forEach(r => { const c = g => g.filter(x => x[4] === k).length; out.slice().sort((a, z) => c(a) - c(z) || a.length - z.length || out.indexOf(a) - out.indexOf(z))[0].push(r); }));
+  return out;
+}
+const gpOf = n => { const r = RMAP[n]; if (!r || !r[3]) return ""; const i = SPL[r[3]].findIndex(g => g.includes(r)); return i < 0 ? "" : GL[i]; };
+/* Picking a character (or a roster change that moves them) shows their group. After that the group buttons browse freely. */
+let gpFor = "";
+function syncGp(){ const g = me ? gpOf(me) : "", k = me + ":" + g; if (g && k !== gpFor) gp = g; gpFor = k; if (!SPL[team][GL.indexOf(gp)]) gp = "A"; }
+const multi = () => grouped() && SPL[team].length > 1;
+const uk = R => grouped(R) ? team + gp : "" + team;   /* the unit on screen: a team, or one of a team's groups */
+const unitRows = () => grouped() ? SPL[team][GL.indexOf(gp)] || [] : teamRows(team);
+const unitName = () => "Team " + team + (multi() ? " / Group " + gp : "");
+const pks = b => (PICKS[uk(rOf(b))] || {})[b.id] || {};
 const SPEC_ALIAS = {resto:"Restoration",prot:"Protection",bm:"Beast Mastery",mm:"Marksmanship",marks:"Marksmanship",enh:"Enhancement",enhance:"Enhancement",ele:"Elemental",ret:"Retribution",disc:"Discipline",sv:"Survival",surv:"Survival",aff:"Affliction",demo:"Demonology",destro:"Destruction",bear:"Guardian",boomkin:"Balance",sub:"Subtlety",assa:"Assassination",mut:"Assassination"};
 function parseRoster(txt){
   const rows = [], errs = [], cls = Object.keys(CC);
@@ -1042,32 +1214,38 @@ const rosterText = rows => rows.map(r => [r[0], r[1], r[2], r[3] || "bench", ROL
 /* ---------- the night: which bosses are down, per team. With the live roster on, officers mark them for everyone.
    Without it they are saved on this device and dropped when the week changes. ---------- */
 function loadDone(){
-  done = {1: new Set(), 2: new Set()};
-  if (liveOn()) { [1, 2].forEach(t => (live.done[t] || []).forEach(id => { if (BY[id]) done[t].add(id); })); return; }
-  try { const j = JSON.parse(store.get("hs-done") || "null"); if (j && j.week === wkId()) [1, 2].forEach(t => (j[t] || []).forEach(id => { if (BY[id]) done[t].add(id); })); } catch (e) {}
+  done = {};
+  if (liveOn()) { [1, 2].forEach(t => (live.done[t] || []).forEach(id => putDone(t, id))); return; }
+  try { const j = JSON.parse(store.get("hs-done") || "null"); if (j && j.week === wkId()) [1, 2].forEach(t => (j[t] || []).forEach(id => putDone(t, id))); } catch (e) {}
 }
-const saveDone = () => { if (!liveOn()) store.set("hs-done", done[1].size + done[2].size ? JSON.stringify({week: wkId(), 1: [...done[1]], 2: [...done[2]]}) : null); };
-const isDown = b => done[team].has(b.id);
-const nextUp = () => B.find(b => !isDown(b));
+/* done is keyed by unit: "1" and "2" for a 20-player raid, "1A", "1B" and so on for a raid run in groups. A team's list, on this
+   device or in Longhouse, holds a group's kill as the boss id plus the group letter: "chillhowl-b". */
+const dset = k => done[k || uk()] || (done[k || uk()] = new Set());
+function putDone(t, id){ const m = /^(.+)-([a-d])$/.exec(id), b = BY[id]; if (b && !grouped(rOf(b))) dset("" + t).add(id); else if (m && BY[m[1]] && grouped(rOf(BY[m[1]]))) dset(t + m[2].toUpperCase()).add(m[1]); }
+const doneId = b => grouped(rOf(b)) ? b.id + "-" + gp.toLowerCase() : b.id;
+const doneIds = t => Object.keys(done).filter(k => k[0] === "" + t).flatMap(k => [...done[k]].map(id => k.length > 1 ? id + "-" + k[1].toLowerCase() : id));
+const saveDone = () => { if (!liveOn()) { const a = doneIds(1), z = doneIds(2); store.set("hs-done", a.length + z.length ? JSON.stringify({week: wkId(), 1: a, 2: z}) : null); } };
+const isDown = b => dset(uk(rOf(b))).has(b.id);
+const nextUp = R => (R || raid).B.find(b => !isDown(b));
 
 /* ---------- lookups ---------- */
-function picks(b, keys){ const res = PICKS[team][b.id], out = []; keys.forEach(k => (res[k] || []).forEach(p => { if (!out.includes(p.n)) out.push(p.n); })); return out; }
-function myRows(b){ return me ? b.jobs.filter(j => (PICKS[team][b.id][j[0]] || []).some(p => p.n === me)) : []; }
+function picks(b, keys){ const res = pks(b), out = []; keys.forEach(k => (res[k] || []).forEach(p => { if (!out.includes(p.n)) out.push(p.n); })); return out; }
+function myRows(b){ return me ? b.jobs.filter(j => (pks(b)[j[0]] || []).some(p => p.n === me)) : []; }
 function myPos(b){ if (!me) return ""; const r = RMAP[me][4]; return b && myRows(b).some(j => (CAP[j[2]].pool || "HD") === "T") ? "T" : r; }
 function myRole(){ if (!me) return "A"; const r = RMAP[me][4]; return r === "T" ? "T" : r === "H" ? "H" : "D"; }
 /* A name. For an officer, while the live roster is on, every name opens the move-a-raider sheet. mark adds a dot to a raider an officer changed. */
 function chip(n, cap, mark){ const r = RMAP[n]; return `<span class="who${n === me ? " me" : ""}" style="color:${r ? CC[r[1]] : "inherit"}" title="${r ? esc(r[2] + " " + r[1]) + (cap ? ", fit " + fitOf(r, cap) + " of 3" : "") : ""}"${r && acct.officer && liveOn() ? ` data-plr="${esc(n)}" role="button" tabindex="0"` : ""}>${r ? wi(CLSI[r[1]], 16) : ""}${esc(n)}${mark && liveOn() && live.changed.includes(n) ? '<i class="mv" title="Changed by an officer"></i>' : ""}</span>`; }
 /* what the roster cannot cover well for one job */
 function gap(b, j){
-  const p = PICKS[team][b.id][j[0]] || [], c = CAP[j[2]], o = j[4] || {};
-  if (!p.length) return "Nobody on this team can do it. " + (c.miss || "");
+  const p = pks(b)[j[0]] || [], c = CAP[j[2]], o = j[4] || {};
+  if (!p.length) return "Nobody " + (multi() ? "in this group" : "on this team") + " can do it. " + (c.miss || "");
   if (j[3] !== 9 && p.length < j[3]) return "Short: " + p.length + " of " + j[3] + ". " + (c.miss || "");
   if (!p.some(x => x.pin) && Math.max(...p.map(x => x.fit)) < 2) return "Thin pick. " + (c.miss || "");
-  return o.warn && o.warn(ros.filter(r => r[3] === team), ros.filter(r => r[3] === 0)) || "";
+  return o.warn && o.warn(unitRows(), ros.filter(r => r[3] === 0)) || "";
 }
 /* someone on the bench who would be a first pick where the team has none */
 function hint(b, j){
-  const p = PICKS[team][b.id][j[0]] || [], c = CAP[j[2]], pool = (j[4] || {}).pool || c.pool || "HD", best = Math.max(0, ...p.map(x => x.fit));
+  const p = pks(b)[j[0]] || [], c = CAP[j[2]], pool = (j[4] || {}).pool || c.pool || "HD", best = Math.max(0, ...p.map(x => x.fit));
   if (best >= 3 || p.some(x => x.pin)) return "";
   const bn = ros.filter(r => r[3] === 0 && inPool(r, pool) && fitOf(r, j[2]) >= 3);
   return bn.length ? "On the bench: " + bn.map(r => `${r[0]} (${r[2]} ${r[1]})`).join(", ") + " would be a first pick." : "";
@@ -1075,16 +1253,16 @@ function hint(b, j){
 function teamGaps(){
   const m = {};
   B.forEach(b => b.jobs.forEach(j => { if (gap(b, j)) (m[j[2]] = m[j[2]] || []).push(b.name); }));
-  const out = Object.keys(m).map(k => `<b>${esc(CAP[k].label)}</b> on ${esc([...new Set(m[k])].join(", "))}. ${esc(CAP[k].miss || "")}`), pl = ros.filter(r => r[3] === team), nt = pl.filter(r => r[4] === "T").length, nh = pl.filter(r => r[4] === "H").length;
-  if (nt < 2) out.unshift(`<b>${nt === 1 ? "One full-time tank" : "No full-time tank"}.</b> The guide runs two, plus two DPS with a tank off-spec for Council of Thorns. A DPS is off-tanking every fight.`);
-  if (nh < 5) out.push(`<b>${nh} healers.</b> The guide runs 4 or 5, and asks for the fifth on Tracker Stillwind and Council of Thorns.`);
+  const out = Object.keys(m).map(k => `<b>${esc(CAP[k].label)}</b> on ${esc([...new Set(m[k])].join(", "))}. ${esc(CAP[k].miss || "")}`), pl = unitRows(), nt = pl.filter(r => r[4] === "T").length, nh = pl.filter(r => r[4] === "H").length;
+  if (nt < 2) out.unshift(`<b>${nt === 1 ? "One full-time tank" : "No full-time tank"}.</b> ${raid.need.tanks}`);
+  if (nh < raid.need.heal) out.push(`<b>${nh} healer${nh === 1 ? "" : "s"}.</b> ${raid.need.heals}`);
   return out;
 }
 function flexHealers(b){
-  const pl = ros.filter(r => r[3] === team), n = pl.filter(r => r[4] === "H").length;
+  const pl = unitRows(), n = pl.filter(r => r[4] === "H").length;
   if (!b.heal || n >= b.heal[0]) return "";
-  const bench = ros.filter(r => r[3] === 0 && r[4] === "H").map(r => r[0]), tk = new Set(b.jobs.filter(j => (CAP[j[2]].pool || "HD") === "T").flatMap(j => (PICKS[team][b.id][j[0]] || []).map(x => x.n))), flex = pl.filter(r => r[4] !== "H" && r[4] !== "T" && !tk.has(r[0]) && ["Druid","Shaman","Priest","Paladin"].includes(r[1])).map(r => r[0]);
-  return `The guide runs ${b.heal[0]}${b.heal[1] > b.heal[0] ? " to " + b.heal[1] : ""} healers here and this team has ${n}.` + (bench.length ? ` Bench: ${bench.join(", ")}.` : "") + (flex.length ? ` Could flex to heals: ${flex.join(", ")}.` : "");
+  const bench = ros.filter(r => r[3] === 0 && r[4] === "H").map(r => r[0]), tk = new Set(b.jobs.filter(j => (CAP[j[2]].pool || "HD") === "T").flatMap(j => (pks(b)[j[0]] || []).map(x => x.n))), flex = pl.filter(r => r[4] !== "H" && r[4] !== "T" && !tk.has(r[0]) && ["Druid","Shaman","Priest","Paladin"].includes(r[1])).map(r => r[0]);
+  return `The guide runs ${b.heal[0]}${b.heal[1] > b.heal[0] ? " to " + b.heal[1] : ""} healers here and this ${multi() ? "group" : "team"} has ${n}.` + (bench.length ? ` Bench: ${bench.join(", ")}.` : "") + (flex.length ? ` Could flex to heals: ${flex.join(", ")}.` : "");
 }
 
 const sec = (t, s, id) => `<div class="sec"${id ? ` id="${id}" data-s` : ""}><h2>${t}</h2>${s ? `<span>${s}</span>` : ""}</div>`;
@@ -1121,25 +1299,30 @@ const mapKey = b => `<ul class="mapkey">${GROUPS.map(k => `<li>${wi(ROLEI[k[0]],
 
 /* ---------- shell: sidebar, phone top bar, tab bar ---------- */
 const NAV = [["run-sheet","Home","inv_scroll_03"],["my-jobs","My jobs","inv_misc_note_01"],["roster","Roster","inv_misc_grouplooking"]];
-const downCount = () => `${done[team].size} of ${B.length} down`;
+const downCount = R => `${(R || raid).B.filter(isDown).length} of ${(R || raid).B.length} down`;
+const grpSeg = c => multi() ? `<div class="seg${c ? " " + c : ""}" role="group" aria-label="Group">${SPL[team].map((g, i) => `<button type="button" data-gp="${GL[i]}" aria-pressed="${GL[i] === gp}">Group ${GL[i]}</button>`).join("")}</div>` : "";
+/* The raid switch. In the sidebar it changes the raid on screen; in the phone's fight list it only changes the list (data-fraid). */
+const raidSeg = (cur, attr) => RAIDS.map(R => `<button type="button" ${attr || "data-raid"}="${R.id}" aria-pressed="${R === cur}">${esc(R.name)}</button>`).join("");
+
 const teamSeg = () => [1, 2].map(t => `<button type="button" data-team="${t}" aria-pressed="${t === team}">Team ${t}</button>`).join("");
-function bossLinks(cur){
+function bossLinks(cur, R){
   let h = "", w = "";
-  const nx = nextUp();
-  B.forEach(b => { if (b.wing !== w) { w = b.wing; h += `<div class="wing">${esc(w)}</div>`; }
+  const L = R || raid, nx = nextUp(L);
+  L.B.forEach(b => { if (b.wing !== w) { w = b.wing; h += `<div class="wing">${esc(w)}</div>`; }
     const d = isDown(b), mine = b === nx;
     h += `<a href="${'#' + b.id}"${d ? ' class="down"' : ""}${cur === b.id ? ' aria-current="page"' : ""}><span class="n">${d ? ic("check") : pad(b.n)}</span><span class="t">${wi(b.ico, 20)}${esc(b.name)}</span><span>${mine ? '<span class="dot" title="Next pull"></span><span class="sr">, next pull</span>' : ""}${d ? '<span class="sr">, down</span>' : ""}</span></a>`; });
+  if (L.locked) h += `<div class="wing">${esc(L.locked.wing)}</div><p class="lockr">${esc(L.locked.short)}</p>`;
   return h;
 }
 function chrome(h){
   const r = me && RMAP[me];
-  $("wk").textContent = "Hyjal Summit / " + wkLabel();
+  $("wk").textContent = raid.name + " / " + wkLabel();
   $("ctl").innerHTML = `<button type="button" class="idb" data-act="who">${wi(r ? CLSI[r[1]] : ROLEI.A, 34)}<span class="lab">Playing as</span><span class="nm"${r ? ` style="color:${CC[r[1]]}"` : ""}>${r ? esc(me) : "Everyone"}</span><span class="go">${r ? "Change" : "Pick"}</span></button>
-<div class="seg" role="group" aria-label="Team">${teamSeg()}</div>
+<div class="seg" role="group" aria-label="Team">${teamSeg()}</div>${grpSeg()}
 <button type="button" class="sbtn" data-act="pal">${ic("search")}<span>Search</span><kbd>${MAC ? "⌘ K" : "Ctrl K"}</kbd></button>${acctRow()}`;
-  $("rail").innerHTML = NAV.map(x => `<a href="${'#' + x[0]}"${h === x[0] ? ' aria-current="page"' : ""}><span class="n">${wi(x[2], 20)}</span><span class="t">${x[1]}</span></a>`).join("") + `<div class="wing"><span>Fights</span><span>${downCount()}</span></div>` + bossLinks(h);
+  $("rail").innerHTML = `<div class="rseg"><div class="seg" role="group" aria-label="Raid">${raidSeg(raid)}</div></div>` + NAV.map(x => `<a href="${'#' + x[0]}"${h === x[0] ? ' aria-current="page"' : ""}><span class="n">${wi(x[2], 20)}</span><span class="t">${x[1]}</span></a>`).join("") + `<div class="wing"><span>${esc(raid.name)}</span><span>${downCount()}</span></div>` + bossLinks(h);
   const a = document.querySelector('#rail a[aria-current="page"]'); if (a && a.scrollIntoView) a.scrollIntoView({block:"nearest"});
-  const c = $("idc"); c.innerHTML = r ? wi(CLSI[r[1]], 20) + esc(me) : "Team " + team; c.style.color = r ? CC[r[1]] : ""; c.setAttribute("aria-label", (r ? "Playing as " + me : "Browsing Team " + team) + ". Pick your character");
+  const c = $("idc"); c.innerHTML = r ? wi(CLSI[r[1]], 20) + esc(me) : "Team " + team + (multi() ? gp : ""); c.style.color = r ? CC[r[1]] : ""; c.setAttribute("aria-label", (r ? "Playing as " + me : "Browsing Team " + team) + ". Pick your character");
   const tab = (x, on) => `<a href="${'#' + x[0]}"${on ? ' aria-current="page"' : ""}>${wi(x[2], 24)}<span>${x[1]}</span></a>`;
   $("tabs").innerHTML = tab(NAV[0], h === NAV[0][0]) + tab(NAV[1], h === NAV[1][0]) + `<button type="button" data-act="fights"${BY[h] ? ' aria-current="page"' : ""}>${wi(FIGHTI, 24)}<span>Fights</span></button>` + tab(NAV[2], h === NAV[2][0]);
 }
@@ -1168,23 +1351,24 @@ const fold = (id, title, aside, body, open, s) => `<details class="fold" id="${i
 
 /* The one thing the home page leads with: tonight's progress and the next fight, with your job on it. */
 function progress(){
-  const n = done[team].size, nx = nextUp(), r = nx ? myRows(nx) : [], pick = me && RMAP[me];
+  const n = B.filter(isDown).length, nx = nextUp(), r = nx ? myRows(nx) : [], pick = me && RMAP[me];
   const clear = n ? `<button type="button" class="lnk" data-act="reset-night">Clear tonight's kills</button>` : "";
   const note = liveOn() && !acct.officer ? "" : clear;
-  return `<div class="prog"><p class="lab">Team ${team} / ${downCount()}</p><nav class="strip" aria-label="Fights" style="--n:${B.length}">${B.map(b => `<a href="${'#' + b.id}" title="${esc(b.name)}"${isDown(b) ? ' class="d"' : b === nx ? ' class="n"' : ""}>${isDown(b) ? ic("check") + '<span class="sr">' + esc(b.name) + ", down</span>" : pad(b.n) + '<span class="sr"> ' + esc(b.name) + "</span>"}</a>`).join("")}</nav>
+  return `<div class="prog">${grpSeg("gseg")}<p class="lab">${unitName()} / ${downCount()}</p><nav class="strip" aria-label="Fights" style="--n:${B.length}">${B.map(b => `<a href="${'#' + b.id}" title="${esc(b.name)}"${isDown(b) ? ' class="d"' : b === nx ? ' class="n"' : ""}>${isDown(b) ? ic("check") + '<span class="sr">' + esc(b.name) + ", down</span>" : pad(b.n) + '<span class="sr"> ' + esc(b.name) + "</span>"}</a>`).join("")}</nav>
 ${nx ? `<div class="hero"><div class="nx">${wi(nx.ico, 64)}<div><p class="lab"><span class="pill up">${n ? "Up next" : "First pull"}</span>Fight ${pad(nx.n)} of ${B.length}</p><h2>${esc(nx.name)}</h2>${pick ? `<p class="hj"><span class="pill you">You</span>${r.length ? esc(r.map(x => x[1]).join(" / ")) : "No named job here. Follow the " + WHO[myRole()].toLowerCase() + " calls."}</p>` : `<p class="hj call">${esc(nx.line)}</p>`}</div></div><a class="btn${pick ? " pri" : ""}" href="${'#' + nx.id}">Open the fight ${ic("right")}</a></div>`
  : `<div class="hero"><div><p class="lab">Night over</p><h2>All ${B.length} down</h2></div></div>`}
 ${note ? `<p class="small">${note}</p>` : ""}</div>`;
 }
 function vHome(){
   const r = me && RMAP[me], nx = nextUp(), gaps = teamGaps();
-  return `<p class="lab">${esc(whenLine() || wkLabel())}</p><div class="bh hm"><img class="wi" src="/assets/wow/icons/achievement_zone_mount-hyjal.jpg" width="56" height="56" alt=""><h1 class="zt">Hyjal Summit</h1></div>${banner()}
+  return `<p class="lab">${esc(whenLine() || wkLabel())}</p><div class="seg rsw" role="group" aria-label="Raid">${raidSeg(raid)}</div><div class="bh hm">${wi(raid.ico, 56)}<h1 class="zt">${esc(raid.name)}</h1><span class="lab rsz">${raid.size} players</span></div>${banner()}
 ${r ? "" : startCard("Start here", "Pick your character to see your job on every fight.")}
 ${progress()}
-${sec("Fights", "Team " + team)}
+${sec("Fights", unitName())}
 <div>${B.map(b => { const m = myRows(b), d = isDown(b); return `<a class="fr${d ? " down" : b === nx ? " next-up" : ""}" href="${'#' + b.id}"><span class="n">${d ? ic("check") + '<span class="sr">Down</span>' : pad(b.n)}</span>${sigil(b, 1)}<div class="ft"><h3>${esc(b.name)}</h3>${r ? (m.length ? `<span class="j">${esc(m.map(x => x[1]).join(" / "))}</span>` : '<span class="j no">No named job</span>') : `<p class="p">${esc(b.line)}</p>`}</div>${ic("right")}</a>`; }).join("")}</div>
+${raid.locked ? `<p class="small lockn">${esc(raid.locked.note)}</p>` : ""}
 ${sec("Before raid night")}
-<div class="folds">${gaps.length && acct.officer ? fold("f-gaps", "Roster gaps", "Team " + team + " / " + pad(gaps.length), `<ol class="fl gaps">${gaps.map(x => `<li><span>${x}</span></li>`).join("")}</ol>`, acct.officer) : ""}${fold("f-new", "New this week", "", fl(HOME.fresh))}${fold("f-rules", "House rules", "", fl(HOME.rules))}${fold("f-hot", "Hotfixes", "", `<p>${HOME.hotfix}</p>`)}${fold("f-prep", "Consumes and prep", "", fl(HOME.prep))}${fold("f-credit", "Credits", "", fl(HOME.credit))}</div>${installEvt ? '<div class="bar inst"><button type="button" class="btn" data-act="install">Add to home screen</button></div>' : ""}`;
+<div class="folds">${gaps.length && acct.officer ? fold("f-gaps", "Roster gaps", unitName() + " / " + pad(gaps.length), `<ol class="fl gaps">${gaps.map(x => `<li><span>${x}</span></li>`).join("")}</ol>`, acct.officer) : ""}${fold("f-new", "New this week", "", fl(HOME.fresh))}${fold("f-rules", "House rules", "", fl(HOME.rules))}${fold("f-hot", "Hotfixes", "", `<p>${HOME.hotfix}</p>`)}${fold("f-prep", "Consumes and prep", "", fl(HOME.prep))}${fold("f-credit", "Credits", "", fl(HOME.credit))}</div>${installEvt ? '<div class="bar inst"><button type="button" class="btn" data-act="install">Add to home screen</button></div>' : ""}`;
 }
 
 function vBoss(b){
@@ -1192,17 +1376,17 @@ function vBoss(b){
   const chips = [["", "Overview"]].concat(b.pre ? [["s-pre", "Before the pull"]] : [], [["s-pos", "Positioning"], ["s-mech", "Mechanics"], ["s-calls", "Role calls"], ["s-jobs", "Assignments"]], acct.officer ? [["s-ends", "Loose ends"]] : []);
   const downBtn = liveOn() && !acct.officer ? (d ? `<span class="btn on still">${ic("check")}Down</span>` : "") : `<button type="button" class="btn${d ? " on" : ""}" data-act="down" aria-pressed="${d}">${ic("check")}${d ? "Down" : "Mark as down"}</button>`;
   return `<div class="fbar">${prev ? `<a class="ib" href="${'#' + prev.id}" aria-label="Previous fight: ${esc(prev.name)}" title="Previous fight (left arrow)">${ic("left")}</a>` : `<span class="ib off">${ic("left")}</span>`}<span class="fpos">${pad(b.n)} / ${B.length}</span>${next ? `<a class="ib" href="${'#' + next.id}" aria-label="Next fight: ${esc(next.name)}" title="Next fight (right arrow)">${ic("right")}</a>` : `<span class="ib off">${ic("right")}</span>`}<div class="chips" role="group" aria-label="Jump to a section">${chips.map((c, k) => `<button type="button" data-sec="${c[0]}"${k ? "" : ' aria-current="true"'}>${c[1]}</button>`).join("")}</div></div>
-<p class="lab">Fight ${pad(b.n)} of ${B.length} / ${esc(b.wing)}${b.sub ? " / " + esc(b.sub) : ""}${d ? " / Down" : ""}</p><div class="bh">${sigil(b)}<h1 class="zt">${esc(b.name)}</h1></div>
+<p class="lab">${esc(raid.name)} / Fight ${pad(b.n)} of ${B.length} / ${esc(b.wing)}${b.sub ? " / " + esc(b.sub) : ""}${d ? " / Down" : ""}</p><div class="bh">${sigil(b)}<h1 class="zt">${esc(b.name)}</h1></div>
 <p class="plan rw">${esc(b.line)}</p>${banner()}
 ${me ? `<div class="mine"><p class="lab"><span class="pill you">You</span>${esc(me)}</p><ul>${r.length ? r.map(x => `<li>${wi(CAP[x[2]].ico, 28)}${esc(x[1])}</li>`).join("") : `<li class="none">No named job here. Follow the ${WHO[myRole()].toLowerCase()} calls below.</li>`}<li class="stand"><b>Stand</b>${esc(b.pos[pos])}</li></ul></div>` : startCard("Your job", "Pick your character to see your job and where to stand.")}
-<div class="bar"><a class="btn" href="${VID + "&t=" + b.ts + "s"}" target="_blank" rel="noopener">${ic("play")}Watch the strat</a>${downBtn}</div>
+<div class="bar"><a class="btn" href="${raid.vid + "&t=" + b.ts + "s"}" target="_blank" rel="noopener">${ic("play")}Watch the strat</a>${downBtn}</div>
 ${b.pre ? sec("Before the pull", "", "s-pre") + fl(b.pre.map(esc)) : ""}
 ${sec("Positioning", "", "s-pos")}${mapKey(b)}<div class="maps${b.maps.length === 1 ? " one" : ""}">${b.maps.map(m => map(b, m)).join("")}</div>
 ${me ? "" : `<div class="roles pos">${["T","H","M","R"].map(k => `<section class="role"><span class="tg">${wi(ROLEI[k], 18)}${ROLE[k]}s stand</span><p>${esc(b.pos[k])}</p></section>`).join("")}</div>`}
 ${sec("Mechanics", role === "A" ? pad(b.ab.length) : shown + " of " + b.ab.length + " shown", "s-mech")}<div class="bar flt"><div class="seg" role="group" aria-label="Show abilities for">${["A","T","H","D"].map(k => `<button type="button" data-role="${k}" aria-pressed="${role === k}">${k === "A" ? "All roles" : wi(ROLEI[k], 18) + WHO[k]}</button>`).join("")}</div></div><div class="hot in"><b>Hotfixes</b><span>${esc(b.hot)}</span></div>
 <div>${b.ab.map((a, k) => `<article class="ab" id="m${k}" data-who="${a[3]}"><span class="tg">${wi(ROLEI[a[3]], 16)}${WHO[a[3]]}</span><div class="abn">${wi(a[4], 36)}<div><h3>${esc(a[0])}</h3><p class="what">${esc(a[1])}</p></div></div><p class="do"><span>${esc(a[2])}</span></p></article>`).join("")}</div>
 ${sec("Role calls", "", "s-calls")}<div class="roles">${["T","H","D"].map(k => `<section class="role" data-who="${k}"><span class="tg">${wi(ROLEI[k], 18)}${WHO[k]}</span><ul>${b[k].map(t => `<li>${esc(t)}</li>`).join("")}</ul></section>`).join("")}</div>
-<div class="folds big">${fold("s-jobs", "Assignments", "Team " + team, `${acct.officer ? `<p class="small"><button type="button" class="lnk" data-act="why" aria-pressed="${why}">${why ? "Hide" : "Show"} how these were picked</button></p>` : ""}<p class="small heal"><b>Healing:</b> ${esc(b.hp)}</p>${fh ? `<div class="note"><p class="lab">Healer count</p>${esc(fh)}</div>` : ""}<div class="${why ? "why" : ""}">${b.jobs.map(j => { const p = PICKS[team][b.id][j[0]] || [], g = gap(b, j); return `<div class="row"><div class="l jl">${wi(CAP[j[2]].ico, 24)}<div>${esc(j[1])}<span class="rule">${esc(CAP[j[2]].label + ": " + CAP[j[2]].rule)}</span></div></div><div><div class="whos">${p.length ? p.map(x => chip(x.n, j[2])).join("") : '<span class="small">Unfilled</span>'}</div>${g ? `<p class="gapn">${esc(g)}</p>` : ""}${hint(b, j) ? `<p class="hintn">${esc(hint(b, j))}</p>` : ""}</div></div>`; }).join("")}</div>`, !picked || acct.officer, 1)}${acct.officer ? fold("s-ends", "Loose ends", pad(b.flags.length), fl(b.flags.map(esc)), false, 1) : ""}</div>
+<div class="folds big">${fold("s-jobs", "Assignments", unitName(), `${acct.officer ? `<p class="small"><button type="button" class="lnk" data-act="why" aria-pressed="${why}">${why ? "Hide" : "Show"} how these were picked</button></p>` : ""}<p class="small heal"><b>Healing:</b> ${esc(b.hp)}</p>${fh ? `<div class="note"><p class="lab">Healer count</p>${esc(fh)}</div>` : ""}<div class="${why ? "why" : ""}">${b.jobs.map(j => { const p = pks(b)[j[0]] || [], g = gap(b, j); return `<div class="row"><div class="l jl">${wi(CAP[j[2]].ico, 24)}<div>${esc(j[1])}<span class="rule">${esc(CAP[j[2]].label + ": " + CAP[j[2]].rule)}</span></div></div><div><div class="whos">${p.length ? p.map(x => chip(x.n, j[2])).join("") : '<span class="small">Unfilled</span>'}</div>${g ? `<p class="gapn">${esc(g)}</p>` : ""}${hint(b, j) ? `<p class="hintn">${esc(hint(b, j))}</p>` : ""}</div></div>`; }).join("")}</div>`, !picked || acct.officer, 1)}${acct.officer ? fold("s-ends", "Loose ends", pad(b.flags.length), fl(b.flags.map(esc)), false, 1) : ""}</div>
 <div class="bar" style="margin-top:36px">${prev ? `<a class="btn" href="${'#' + prev.id}">${ic("left")}${pad(prev.n)} ${esc(prev.name)}</a>` : ""}${downBtn}${next ? `<a class="btn" href="${'#' + next.id}">${pad(next.n)} ${esc(next.name)}${ic("right")}</a>` : `<a class="btn" href="#run-sheet">Back to home</a>`}</div>`;
 }
 
@@ -1210,7 +1394,7 @@ function vMine(){
   if (!me) return `<h1>My jobs</h1>${startCard("Start here", "Pick your character to see your job on every fight.")}`;
   const r = RMAP[me];
   return `<p class="lab">Team ${team} / ${esc(r[2])} ${esc(r[1])} / ${esc(wkLabel())}</p><h1>${esc(me)}</h1>${banner()}
-${sec("Your night", downCount())}<div>${B.map(b => { const m = myRows(b); return `<div class="row"><div class="l jl">${wi(b.ico, 24)}<div><a href="${'#' + b.id}" style="text-decoration:none"><span class="lab">${pad(b.n)}</span> &nbsp;<b>${esc(b.name)}</b></a>${isDown(b) ? ' <span class="small">&nbsp;Down</span>' : ""}</div></div><div>${m.length ? m.map(x => `<div><b>${esc(x[1])}</b></div>`).join("") : `<span class="small">No named job. Follow the ${WHO[myRole()].toLowerCase()} calls.</span>`}<div class="small">Stand: ${esc(b.pos[myPos(b)])}</div></div></div>`; }).join("")}</div>`;
+${[raid].concat(RAIDS.filter(R => R !== raid)).map(R => sec(esc(R.name), (grouped(R) && SPL[team].length > 1 ? "Group " + gp + " / " : "") + downCount(R)) + "<div>" + R.B.map(b => { const m = myRows(b); return `<div class="row"><div class="l jl">${wi(b.ico, 24)}<div><a href="${'#' + b.id}" style="text-decoration:none"><span class="lab">${pad(b.n)}</span> &nbsp;<b>${esc(b.name)}</b></a>${isDown(b) ? ' <span class="small">&nbsp;Down</span>' : ""}</div></div><div>${m.length ? m.map(x => `<div><b>${esc(x[1])}</b></div>`).join("") : `<span class="small">No named job. Follow the ${WHO[myRole()].toLowerCase()} calls.</span>`}<div class="small">Stand: ${esc(b.pos[myPos(b)])}</div></div></div>`; }).join("") + "</div>").join("")}`;
 }
 
 function coverage(t){
@@ -1230,7 +1414,7 @@ function mgrPanel(){
 function vRoster(){
   const grp = t => { const rs = ros.filter(r => r[3] === t); return GROUPS.map(g => { const x = rs.filter(r => r[4] === g[0]); return x.length ? `<p class="lab">${wi(ROLEI[g[0]], 16)}${g[1]} / ${pad(x.length)}</p><div class="whos">${x.map(r => chip(r[0], null, 1)).join("")}</div>` : ""; }).join(""); };
   return `<p class="lab">${esc(wkLabel())}${liveOn() && live.source.kind === "raid-helper" && live.source.title ? " / " + esc(live.source.title) : ""}</p><h1>Roster</h1>${banner()}${mgrPanel()}
-${sec("Teams")}<div class="cols"><section><h3>Team 1</h3>${grp(1)}</section><section><h3>Team 2</h3>${grp(2)}</section><section><h3>Bench</h3>${grp(0)}</section></div>
+${sec("Teams")}<div class="cols"><section><h3>Team 1</h3>${grp(1)}</section><section><h3>Team 2</h3>${grp(2)}</section><section><h3>Bench</h3>${grp(0)}</section></div>${RAIDS.filter(R => grouped(R)).map(R => sec(esc(R.name) + " groups", "Up to " + R.size + " players") + [1, 2].map(t => `<div class="cols two">${SPL[t].map((rs, i) => `<section><h3>Team ${t} / Group ${GL[i]}</h3>${GROUPS.map(g => { const x = rs.filter(r => r[4] === g[0]); return x.length ? `<p class="lab">${wi(ROLEI[g[0]], 16)}${g[1]} / ${pad(x.length)}</p><div class="whos">${x.map(r => chip(r[0], null, 1)).join("")}</div>` : ""; }).join("")}</section>`).join("")}</div>`).join("")).join("")}
 ${acct.officer || !liveOn() ? `<div class="folds big">${fold("f-cover", "What each team can cover", "", `<div class="cols two"><section><h3>Team 1</h3>${coverage(1)}</section><section><h3>Team 2</h3>${coverage(2)}</section></div>`)}${fold("f-edit", "Edit the roster", "", `<p class="small">One raider per line: Name, Class, Spec, Team, Role.</p><textarea id="ros-txt" rows="14" spellcheck="false" aria-label="Roster, one raider per line">${esc(rosterText(ros))}</textarea><div class="bar"><button type="button" class="btn" data-act="apply-roster">Apply on this device</button>${acct.officer ? '<button type="button" class="btn" data-act="post-roster">Post for everyone</button>' : ""}<button type="button" class="btn" data-act="copy-roster">Copy roster text</button>${edited ? `<button type="button" class="btn" data-act="reset-roster">Reset to the posted roster</button>` : ""}<span id="ros-msg" class="small" role="alert"></span></div>`)}</div>` : ""}`;
 }
 function vRules(){
@@ -1239,7 +1423,7 @@ function vRules(){
 ${sec("How a pick is made")}${fl(RULES.how)}
 ${sec("What the guide says about comp")}${fl(RULES.comp)}
 ${sec("The rules", "Fit 3 is first pick, 1 can cover")}<div>${Object.keys(CAP).map(k => `<div class="row"><div class="l jl">${wi(CAP[k].ico, 28)}<div><b>${esc(CAP[k].label)}</b><span class="rule on">${esc(CAP[k].rule)}</span></div></div><div class="small">${order(k)}</div></div>`).join("")}</div>
-${sec("Healing by boss")}<div>${B.map(b => `<div class="row"><div class="l jl">${wi(b.ico, 24)}<a href="${'#' + b.id}" style="text-decoration:none"><span class="lab">${pad(b.n)}</span> &nbsp;<b>${esc(b.name)}</b></a></div><div>${esc(b.hp)}</div></div>`).join("")}</div>
+${sec("Healing by boss")}<div>${RAIDS.flatMap(R => R.B).map(b => `<div class="row"><div class="l jl">${wi(b.ico, 24)}<a href="${'#' + b.id}" style="text-decoration:none"><span class="lab">${pad(b.n)}</span> &nbsp;<b>${esc(b.name)}</b></a></div><div>${esc(b.hp)}</div></div>`).join("")}</div>
 ${sec("Where the rules come from")}${fl(RULES.src)}`;
 }
 
@@ -1247,22 +1431,31 @@ ${sec("Where the rules come from")}${fl(RULES.src)}`;
 const PAGES = ["run-sheet","my-jobs","roster","rules"];
 function cur(){ const h = (location.hash || "#run-sheet").slice(1); return BY[h] || PAGES.includes(h) ? h : "run-sheet"; }
 function render(nav){
+  syncGp();
   const h = cur(), b = BY[h], v = $("view"); mapN = 0; shown = h;
   document.body.dataset.role = role;
   chrome(h);
   v.innerHTML = b ? vBoss(b) : h === "my-jobs" ? vMine() : h === "roster" ? vRoster() : h === "rules" ? vRules() : vHome();
   const pg = NAV.find(x => x[0] === h);
-  document.title = b ? b.name + " | Big Yikes raid assignments" : h === "rules" ? "How jobs are picked | Big Yikes raid assignments" : pg && h !== "run-sheet" ? pg[1] + " | Big Yikes raid assignments" : "Big Yikes raid assignments: Hyjal Summit";
+  document.title = b ? b.name + " | Big Yikes raid assignments" : h === "rules" ? "How jobs are picked | Big Yikes raid assignments" : pg && h !== "run-sheet" ? pg[1] + " | Big Yikes raid assignments" : "Big Yikes raid assignments: " + raid.name;
   if (nav) { v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); }
   if ($("who").open) whoList();
   if ($("fights").open) fightList();
   spy();
 }
-function save(){ store.set("hs-team", team); store.set("hs-me", me); }
+function save(){ store.set("hs-team", team); store.set("hs-me", me); store.set("hs-raid", raid.id); store.set("hs-gp", gp); }
+/* The address decides the raid: a fight belongs to one, and #hyjal or #barrow open that raid's home. */
+function route(){
+  const h = location.hash.slice(1), R = RAIDS.find(x => x.id === h), b = BY[h];
+  if (R) { useRaid(R.id); save(); history.replaceState(null, "", location.pathname + location.search + "#run-sheet"); }
+  else if (b && b.r !== raid.id) { useRaid(b.r); save(); }
+}
+function setRaid(id){ if (id === raid.id) return; useRaid(id); save(); if (BY[cur()]) location.hash = "run-sheet"; else { render(true); window.scrollTo(0, 0); } }
+function setGp(g){ gp = g; save(); render(); const b = document.querySelector('[data-gp="' + g + '"]'); if (b) b.focus({preventScroll: true}); }
 /* Go to a page or fight. p.mech scrolls to one mechanic and marks it. */
 function go(id, p){ pend = p || null; if (cur() === id) arrive(false); else location.hash = id; }
 function arrive(back){
-  render(true);
+  route(); render(true);
   const m = pend && pend.mech != null && $("m" + pend.mech); pend = null;
   if (m) { m.classList.add("hit"); m.scrollIntoView({block:"center"}); }
   else window.scrollTo(0, back ? pos[shown] || 0 : 0);
@@ -1271,10 +1464,10 @@ function arrive(back){
 function setTeam(t){ team = t; if (me && RMAP[me][3] !== team) me = ""; role = myRole(); save(); render(); }
 function setMe(name, t){ team = t; me = name; role = myRole(); save(); render(); toast(name ? "Playing as " + name + "." : "Browsing all of Team " + t + "."); }
 function toggleDown(b){
-  const s = done[team], was = s.has(b.id);
+  const s = dset(), was = s.has(b.id);
   if (liveOn()) {
     if (!acct.officer) { toast("Officers mark bosses down for the whole team."); return; }
-    officerDo("/api/raid/edit", {op: "done", team, boss: b.id, label: b.name, down: !was}).then(j => { if (!j.ok) return; const n = nextUp(); if (was) toast(b.name + " is back on the list."); else if (n) toast(b.name + " down.", "Next: " + n.name, () => go(n.id)); else toast("All " + B.length + " down. That's the raid."); });
+    officerDo("/api/raid/edit", {op: "done", team, boss: doneId(b), label: b.name + (multi() ? ", group " + gp : ""), down: !was}).then(j => { if (!j.ok) return; const n = nextUp(); if (was) toast(b.name + " is back on the list."); else if (n) toast(b.name + " down.", "Next: " + n.name, () => go(n.id)); else toast("All " + B.length + " down. That's the raid."); });
     return;
   }
   if (was) s.delete(b.id); else s.add(b.id);
@@ -1298,8 +1491,8 @@ function toast(msg, label, fn){
 /* ---------- dialogs ---------- */
 const closeAll = () => document.querySelectorAll("dialog[open]").forEach(d => d.close());
 function openDlg(id){ closeAll(); const d = $(id); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); return d; }
-function fightList(){ $("fights-n").textContent = downCount(); $("fights-list").innerHTML = bossLinks(cur()); }
-function openFights(){ fightList(); openDlg("fights"); const a = document.querySelector('#fights-list a[aria-current="page"]'); if (a) { a.scrollIntoView({block:"center"}); a.focus(); } }
+function fightList(){ const R = RAIDS.find(x => x.id === fRaid) || raid; $("fights-n").textContent = downCount(R); $("fights-list").innerHTML = `<div class="rseg"><div class="seg" role="group" aria-label="Raid">${raidSeg(R, "data-fraid")}</div></div>` + bossLinks(cur(), R); }
+function openFights(){ fRaid = raid.id; fightList(); openDlg("fights"); const a = document.querySelector('#fights-list a[aria-current="page"]'); if (a) { a.scrollIntoView({block:"center"}); a.focus(); } }
 function openWho(){ whoTeam = team; $("who-q").value = ""; whoList(); openDlg("who"); if (matchMedia("(pointer:fine)").matches) $("who-q").focus(); }
 function whoList(){
   const q = $("who-q").value.trim().toLowerCase(), hit = r => !q || (r[0] + " " + r[1] + " " + r[2]).toLowerCase().includes(q), pl = ros.filter(r => r[3] === whoTeam && hit(r));
@@ -1315,16 +1508,18 @@ function whoList(){
    Items: g group, t title, s side note, k extra words to match, c colour, i WoW icon, deep: only shown once you type. */
 function palItems(){
   const it = [], h = cur(), nx = nextUp();
-  if (nx && nx.id !== h) it.push({g: done[team].size ? "Up next" : "First pull", t: pad(nx.n) + " " + nx.name, s: nx.wing, i: nx.ico, top: 1, run: () => go(nx.id)});
+  if (nx && nx.id !== h) it.push({g: B.some(isDown) ? "Up next" : "First pull", t: pad(nx.n) + " " + nx.name, s: nx.wing, i: nx.ico, top: 1, run: () => go(nx.id)});
   NAV.forEach(x => it.push({g: "Pages", t: x[1], i: x[2], run: () => go(x[0])}));
-  B.forEach(b => it.push({g: "Fights", t: pad(b.n) + " " + b.name, s: b.wing + (isDown(b) ? " / Down" : ""), k: b.sub || "", i: b.ico, run: () => go(b.id)}));
-  B.forEach(b => b.ab.forEach((a, k) => it.push({g: "Mechanics", t: a[0], s: b.name + " / " + WHO[a[3]], k: a[1], i: a[4], deep: 1, run: () => go(b.id, {mech: k})})));
+  [raid].concat(RAIDS.filter(R => R !== raid)).forEach(R => R.B.forEach(b => it.push({g: R.name, t: pad(b.n) + " " + b.name, s: b.wing + (isDown(b) ? " / Down" : ""), k: (b.sub || "") + " " + R.name + " fights", i: b.ico, run: () => go(b.id)})));
+  RAIDS.forEach(R => R.B.forEach(b => b.ab.forEach((a, k) => it.push({g: "Mechanics", t: a[0], s: b.name + " / " + WHO[a[3]], k: a[1], i: a[4], deep: 1, run: () => go(b.id, {mech: k})}))));
   ros.filter(r => r[3]).forEach(r => it.push({g: "Play as", t: r[0], s: r[2] + " " + r[1] + " / Team " + r[3], c: CC[r[1]], i: CLSI[r[1]], deep: 1, run: () => setMe(r[0], r[3])}));
   if (BY[h]) it.push({g: "Actions", t: isDown(BY[h]) ? "Put " + BY[h].name + " back on the list" : "Mark " + BY[h].name + " as down", k: "kill dead done", run: () => toggleDown(BY[h])});
+  RAIDS.filter(R => R !== raid).forEach(R => it.push({g: "Actions", t: "Switch to " + R.name, s: R.size + " players", k: "raid", i: R.ico, run: () => setRaid(R.id)}));
   it.push({g: "Actions", t: "Switch to Team " + (3 - team), k: "team", run: () => setTeam(3 - team)});
+  if (multi()) SPL[team].forEach((g, i) => { if (GL[i] !== gp) it.push({g: "Actions", t: "Switch to Group " + GL[i], k: "group", run: () => setGp(GL[i])}); });
   it.push({g: "Actions", t: "Pick your character", k: "who toon change", run: openWho});
   if (me) it.push({g: "Actions", t: "Browse all of Team " + team, k: "everyone clear", run: () => setMe("", team)});
-  if (done[team].size) it.push({g: "Actions", t: "Clear tonight's kills", k: "reset progress", run: resetNight});
+  if (doneIds(team).length) it.push({g: "Actions", t: "Clear tonight's kills", k: "reset progress", run: resetNight});
   return it;
 }
 function palRender(){
@@ -1354,7 +1549,7 @@ function palRun(i){ const x = palRes[i]; if (!x) return; closeAll(); x.run(); }
 function openPal(){ $("pal-q").value = ""; palRender(); openDlg("pal"); $("pal-q").focus(); }
 function resetNight(){
   if (liveOn()) { officerDo("/api/raid/edit", {op: "done-clear", team}).then(j => { if (j.ok) toast("Tonight's kills cleared for Team " + team + "."); }); return; }
-  done[team] = new Set(); saveDone(); render(); toast("Tonight's kills cleared for Team " + team + ".");
+  Object.keys(done).forEach(k => { if (k[0] === "" + team) done[k] = new Set(); }); saveDone(); render(); toast("Tonight's kills cleared for Team " + team + ".");
 }
 
 /* ---------- section jumps on a fight page ---------- */
@@ -1379,10 +1574,10 @@ function applyLive(j){
   if (!j || !j.ok || !Array.isArray(j.roster)) return null;
   if (live && live.rev === j.rev) { live.source = j.source || live.source; return null; }
   const rows = j.roster.filter(r => Array.isArray(r) && typeof r[0] === "string" && CC[r[1]] && [0, 1, 2].includes(r[3]) && r[4] && "THMR".includes(r[4]));
-  const was = live, before = was ? JSON.stringify(was.roster) : "", wasDown = new Set(done[team]);
+  const was = live, before = was ? JSON.stringify(was.roster) : "", wasDown = new Set(dset());
   live = {rev: j.rev, week: j.week || {}, source: j.source || {}, roster: rows, changed: j.changed || [], done: j.done || {}};
   loadRoster(); loadDone(); role = myRole();
-  return {roster: !was || before !== JSON.stringify(rows), downs: [...done[team]].filter(id => !wasDown.has(id))};
+  return {roster: !was || before !== JSON.stringify(rows), downs: [...dset()].filter(id => !wasDown.has(id))};
 }
 /* Re-draws, unless someone is typing in the page: then it waits for them to leave the field. */
 function refresh(){
@@ -1496,6 +1691,9 @@ document.addEventListener("click", e => {
   if (e.target.closest("a.skip")) { e.preventDefault(); $("view").focus(); return; }
   const o = e.target.closest(".opt"); if (o) { palRun(+o.dataset.i); return; }
   const t = e.target.closest("button[data-team]"); if (t) { setTeam(+t.dataset.team); return; }
+  const rd = e.target.closest("button[data-raid]"); if (rd) { setRaid(rd.dataset.raid); return; }
+  const fr = e.target.closest("button[data-fraid]"); if (fr) { fRaid = fr.dataset.fraid; fightList(); const b = document.querySelector('#fights-list [aria-pressed="true"]'); if (b) b.focus(); return; }
+  const gb = e.target.closest("button[data-gp]"); if (gb) { setGp(gb.dataset.gp); return; }
   const wt = e.target.closest("button[data-wteam]"); if (wt) { whoTeam = +wt.dataset.wteam; whoList(); const b = document.querySelector('#who-seg [aria-pressed="true"]'); if (b) b.focus(); return; }
   const pk = e.target.closest("button[data-pick]"); if (pk) { closeAll(); setMe(pk.dataset.pick, +pk.dataset.t || whoTeam); return; }
   const r = e.target.closest("button[data-role]"); if (r) { role = r.dataset.role; render(); const b = document.querySelector('#view [data-role="' + role + '"]'); if (b) b.focus({preventScroll: true}); return; }
@@ -1566,11 +1764,11 @@ if (window.navigation && navigation.addEventListener) navigation.addEventListene
 try { history.scrollRestoration = "manual"; } catch (e) {}
 window.addEventListener("hashchange", () => { const back = navType === "traverse"; navType = ""; closeAll(); arrive(back); $("view").focus({preventScroll: true}); });
 document.querySelectorAll("[data-ic]").forEach(el => { el.innerHTML = ic(el.dataset.ic); });
-team = +store.get("hs-team") === 2 ? 2 : 1; me = store.get("hs-me") || "";
+team = +store.get("hs-team") === 2 ? 2 : 1; me = store.get("hs-me") || ""; gp = GL.includes(store.get("hs-gp")) ? store.get("hs-gp") : "A"; useRaid(store.get("hs-raid"));
 /* Back from Discord: ?signin=ok (or why not). Put the address back the way it was, on the page they left. */
 const signNote = new URLSearchParams(location.search).get("signin");
 if (signNote) { let back = ""; try { back = sessionStorage.getItem("hs-back") || ""; sessionStorage.removeItem("hs-back"); } catch (e) {} history.replaceState(null, "", location.pathname + (back || location.hash)); }
-loadRoster(); loadDone(); role = myRole(); render();
+loadRoster(); loadDone(); role = myRole(); route(); render();
 if (signNote && signNote !== "ok") toast({notmember: "That Discord account is not in the Big Yikes server.", off: "Discord sign-in is not set up yet."}[signNote] || "Sign-in did not finish. Try again.");
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (cur() === "run-sheet") refresh(); });
 addEventListener("appinstalled", () => { installEvt = null; refresh(); });

@@ -98,6 +98,17 @@ The built-in `ROSTER` is now only the fallback for when Longhouse cannot be reac
 
 The look now has written rules: [DESIGN.md](DESIGN.md). In short: one typeface (Archivo; titles are the same face, narrower and heavier, and the Marcellus serif is gone), sizes, spacing and corners come from tokens in `:root`, small rounded corners instead of hard ones, pills for "You" and "Up next", a strip of 13 fight cells at the top of Home that replaces the tick bar, and a Discord mark on the sign-in button. It came from a pass over 13 web apps on Refero, led by Linear. Do not write a new px size or add a second font; read DESIGN.md first.
 
+## Two raids: Hyjal Summit and Barrow Deeps (Dec 13)
+
+The app now holds every raid the guild runs. The raid is the top level: a switch at the top of the sidebar, above the title on a phone, and at the top of the phone's fight list. `#hyjal` and `#barrow` open a raid's home, and a fight's link opens its own raid.
+
+- **In the file:** `RAIDS` lists the raids. Each has its fights (`HYJAL`, `BARROW`), its home notes (`HOME_H`, `HOME_B`), its guide video and its player cap (`size`). `useRaid()` points `B` and `HOME` at the raid on screen, and `route()` picks the raid from the address. Boss ids are unique across raids. The roster, teams, week and pick rules are shared. My jobs and search cover both raids.
+- **Barrow Deeps** is built from four videos (Skook, Whiter, Kesslive, Hozitojones; links in `HOME_B.credit`): five open bosses, with maps drawn from what the videos describe. Where the videos disagree, the fight's Loose ends say so. The three bosses in Vord'anaar Prison show as locked and have no pages yet.
+- **Groups:** Barrow Deeps takes 10 and a team is about 18, so each team is split into groups (A, B). `split()` is the one place that decides who goes where: each role is dealt out class by class so both groups get a tank, healers, an off-tank and a poison cure. Jobs are picked per group. A group switch sits under the team switch.
+- **Kills** are kept per group. A team's list, on a device or in Longhouse, holds a group's kill as the boss id plus the group letter (`chillhowl-b`). Longhouse needed no change for this.
+- **Decided (Dec 13):** the owner chose to keep the automatic split. If officers later want to choose the groups, that needs a group field on the roster in Longhouse.
+- The page still lives at `/hyjal/`. Moving it to an address that fits both raids would also mean changing `RAID_PAGE` and the allowed sign-in return address in Longhouse.
+
 ## Still open
 
 - Run `21st login` again if you want real 21st references for a later pass. The shell was built without them.

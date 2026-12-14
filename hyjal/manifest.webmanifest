@@ -1,7 +1,7 @@
 {
   "name": "Big Yikes raid assignments",
   "short_name": "Yikes Raids",
-  "description": "Big Yikes raid assignments for Hyjal Summit: your job, your spot and the call for all 13 bosses.",
+  "description": "Big Yikes raid assignments for Hyjal Summit and Barrow Deeps: your job, your spot and the call for every boss.",
   "id": "/hyjal/",
   "start_url": "/hyjal/",
   "scope": "/hyjal/",

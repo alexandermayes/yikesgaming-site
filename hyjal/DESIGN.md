@@ -105,6 +105,8 @@ Sections are 48 apart; rows have 14 above and below.
   that edge is used only for "this row is the current one" and, in red, for warnings.
 - **Sidebar row**: rounded `--panel2` fill when it is the current page (desktop). The phone tab bar keeps its
   top marker.
+- **Raid switch and group switch**: plain segmented controls (`.seg`). The raid switch is the top of the
+  sidebar and of the phone's fight list. The group switch only shows for a raid run in groups. Neither is yellow.
 - **Fold** (`.fold`): a section that opens. Used for anything a raider does not need on first look.
 - **Icons**: WoW's own icons for bosses, abilities, classes and roles. Tabler line icons for plain controls.
   A brand mark (Discord) is the one filled icon.
