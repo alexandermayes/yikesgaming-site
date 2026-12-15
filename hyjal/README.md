@@ -114,3 +114,11 @@ The app now holds every raid the guild runs. The raid is the top level: a switch
 - Run `21st login` again if you want real 21st references for a later pass. The shell was built without them.
 - The page keeps its own flat look on purpose (the owner does not want the tactile site UI here). It carries the guild wordmark, the name "Big Yikes raid assignments" and the guild yellow as its accent.
 - Raid-Helper Premium can push comp changes the moment they happen (`/raid/hook/comp` in `raid.py`). Without it the one-minute read is used.
+
+## Thursday roster (Dec 15)
+
+The owner chose to keep this sheet's own roster for Thursday Dec 17, since the raid tool at hq.yikesgaming.com/raid/ has no Hyjal or Barrow Deeps bosses yet. `ROSTER` is now the Thursday Raid-Helper comp ("(MAIN) MH & BD ∙ THURS"), read Dec 15 with `raid.py`'s own slot mapping. It has 40 rows: 19 on Team 1, 18 on Team 2 and 3 on the bench. No slot failed to map, and both pinned main tanks are on their teams. Officers can still change the comp before Thursday; the sheet will not follow those changes.
+
+- `WEEK.night` names the night the roster is for. The header and the "Old roster" note read it, so the next swap changes one field instead of two strings.
+- `WEEK.over` is now midnight Pacific after Thursday (Dec 18, 08:00 UTC).
+- `WEEK.id` changed so local roster edits from Tuesday are dropped. `WEEK.prev` lists the earlier id of the same raid week, so bosses marked down on Tuesday still count. Use both the same way for the next swap.

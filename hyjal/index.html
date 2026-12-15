@@ -563,18 +563,19 @@ const CC = {Warrior:"#c69b6d",Druid:"#ff7c0a",Hunter:"#aad372",Rogue:"#fff468",S
 /* ============ THIS WEEK'S ROSTER ============
    Used until Longhouse answers with the live roster, and whenever it cannot be reached. One row per raider: name, class, spec, team (0 = bench), role (T tank, H healer, M melee, R ranged).
    Change WEEK.id whenever the roster changes so old local edits on people's devices are dropped. */
-const WEEK = {id:"2026-12-15-b", label:"Week of Dec 15", source:"Roster from the Tuesday Raid-Helper comp, read Dec 13", over:Date.UTC(2026,11,16,8,0), tool:"https://hq.yikesgaming.com/raid/"};
-/* The built-in roster is one night: Tuesday Dec 15. WEEK.over is midnight Pacific that night (Dec 16, 08:00 UTC). After it the sheet says so and points to the raid tool. */
+const WEEK = {id:"2026-12-17-a", prev:["2026-12-15-b"], night:"Thursday Dec 17", label:"Week of Dec 15", source:"Roster from the Thursday Raid-Helper comp, read Dec 15", over:Date.UTC(2026,11,18,8,0), tool:"https://hq.yikesgaming.com/raid/"};
+/* The built-in roster is one night: Thursday Dec 17 (WEEK.night). WEEK.over is midnight Pacific that night (Dec 18, 08:00 UTC). After it the sheet says so and points to the raid tool.
+   WEEK.prev lists earlier ids from the same raid week: bosses marked down under them still count, local roster edits made under them do not. */
 const oldRoster = () => !liveOn() && Date.now() >= WEEK.over;
 const ROSTER = [
-["Zev Sus","Warrior","Protection",1,"T"],["Kort Oht","Druid","Guardian",1,"T"],["Daddy Loot","Hunter","Marksmanship",1,"R"],["Aureyanna Therogue","Rogue","Combat",1,"M"],["Swerve Fomo","Warrior","Fury",1,"M"],
-["Kring Mcstabby","Rogue","Combat",1,"M"],["Alistar Qwer","Druid","Feral",1,"M"],["Backstab Md","Rogue","Combat",1,"M"],["Stormz Acomin","Shaman","Elemental",1,"R"],["Ayaheera Andobei","Warrior","Fury",1,"M"],
-["Gfb Hank","Hunter","Beast Mastery",1,"R"],["Flesh Craft","Rogue","Combat",1,"M"],["BountyHunter FedMaestro","Rogue","Combat",1,"M"],["Drat Bros","Shaman","Restoration",1,"H"],["Gorvash Felbinder","Warlock","Affliction",1,"R"],
-["Skii Heals","Priest","Holy",1,"H"],["Heal Api","Priest","Holy",1,"H"],["Kylian Kilcannon","Paladin","Holy",1,"H"],["Seven Starblade","Warrior","Protection",2,"T"],["Check Myspeed","Druid","Guardian",2,"T"],
-["Evocati Evo","Paladin","Retribution",2,"M"],["Rahaji Drakuun","Rogue","Assassination",2,"M"],["Aero Bullet","Shaman","Enhancement",2,"M"],["Drambolreg Firefrog","Warrior","Fury",2,"M"],["Wicked Filthy","Druid","Feral",2,"M"],
-["Ty Robinson","Mage","Frost",2,"R"],["Benny Dabaked","Hunter","Survival",2,"R"],["Elite Peon","Warrior","Fury",2,"M"],["Tusk Hidestalker","Hunter","Beast Mastery",2,"R"],["Finn Thehuman","Rogue","Subtlety",2,"M"],
-["Shuck Luck","Shaman","Restoration",2,"H"],["Haelyn Harken","Priest","Holy",2,"H"],["Barf Bagger","Priest","Holy",2,"H"],["Frosty Arcane","Mage","Arcane",2,"R"],["Lerch Charlos","Priest","Holy",2,"H"],
-["Jeefy Shock","Shaman","Enhancement",0,"M"],["Herbal Healz","Priest","Discipline",0,"H"],["Orilani Korvino","Mage","Frost",0,"R"]
+["Zev Sus","Warrior","Protection",1,"T"],["Kort Oht","Druid","Guardian",1,"T"],["Daddy Loot","Hunter","Marksmanship",1,"R"],["Aureyanna Therogue","Rogue","Combat",1,"M"],["Jeefy Shock","Shaman","Enhancement",1,"M"],
+["Ayaheera Andobei","Warrior","Fury",1,"M"],["BountyHunter FedMaestro","Rogue","Combat",1,"M"],["Kring Mcstabby","Rogue","Combat",1,"M"],["Wicked Filthy","Druid","Feral",1,"M"],["Stormz Acomin","Shaman","Elemental",1,"R"],
+["Tusk Hidestalker","Hunter","Beast Mastery",1,"R"],["Flesh Craft","Rogue","Combat",1,"M"],["Asatsuo Grimwolf","Rogue","Subtlety",1,"M"],["Drat Bros","Shaman","Restoration",1,"H"],["Gorvash Felbinder","Warlock","Affliction",1,"R"],
+["Backstab Md","Mage","Fire",1,"R"],["Skii Heals","Priest","Holy",1,"H"],["Heal Api","Priest","Holy",1,"H"],["Kylian Kilcannon","Paladin","Holy",1,"H"],["Seven Starblade","Warrior","Protection",2,"T"],
+["Check Myspeed","Druid","Guardian",2,"T"],["Evocati Evo","Paladin","Retribution",2,"M"],["Rahaji Drakuun","Rogue","Assassination",2,"M"],["Aero Bullet","Shaman","Enhancement",2,"M"],["Drambolreg Firefrog","Warrior","Fury",2,"M"],
+["Alistar Qwer","Druid","Feral",2,"M"],["Benny Dabaked","Hunter","Survival",2,"R"],["Haelyn Harken","Priest","Holy",2,"H"],["Elite Peon","Warrior","Fury",2,"M"],["Gfb Hank","Hunter","Beast Mastery",2,"R"],
+["Finn Thehuman","Rogue","Subtlety",2,"M"],["Shuck Luck","Shaman","Restoration",2,"H"],["Lerch Charlos","Priest","Holy",2,"H"],["Barf Bagger","Priest","Holy",2,"H"],["Dr Defiler","Priest","Shadow",2,"R"],
+["Frosty Arcane","Mage","Arcane",2,"R"],["Ty Robinson","Mage","Arcane",2,"R"],["Swerve Fomo","Priest","Fury",0,"H"],["Herbal Healz","Priest","Discipline",0,"H"],["Bubble Wipe","Paladin","Retribution",0,"M"]
 ];
 /* Raid lead calls that beat the rules. Key is a job key (all bosses) or "bossId:jobKey" (one boss). */
 const PINS = {1:{MT:["Zev Sus"]}, 2:{MT:["Seven Starblade"]}};
@@ -1114,7 +1115,7 @@ const HQ = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? (store.get("hs
 let live = null, acct = {user: null, officer: false, admin: false, characters: [], signin: false}, mng = null, stale = false, plrName = "", subTeam = 1;
 const liveOn = () => !!(live && live.roster.length);
 const wkId = () => liveOn() && live.week.id || WEEK.id;
-const wkLabel = () => liveOn() && live.week.label || (oldRoster() ? "Roster from Tuesday Dec 15" : WEEK.label);
+const wkLabel = () => liveOn() && live.week.label || (oldRoster() ? "Roster from " + WEEK.night : WEEK.label);
 const SPECS = {Warrior:["Protection","Arms","Fury"],Druid:["Guardian","Feral","Balance","Restoration"],Hunter:["Beast Mastery","Marksmanship","Survival"],Rogue:["Assassination","Combat","Subtlety"],Shaman:["Elemental","Enhancement","Restoration"],Warlock:["Affliction","Demonology","Destruction"],Priest:["Holy","Discipline","Shadow"],Paladin:["Holy","Protection","Retribution"],Mage:["Arcane","Fire","Frost"]};
 const ago = t => { const m = Math.max(0, Math.round((Date.now() / 1000 - t) / 60)); return !t ? "never" : m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
 const teamWord = t => t ? "Team " + t : "the bench";
@@ -1219,7 +1220,7 @@ const rosterText = rows => rows.map(r => [r[0], r[1], r[2], r[3] || "bench", ROL
 function loadDone(){
   done = {};
   if (liveOn()) { [1, 2].forEach(t => (live.done[t] || []).forEach(id => putDone(t, id))); return; }
-  try { const j = JSON.parse(store.get("hs-done") || "null"); if (j && j.week === wkId()) [1, 2].forEach(t => (j[t] || []).forEach(id => putDone(t, id))); } catch (e) {}
+  try { const j = JSON.parse(store.get("hs-done") || "null"); if (j && (j.week === wkId() || (WEEK.prev || []).includes(j.week))) [1, 2].forEach(t => (j[t] || []).forEach(id => putDone(t, id))); } catch (e) {}
 }
 /* done is keyed by unit: "1" and "2" for a 20-player raid, "1A", "1B" and so on for a raid run in groups. A team's list, on this
    device or in Longhouse, holds a group's kill as the boss id plus the group letter: "chillhowl-b". */
@@ -1345,7 +1346,7 @@ function startCard(lab, line){
 }
 let installEvt = null;
 const benched = () => acct.characters.filter(c => !c.team && RMAP[c.name]).map(c => c.name);
-const oldNote = () => oldRoster() ? `<div class="note"><p class="lab">Old roster</p>This roster is from Tuesday Dec 15. For the current one, <a href="${'' + WEEK.tool}" target="_blank" rel="noopener">open the raid tool</a>.</div>` : "";
+const oldNote = () => oldRoster() ? `<div class="note"><p class="lab">Old roster</p>This roster is from ${WEEK.night}. For the current one, <a href="${'' + WEEK.tool}" target="_blank" rel="noopener">open the raid tool</a>.</div>` : "";
 const banner = () => oldNote() + (edited ? `<div class="note local"><p class="lab">Local roster edits</p>Only you see these changes. <button type="button" class="lnk" data-act="reset-roster">Reset to the posted roster</button></div>` : "");
 
 /* ---------- views ---------- */
