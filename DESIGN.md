@@ -58,7 +58,7 @@ every generated page picks it up.
 - **Audience:** guildmates and newcomers arriving from a Discord link, often on a phone.
 - **Brand art (use the real files, never redraw them):** in `assets/brand/`
   - `logo-wordmark.png`: the brush "BIG YIKES!" logo from Figma, header and footer.
-  - `logo-head.png`: the same logo with the "GROBBULUS • US" line (Figma "Big Yikes Head txt"), for large use only.
+  - `logo-head.png`: the same logo with the "GROBBULUS • US" line (Figma "Big Yikes Head txt"). Do not use: the guild has no realm any more (Dec 15, 2026), and no page names one.
   - `lockup.png`: Bing (bigfoot) and Beti (yeti) above the logo, the mascot moment on the home page.
   - `stickers/*.png`: real guild emoji, for the sticker wall.
   - `web.svg`: spider-web corners from the Halloween banner. Halloween only (see Seasonal theming).

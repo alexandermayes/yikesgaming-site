@@ -5,7 +5,7 @@ Website for the Big Yikes guild, served by GitHub Pages.
 | Path | What |
 |---|---|
 | `src/pages/` | **The pages' sources.** Edit these, not the root HTML. `src/partials/` holds the shared head, header and nav, footer credit, GSAP and motion-guard blocks; `src/site.json` holds the assets cache version (`?v=`). |
-| `content/guild.json` | The facts the pages render: Discord invite, WeakAuras link, member-count fallback, realm, Valheim host. |
+| `content/guild.json` | The facts the pages render: Discord invite, WeakAuras link, member-count fallback, raid nights and times, Valheim host. |
 | `tools/build.mjs` | `node tools/build.mjs` writes the root pages from `src/`; `--check` fails if a root page drifted from its source (the mod-pin workflow runs it every hour). |
 | `tools/check.mjs` | `node tools/check.mjs`: every local link, anchor, asset and og image resolves; every page has lang, viewport and canonical. |
 | `index.html` | Home page (generated). Live since 2026-10-04. |
