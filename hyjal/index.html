@@ -563,7 +563,9 @@ const CC = {Warrior:"#c69b6d",Druid:"#ff7c0a",Hunter:"#aad372",Rogue:"#fff468",S
 /* ============ THIS WEEK'S ROSTER ============
    Used until Longhouse answers with the live roster, and whenever it cannot be reached. One row per raider: name, class, spec, team (0 = bench), role (T tank, H healer, M melee, R ranged).
    Change WEEK.id whenever the roster changes so old local edits on people's devices are dropped. */
-const WEEK = {id:"2026-12-15-b", label:"Week of Dec 15", source:"Roster from the Tuesday Raid-Helper comp, read Dec 13"};
+const WEEK = {id:"2026-12-15-b", label:"Week of Dec 15", source:"Roster from the Tuesday Raid-Helper comp, read Dec 13", over:Date.UTC(2026,11,16,8,0), tool:"https://hq.yikesgaming.com/raid/"};
+/* The built-in roster is one night: Tuesday Dec 15. WEEK.over is midnight Pacific that night (Dec 16, 08:00 UTC). After it the sheet says so and points to the raid tool. */
+const oldRoster = () => !liveOn() && Date.now() >= WEEK.over;
 const ROSTER = [
 ["Zev Sus","Warrior","Protection",1,"T"],["Kort Oht","Druid","Guardian",1,"T"],["Daddy Loot","Hunter","Marksmanship",1,"R"],["Aureyanna Therogue","Rogue","Combat",1,"M"],["Swerve Fomo","Warrior","Fury",1,"M"],
 ["Kring Mcstabby","Rogue","Combat",1,"M"],["Alistar Qwer","Druid","Feral",1,"M"],["Backstab Md","Rogue","Combat",1,"M"],["Stormz Acomin","Shaman","Elemental",1,"R"],["Ayaheera Andobei","Warrior","Fury",1,"M"],
@@ -1107,11 +1109,12 @@ const MAC = /Mac|iPhone|iPad/.test(navigator.platform || "");
    Until it answers, or while it has no roster, the page uses ROSTER above and keeps kills on this device.
    Signing in with Discord is optional: it tells the page which character is yours. Officers also get controls to move
    people on the night. To preview against a local Longhouse stand-in (raid_dev.py), set localStorage "hs-hq" to its address. */
-const HQ = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? (store.get("hs-hq") || "") : "https://hq.yikesgaming.com";
+/* The live site no longer asks Longhouse: its raid endpoints are gone (404) and the raid tool at hq.yikesgaming.com/raid/ replaced them. Only a local preview with "hs-hq" set still talks to one. */
+const HQ = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? (store.get("hs-hq") || "") : "";
 let live = null, acct = {user: null, officer: false, admin: false, characters: [], signin: false}, mng = null, stale = false, plrName = "", subTeam = 1;
 const liveOn = () => !!(live && live.roster.length);
 const wkId = () => liveOn() && live.week.id || WEEK.id;
-const wkLabel = () => liveOn() && live.week.label || WEEK.label;
+const wkLabel = () => liveOn() && live.week.label || (oldRoster() ? "Roster from Tuesday Dec 15" : WEEK.label);
 const SPECS = {Warrior:["Protection","Arms","Fury"],Druid:["Guardian","Feral","Balance","Restoration"],Hunter:["Beast Mastery","Marksmanship","Survival"],Rogue:["Assassination","Combat","Subtlety"],Shaman:["Elemental","Enhancement","Restoration"],Warlock:["Affliction","Demonology","Destruction"],Priest:["Holy","Discipline","Shadow"],Paladin:["Holy","Protection","Retribution"],Mage:["Arcane","Fire","Frost"]};
 const ago = t => { const m = Math.max(0, Math.round((Date.now() / 1000 - t) / 60)); return !t ? "never" : m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
 const teamWord = t => t ? "Team " + t : "the bench";
@@ -1342,7 +1345,8 @@ function startCard(lab, line){
 }
 let installEvt = null;
 const benched = () => acct.characters.filter(c => !c.team && RMAP[c.name]).map(c => c.name);
-const banner = () => edited ? `<div class="note local"><p class="lab">Local roster edits</p>Only you see these changes. <button type="button" class="lnk" data-act="reset-roster">Reset to the posted roster</button></div>` : "";
+const oldNote = () => oldRoster() ? `<div class="note"><p class="lab">Old roster</p>This roster is from Tuesday Dec 15. For the current one, <a href="${'' + WEEK.tool}" target="_blank" rel="noopener">open the raid tool</a>.</div>` : "";
+const banner = () => oldNote() + (edited ? `<div class="note local"><p class="lab">Local roster edits</p>Only you see these changes. <button type="button" class="lnk" data-act="reset-roster">Reset to the posted roster</button></div>` : "");
 
 /* ---------- views ---------- */
 /* Sections the eye does not need first are folded. folds remembers what was opened or closed during this visit. */
