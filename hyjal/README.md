@@ -38,6 +38,7 @@ The Roster page has a text box that lets a raid lead paste a changed roster and 
 
 - Joardee and Kiwi's Hyjal sheet (version 1.0.3, read Dec 15). It decides the strat, the assignments, the markers and the positions on all 13 Hyjal fights. Every Hyjal map is redrawn from its diagrams.
 - Jampanos, "Hyjal Summit COMPLETE Raid Guide" (Dec 12): https://www.youtube.com/watch?v=de8iFcsMWbM and the written guides at https://mobalytics.gg/wow-forever/hyjal-summit-raid. Kept for what Joardee's sheet leaves open.
+- Method's Hyjal guides (method.gg, read Dec 15) for dispel types. Ten of the 13 fights have one. Elder Minderel's Prismatic Affliction is a poison, a disease and a curse at once; Joardee's sheet has no cure list there.
 - Blizzard hotfixes of Dec 10 and Dec 11. Class tuning was announced for Dec 15 (healing buffs for Holy Paladin, Priest, Resto Shaman): if that changes the healer order, update the scores in `CAP`.
 - Wowhead and Icy Veins Forever tier lists (Dec 10) for the healer and tank order.
 
