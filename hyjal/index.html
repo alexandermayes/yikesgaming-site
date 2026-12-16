@@ -253,8 +253,6 @@ ol.fl a{color:var(--ink);text-underline-offset:3px}
 .mv{fill:none;stroke:var(--ink);stroke-width:1.5}
 .map marker path{fill:var(--ink)}
 .lane{fill:none;stroke:var(--warn);stroke-width:26;stroke-linecap:round;opacity:.28}
-.mk{stroke:var(--bg);stroke-width:2;stroke-linejoin:round;paint-order:stroke}
-.mk .eye{fill:var(--bg);stroke:none}
 .mki{flex:none;display:block}
 .addm{fill:none;stroke:var(--dim);stroke-width:1.5}
 .ptm{fill:var(--dim)}
@@ -1305,17 +1303,10 @@ const wi = (n, s, c) => n ? `<img class="wi${c ? " " + c : ""}" src="${WI + n}.j
 const CLSI = {Warrior:"classicon_warrior",Druid:"classicon_druid",Hunter:"classicon_hunter",Rogue:"classicon_rogue",Shaman:"classicon_shaman",Warlock:"classicon_warlock",Priest:"classicon_priest",Paladin:"classicon_paladin",Mage:"classicon_mage"};
 const ROLEI = {T:"ability_warrior_defensivestance",H:"spell_holy_flashheal",M:"ability_dualwield",R:"ability_marksmanship",D:"ability_dualwield",A:"inv_misc_grouplooking"};
 const FIGHTI = "inv_sword_04";
-/* Raid markers: drawn on a 24 grid in the colours raiders know them by. mkShape() goes inside a map, mkIcon() stands beside text. */
-const MK = {
-star:["#F2C230",'<path d="m12 2.6 2.8 6.1 6.6.7-4.9 4.5 1.3 6.6L12 17.2l-5.8 3.3 1.3-6.6-4.9-4.5 6.6-.7Z"/>'],
-circle:["#F08A24",'<circle cx="12" cy="12" r="9"/>'],
-diamond:["#A35ADB",'<path d="M12 2.4 21.6 12 12 21.6 2.4 12Z"/>'],
-triangle:["#2EBF5F",'<path d="M12 3.2 21.4 19.6a1.2 1.2 0 0 1-1 1.8H3.6a1.2 1.2 0 0 1-1-1.8Z"/>'],
-square:["#2F86DE",'<rect x="3.5" y="3.5" width="17" height="17" rx="3"/>'],
-cross:["#E0413A",'<path d="M5 8.2 8.2 5 12 8.8 15.8 5 19 8.2 15.2 12l3.8 3.8-3.2 3.2L12 15.2 8.2 19 5 15.8 8.8 12Z"/>'],
-skull:["#F4F4EF",'<path d="M12 2.5c-4.7 0-8 3.3-8 7.6 0 2.6 1.2 4.6 3 5.9V20a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 17 20v-4c1.8-1.3 3-3.3 3-5.9 0-4.3-3.3-7.6-8-7.6Z"/><path class="eye" d="M7.1 10.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M13.1 10.5a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0-3.8 0M11 14.8h2l-1 1.8z"/>']};
-const mkShape = (k, x, y, s) => `<g class="mk" fill="${MK[k][0]}" transform="translate(${x - s / 2} ${y - s / 2}) scale(${s / 24})">${MK[k][1]}</g>`;
-const mkIcon = (k, s) => `<svg class="mki" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><g class="mk" fill="${MK[k][0]}">${MK[k][1]}</g></svg>`;
+/* Raid markers: the game's own art, 64 x 64, in assets/wow/markers. mkShape() goes inside a map, mkIcon() stands beside text. */
+const MKI = "/assets/wow/markers/";
+const mkShape = (k, x, y, s) => `<image class="mk" href="${'' + MKI + k}.png" x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}"/>`;
+const mkIcon = (k, s) => `<img class="mki" src="${MKI + k}.png" width="${s}" height="${s}" alt="" decoding="async">`;
 
 
 /* ---------- assignment engine ----------
@@ -1533,7 +1524,7 @@ function autoMap(b, m){
       if (t) { const ls = [[t, k === "lane" ? "w" : "mvt"]], h = c(.5); label(ls, h[0], h[1], 7); const l = labels[labels.length - 1]; [.3, .7, .1, .9].forEach(f => { const q = c(f); label(ls, q[0], q[1], 7); l.c = l.c.concat(labels.pop().c); }); }
     }
     else if (k === "tx") label([[it[3], it[4] || "d"]], x, y, 4, [[x, y]]);
-    else if (k === "mk") { top.push(mkShape(x, y, it[3], 22)); block(y, it[3], 11); label([[it[4], "d"]], y, it[3], 12); }
+    else if (k === "mk") { top.push(mkShape(x, y, it[3], 26)); block(y, it[3], 12); label([[it[4], "d"]], y, it[3], 14); }
     else if (k === "boss") { const art = it[5] || b.ico; top.push(`<g class="boss pic"><g transform="translate(${x} ${y})"><image href="${'' + WI + art}.jpg" x="-15" y="-15" width="30" height="30" clip-path="url(#b${id})"/><circle r="15"/></g></g>`); block(x, y, 16, 5); label([[it[3], "bn"]], x, y, 17); }
     else if (k === "add") { top.push(`<path class="addm" d="M${x} ${y - 7}l7 7-7 7-7-7z"/>`); block(x, y, 8); label([[it[3], "d"]], x, y, 9); }
     else if (k === "pt") { top.push(`<circle class="ptm" cx="${x}" cy="${y}" r="3.5"/>`); block(x, y, 4); label([[it[3], "d"]], x, y, 5); }

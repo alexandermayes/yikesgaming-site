@@ -75,7 +75,8 @@ Rules:
 
 - One yellow button per page at most. Every other button is the quiet kind.
 - Class colours appear only on player names. WoW icons and the eight raid markers (star, circle, diamond, triangle,
-  moon, square, cross, skull) bring the game's own colour; nothing else does.
+  moon, square, cross, skull) bring the game's own colour; nothing else does. The markers are the game's own art, in
+  `/assets/wow/markers/`. Do not redraw them.
 - No gradients, glows or shadows.
 
 ## Space and corners
