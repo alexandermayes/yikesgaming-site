@@ -74,7 +74,8 @@ Do not write a new px size. If nothing fits, the design is asking for a ninth si
 Rules:
 
 - One yellow button per page at most. Every other button is the quiet kind.
-- Class colours appear only on player names. WoW icons bring their own colour; nothing else does.
+- Class colours appear only on player names. WoW icons and the eight raid markers (star, circle, diamond, triangle,
+  moon, square, cross, skull) bring the game's own colour; nothing else does.
 - No gradients, glows or shadows.
 
 ## Space and corners
