@@ -665,13 +665,22 @@ const VID = "https://www.youtube.com/watch?v=de8iFcsMWbM";
 const CC = {Warrior:"#c69b6d",Druid:"#ff7c0a",Hunter:"#aad372",Rogue:"#fff468",Shaman:"#4d9dff",Warlock:"#a3a4f5",Priest:"#ffffff",Paladin:"#f48cba",Mage:"#3fc7eb"};
 
 /* ============ THIS WEEK'S ROSTER ============
-   Used only when no Raid-Helper night is loaded (see "Raid-Helper" below). One row per raider: name, class, spec, team (0 = bench), role (T tank, H healer, M melee, R ranged), raid group 1 to 4 within the team.
-   Change WEEK.id whenever the roster changes so old local edits on people's devices are dropped. */
-const WEEK = {id:"2026-12-17-b", prev:["2026-12-15-b","2026-12-17-a"], tue:"2026-12-15", night:"Thursday Dec 17", label:"Week of Dec 15", start:Date.UTC(2026,11,18,3,0), over:Date.UTC(2026,11,18,8,0), tool:"https://hq.yikesgaming.com/raid/"};
-/* The built-in roster is one night: Thursday Dec 17 (WEEK.night). WEEK.over is midnight Pacific that night (Dec 18, 08:00 UTC). After it the sheet says so and points to the raid tool.
-   WEEK.tue is the Tuesday its raid week starts: bosses marked down are kept under it. WEEK.prev lists ids the week had before. */
-const oldRoster = () => !liveOn() && (rhOn() ? Date.now() / 1000 > rhNight().end + RH_GRACE : Date.now() >= WEEK.over);
-const ROSTER = [
+   The comps as saved from Raid-Helper, one per raid night. Used only when no Raid-Helper night is loaded (see "Raid-Helper" below).
+   The first night that is not over is shown; over is midnight Pacific. After the last one the sheet says so.
+   One row per raider: name, class, spec, team (0 = bench), role (T tank, H healer, M melee, R ranged), raid group 1 to 4 within the team.
+   Change a night's id whenever its rows change, so old local edits on people's devices are dropped. */
+const NIGHTS = [
+{id:"2026-12-15-c", night:"Tuesday Dec 15", start:Date.UTC(2026,11,16,3,0), over:Date.UTC(2026,11,16,8,0), rows:[
+["Zev Sus","Warrior","Protection",1,"T",1],["Kort Oht","Druid","Guardian",1,"T",1],["Max Rott","Rogue","Subtlety",1,"M",1],["Aureyanna Therogue","Rogue","Combat",1,"M",1],["Jeefy Shock","Shaman","Enhancement",1,"M",1],
+["Ayaheera Andobei","Warrior","Fury",1,"M",2],["BountyHunter FedMaestro","Rogue","Combat",1,"M",2],["Kring Mcstabby","Rogue","Combat",1,"M",2],["Wicked Filthy","Druid","Feral",1,"M",2],["Astral Winds","Shaman","Enhancement",1,"M",2],
+["Swerve Fomo","Warrior","Fury",1,"M",3],["Tusk Hidestalker","Hunter","Beast Mastery",1,"R",3],["Flesh Craft","Rogue","Combat",1,"M",3],["Gorvash Felbinder","Warlock","Affliction",1,"R",3],["Stormz Acomin","Shaman","Elemental",1,"R",3],
+["Kylian Kilcannon","Paladin","Holy",1,"H",4],["Professor Doom","Mage","Fire",1,"R",4],["Skii Heals","Priest","Holy",1,"H",4],["Heal Api","Priest","Holy",1,"H",4],["Drat Bros","Shaman","Restoration",1,"H",4],
+["Seven Starblade","Warrior","Protection",2,"T",1],["Check Myspeed","Druid","Guardian",2,"T",1],["Evocati Evo","Paladin","Retribution",2,"M",1],["Rahaji Drakuun","Rogue","Assassination",2,"M",1],["Aero Bullet","Shaman","Enhancement",2,"M",1],
+["Drambolreg Firefrog","Warrior","Fury",2,"M",2],["Benny Dabaked","Hunter","Survival",2,"R",2],["Haelyn Harken","Priest","Holy",2,"H",2],["Raein Golbez","Shaman","Enhancement",2,"M",2],["Elite Peon","Warrior","Fury",2,"M",3],
+["Gfb Hank","Hunter","Beast Mastery",2,"R",3],["Finn Thehuman","Rogue","Subtlety",2,"M",3],["Shuck Luck","Shaman","Restoration",2,"H",3],["Lerch Charlos","Priest","Holy",2,"H",4],["Dr Defiler","Priest","Holy",2,"H",4],
+["Bottom Gee","Warlock","Affliction",2,"R",4],["Frosty Arcane","Mage","Arcane",2,"R",4],["Ty Rob","Mage","Arcane",2,"R",4],["Alistar Qwer","Druid","Feral",0,"M"],["Daddy Loot","Hunter","Marksmanship",0,"R"],
+["Orilani Korvino","Mage","Frost",0,"R"],["Bubble Wipe","Paladin","Retribution",0,"M"],["Herbal Healz","Priest","Discipline",0,"H"]]},
+{id:"2026-12-17-b", night:"Thursday Dec 17", start:Date.UTC(2026,11,18,3,0), over:Date.UTC(2026,11,18,8,0), rows:[
 ["Zev Sus","Warrior","Protection",1,"T",1],["Kort Oht","Druid","Guardian",1,"T",1],["Daddy Loot","Hunter","Marksmanship",1,"R",1],["Aureyanna Therogue","Rogue","Combat",1,"M",1],["Jeefy Shock","Shaman","Enhancement",1,"M",1],
 ["Ayaheera Andobei","Warrior","Fury",1,"M",2],["BountyHunter FedMaestro","Rogue","Combat",1,"M",2],["Kring Mcstabby","Rogue","Combat",1,"M",2],["Wicked Filthy","Druid","Feral",1,"M",2],["Stormz Acomin","Shaman","Elemental",1,"R",2],
 ["Tusk Hidestalker","Hunter","Beast Mastery",1,"R",3],["Flesh Craft","Rogue","Combat",1,"M",3],["Asatsuo Grimwolf","Rogue","Subtlety",1,"M",3],["Drat Bros","Shaman","Restoration",1,"H",3],["Gorvash Felbinder","Warlock","Affliction",1,"R",4],
@@ -680,8 +689,11 @@ const ROSTER = [
 ["Alistar Qwer","Druid","Feral",2,"M",2],["Benny Dabaked","Hunter","Survival",2,"R",2],["Haelyn Harken","Priest","Holy",2,"H",2],["Astral Winds","Shaman","Enhancement",2,"M",2],["Elite Peon","Warrior","Fury",2,"M",3],
 ["Gfb Hank","Hunter","Beast Mastery",2,"R",3],["Barf Bagger","Priest","Holy",2,"H",3],["Finn Thehuman","Rogue","Subtlety",2,"M",3],["Shuck Luck","Shaman","Restoration",2,"H",3],["Lerch Charlos","Priest","Holy",2,"H",4],
 ["Dr Defiler","Priest","Shadow",2,"R",4],["Bottom Gee","Warlock","Affliction",2,"R",4],["Frosty Arcane","Mage","Arcane",2,"R",4],["Ty Robinson","Mage","Arcane",2,"R",4],["Swerve Fomo","Warrior","Fury",0,"M"],
-["Bubble Wipe","Paladin","Retribution",0,"M"],["Herbal Healz","Priest","Discipline",0,"H"]
+["Bubble Wipe","Paladin","Retribution",0,"M"],["Herbal Healz","Priest","Discipline",0,"H"]]}
 ];
+/* tue is the Tuesday the raid week starts: bosses marked down are kept under it. prev lists ids the week had before. */
+const WEEK = Object.assign({tue:"2026-12-15", prev:["2026-12-15-b","2026-12-17-a"]}, NIGHTS.find(n => Date.now() < n.over) || NIGHTS[NIGHTS.length - 1]), ROSTER = WEEK.rows;
+const oldRoster = () => !liveOn() && (rhOn() ? Date.now() / 1000 > rhNight().end + RH_GRACE : Date.now() >= WEEK.over);
 /* Raid lead calls that beat the rules. Key is a job key (all bosses) or "bossId:jobKey" (one boss). */
 const PINS = {1:{MT:["Zev Sus"]}, 2:{MT:["Seven Starblade"]}};
 
@@ -1296,7 +1308,7 @@ const HQ = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? (store.get("hs
 let live = null, acct = {user: null, officer: false, admin: false, characters: [], signin: false}, mng = null, stale = false, plrName = "", subTeam = 1;
 const liveOn = () => !!(live && live.roster.length);
 const wkId = () => liveOn() && live.week.id || WEEK.id;
-const wkLabel = () => liveOn() && live.week.label || (oldRoster() ? "Roster from " + (rhOn() ? rhDay(rhNight().start * 1000) : WEEK.night) : rhOn() ? rhDay(rhNight().start * 1000) : WEEK.label);
+const wkLabel = () => liveOn() && live.week.label || (oldRoster() ? "Roster from " + (rhOn() ? rhDay(rhNight().start * 1000) : WEEK.night) : rhOn() ? rhDay(rhNight().start * 1000) : WEEK.night);
 const SPECS = {Warrior:["Protection","Arms","Fury"],Druid:["Guardian","Feral","Balance","Restoration"],Hunter:["Beast Mastery","Marksmanship","Survival"],Rogue:["Assassination","Combat","Subtlety"],Shaman:["Elemental","Enhancement","Restoration"],Warlock:["Affliction","Demonology","Destruction"],Priest:["Holy","Discipline","Shadow"],Paladin:["Holy","Protection","Retribution"],Mage:["Arcane","Fire","Frost"]};
 const ago = t => { const m = Math.max(0, Math.round((Date.now() / 1000 - t) / 60)); return !t ? "never" : m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
 /* ---------- Raid-Helper ----------
@@ -1349,6 +1361,12 @@ function rhPick(){
   const ids = rh.ids.filter(i => rh.nights[i]), now = Date.now() / 1000, up = ids.filter(i => rh.nights[i].end + RH_GRACE > now), by = (a, z) => rh.nights[a].start - rh.nights[z].start;
   return up.sort(by)[0] || ids.sort(by).pop() || "";
 }
+/* Someone renamed in the comp: the one new name in the same team, raid group and class as the old one. */
+function rhRename(was, now){
+  const o = was.find(r => r[0] === me); if (!o || now.some(r => r[0] === me)) return;
+  const old = new Set(was.map(r => r[0])), hit = now.filter(r => !old.has(r[0]) && r[1] === o[1] && r[3] === o[3] && r[5] === o[5]);
+  if (hit.length === 1) me = hit[0][0];
+}
 /* Reads the comp again. force skips the wait between reads; say shows a message even when nothing changed. */
 function rhRead(force, say){
   if (!rh || rhBusy || (!force && (document.hidden || Date.now() < rhHold))) return Promise.resolve(false);
@@ -1362,15 +1380,15 @@ function rhRead(force, say){
       if (rh !== R) return false;
       const got = rhRows(x[1], evs[i] || {}); rhMiss = 0; rhHold = 0;
       if (!got.rows.length) { R.id = i; R.rows = []; rhNote = "That night has no comp on Raid-Helper yet."; }
-      else { R.id = i; R.rows = got.rows; R.at = Math.round(Date.now() / 1000); rhNote = got.odd.length ? "Could not place: " + got.odd.join(", ") + "." : bad ? bad + " of the links did not open." : ""; }
-      rhSave(); loadRoster(); loadDone(); role = myRole(); refresh();
+      else { if (me && R.id === i) rhRename(R.rows, got.rows); R.id = i; R.rows = got.rows; R.at = Math.round(Date.now() / 1000); rhNote = got.odd.length ? "Could not place: " + got.odd.join(", ") + "." : bad ? bad + " of the links did not open." : ""; }
       const now = JSON.stringify([R.id, R.rows]);
+      rhSave(); if (now !== was || say) { loadRoster(); loadDone(); role = myRole(); save(); refresh(); } else if (cur() === "roster") refresh();   /* nothing new: leave the page as it is */
       if (say) toast(got.rows.length ? (now === was ? "Nothing new on Raid-Helper." : "Roster loaded from Raid-Helper.") : rhNote); else if (had && now !== was) toast("The roster was updated.");
       return true;
     });
   }).catch(e => {
     if (rh !== R) return false;
-    rhMiss++; rhHold = Math.max(rhHold, Date.now() + Math.min(900000, 60000 * 2 ** rhMiss));
+    rhMiss++; rhHold = Math.max(rhHold, Date.now() + Math.min(120000, 15000 * 2 ** rhMiss));
     rhNote = e.code === 404 ? "Raid-Helper has no event with that link." : "Raid-Helper did not answer. Try again in a minute.";
     if (say) toast(rhNote); if (cur() === "roster") refresh();
     return false;
@@ -2237,9 +2255,11 @@ const signNote = new URLSearchParams(location.search).get("signin");
 if (signNote) { let back = ""; try { back = sessionStorage.getItem("hs-back") || ""; sessionStorage.removeItem("hs-back"); } catch (e) {} history.replaceState(null, "", location.pathname + (back || location.hash)); }
 try { const j = JSON.parse(store.get("hs-rh") || "null"); if (j && Array.isArray(j.ids) && j.ids.length && j.nights && Array.isArray(j.rows)) rh = j; } catch (e) {}
 loadRoster(); loadDone(); role = myRole(); if (!rhLink()) rhRead(); route(); render();
-/* The comp is read again every two minutes while the page is on screen, and when you come back to it. */
-setInterval(() => rhRead(), 120000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && rh && Date.now() / 1000 - rh.at > 60) rhRead(); });
+/* The comp is read again every 30 seconds while the page is on screen, and at once when you come back to it or back online. */
+setInterval(() => rhRead(), 30000);
+window.addEventListener("online", () => { rhHold = 0; rhRead(); });
+window.addEventListener("pageshow", e => { if (e.persisted) rhRead(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && rh && Date.now() / 1000 - rh.at > 5) rhRead(); });
 if (signNote && signNote !== "ok") toast({notmember: "That Discord account is not in the Big Yikes server.", off: "Discord sign-in is not set up yet."}[signNote] || "Sign-in did not finish. Try again.");
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (cur() === "run-sheet") refresh(); });
 addEventListener("appinstalled", () => { installEvt = null; refresh(); });
