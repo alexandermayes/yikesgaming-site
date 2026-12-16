@@ -188,8 +188,7 @@ One source and one folder, so every WoW page shows the same art.
   `node tools/check.mjs` fails when a page names an icon that is not in the folder.
 - **Same thing, same icon**: classes use `classicon_<class>`. Roles: tank `ability_warrior_defensivestance`,
   healer `spell_holy_flashheal`, melee `ability_dualwield`, ranged `ability_marksmanship`. A job keeps one icon
-  on every page (interrupt is `ability_kick`, magic dispel is `spell_holy_dispelmagic`). The full set is in
-  `hyjal/index.html` (`CLSI`, `ROLEI`, `CAP`).
+  on every page (interrupt is `ability_kick`, magic dispel is `spell_holy_dispelmagic`).
 - **Look**: square, hard corners, a 1px outline, shown at 16 to 56px. Round only inside a map token. Icons sit
   beside words and never replace them, so they carry `alt=""`.
 - **Credit**: the art is Blizzard's. Any page that uses it says so and links Wowhead.

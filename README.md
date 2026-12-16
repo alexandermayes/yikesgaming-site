@@ -12,8 +12,8 @@ Website for the Big Yikes guild, served by GitHub Pages.
 | `valheim/index.html` | Valheim join guide (generated): the install command, the quest log, troubleshooting. Mod versions in it are rewritten by the mod-pin workflow. |
 | `valheim/hall/index.html` | Yikesheim Hall of Fame (generated): who is online, Moment of the week, world progress and leaderboards, all from `hq.yikesgaming.com/public/stats.json`. |
 | `404.html` | Branded not-found page (generated). |
-| `hyjal/index.html` | The raid page: strats, assignments and maps for Hyjal Summit, Barrow Deeps and Onyxia's Lair. One self-contained file, not generated, `noindex`. Rules in `hyjal/DESIGN.md`. |
-| `assets/wow/` | Art from the game for the raid page: icons (`node tools/wow-icons.mjs` fetches missing ones), raid markers and room pictures. |
+| `hyjal/index.html` | Sends old links on to the raid section of Big Yikes HQ, `hq.yikesgaming.com/raid/` (guild sign-in). The strats and room pictures live in the private `big-yikes-raid` repo. The page itself is in this repo's history up to `ff67488`. |
+| `assets/wow/` | Art from the game: icons (`node tools/wow-icons.mjs` fetches missing ones) and raid markers. |
 | `bot/` | Big Yikes Bot's About, Terms and Privacy pages, with their own `public-info.css`. Not generated. |
 | `preview/index.html` | Redirect stub to the home page (kept for old links; `noindex`). |
 | `assets/css/brand.css` | Shared design system: colors, type, components. Rules in `DESIGN.md`. Longhouse carries a copy. |
