@@ -36,16 +36,16 @@ The Roster page has a text box that lets a raid lead paste a changed roster and 
 
 ## Sources the content is built on
 
-- Jampanos, "Hyjal Summit COMPLETE Raid Guide" (Dec 12): https://www.youtube.com/watch?v=de8iFcsMWbM and the written guides at https://mobalytics.gg/wow-forever/hyjal-summit-raid. Every positioning map is a redrawn schematic of that guide's pictures.
+- Joardee and Kiwi's Hyjal sheet (version 1.0.3, read Dec 15). It decides the strat, the assignments, the markers and the positions on all 13 Hyjal fights. Every Hyjal map is redrawn from its diagrams.
+- Jampanos, "Hyjal Summit COMPLETE Raid Guide" (Dec 12): https://www.youtube.com/watch?v=de8iFcsMWbM and the written guides at https://mobalytics.gg/wow-forever/hyjal-summit-raid. Kept for what Joardee's sheet leaves open.
+- Method's Hyjal guides (method.gg, read Dec 15) for dispel types. Ten of the 13 fights have one. Elder Minderel's Prismatic Affliction is a poison, a disease and a curse at once; Joardee's sheet has no cure list there.
 - Blizzard hotfixes of Dec 10 and Dec 11. Class tuning was announced for Dec 15 (healing buffs for Holy Paladin, Priest, Resto Shaman): if that changes the healer order, update the scores in `CAP`.
 - Wowhead and Icy Veins Forever tier lists (Dec 10) for the healer and tank order.
 
 ## Known gaps
 
-- The embedded `ROSTER` is still the Dec 10 Raid-Helper comp. Once Longhouse has a comp connected it is only the fallback.
 - The Raid-Helper reading in `raid.py` was checked on Dec 13 against the guild's real Tuesday and Thursday events (Dec 15 and Dec 17): every slot read with the right class, spec, role and team, and every slot carried a Discord id. Raid-Helper can still change its format, so `raid.py` reports any slot it cannot place in the officer panel.
-- Team 1 has no mage or caster druid, and only mages and druids remove curses. Kathris, Elder Minderel and Sylvestris all need decurses.
-- The written guides for Gharalis and Kathris could not be read, so those two fights rest on the video.
+- Both teams are thin on decurses. Only mages and druids remove curses, and Kathris and Sylvestris ask for one per raid group.
 - The warning on Ancient of Decay about Abolish Disease and cleansing totems is inferred from Classic rules, not stated by the guide.
 
 ## App shell (Dec 13)
@@ -117,8 +117,23 @@ The app now holds every raid the guild runs. The raid is the top level: a switch
 
 ## Thursday roster (Dec 15)
 
-The owner chose to keep this sheet's own roster for Thursday Dec 17, since the raid tool at hq.yikesgaming.com/raid/ has no Hyjal or Barrow Deeps bosses yet. `ROSTER` is now the Thursday Raid-Helper comp ("(MAIN) MH & BD ∙ THURS"), read Dec 15 with `raid.py`'s own slot mapping. It has 40 rows: 19 on Team 1, 18 on Team 2 and 3 on the bench. No slot failed to map, and both pinned main tanks are on their teams. Officers can still change the comp before Thursday; the sheet will not follow those changes.
+The owner chose to keep this sheet's own roster for Thursday Dec 17, since the raid tool at hq.yikesgaming.com/raid/ has no Hyjal or Barrow Deeps bosses yet. `ROSTER` is now the Thursday Raid-Helper comp ("(MAIN) MH & BD ∙ THURS"), read Dec 15 with `raid.py`'s own slot mapping. It was read again later that day: 42 rows, 19 on Team 1, 20 on Team 2 and 3 on the bench. A sixth field is the raid group inside the team, 1 to 4. Officers can still change the comp before Thursday. The built-in roster will not follow that; a Raid-Helper link will (next section).
 
 - `WEEK.night` names the night the roster is for. The header and the "Old roster" note read it, so the next swap changes one field instead of two strings.
 - `WEEK.over` is now midnight Pacific after Thursday (Dec 18, 08:00 UTC).
 - `WEEK.id` changed so local roster edits from Tuesday are dropped. `WEEK.prev` lists the earlier id of the same raid week, so bosses marked down on Tuesday still count. Use both the same way for the next swap.
+
+## Joardee's strats, and the roster from Raid-Helper (Dec 15)
+
+The owner asked for Joardee's strats plus the logic of that spreadsheet: read the comp from Raid-Helper and fill the roles.
+
+- **Raid-Helper, without a server.** The Roster page takes one or more event links. The browser reads `https://raid-helper.xyz/api/v4/events/{id}` and `/comps/{id}` itself; both are open to any site and need no key. "Copy the link for raiders" gives `/hyjal/#raid=<id>`, which loads the same comp for whoever opens it. With several nights it shows the next one that is not over (6 hours of grace). It reads again every two minutes while the page is on screen, waits when Raid-Helper says to, and keeps the last roster when it gets no answer.
+- **Groups 1 to 4 are Team 1 and 5 to 8 are Team 2.** Sign-ups without a comp slot go on the bench.
+- **Discord ids are dropped as the reply is read** (`rhRow`). Never store, show or commit them, and never commit a real event id: this repo is public.
+- **Priority of rosters** (`loadRoster`): Longhouse when it is on, then Raid-Helper, then `ROSTER`. Local roster edits belong to one night (`edKey`). Kills belong to the raid week, named by its Tuesday (`killWk`).
+- **Job options.** A job is `[key, label, rule, count, options]`. The comment above `assign()` lists the options: `g` one job each, `pool` who may do it, `opt` left out when nobody fits, `few` fine with fewer, `grp` one per raid group, `even` split class by class, `of` the tank a healer looks after, `mk` raid marker. The marker pictures are the game's own files (UI-RaidTargetingIcon 1 to 8, read from wago.tools because Wowhead has no copy), saved in `/assets/wow/markers/`.
+- **The order for dispels, decurses, cures and kicks is Joardee's.** The rules are shared, so Barrow Deeps uses it too.
+- **All night jobs** (`NIGHT_H`): buffs, curses, Soulstone, Innervate. They show on Home under "Buffs and curses" and at the top of My jobs.
+- **Maps with `auto:1`** place their own labels and crop to what is drawn. Only positions are written by hand, in a 600 by 338 box. A fight with several maps shows one at a time.
+- **Raid lead notes** is a button at the bottom of the Roster page. It shows gaps, loose ends and how each job was picked, on that device only.
+- **Elder Minderel:** the healer at the top keeps Ala'ro up. Ala'ro has a health bar to fill; Minderel is the boss.
