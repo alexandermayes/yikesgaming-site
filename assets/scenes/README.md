@@ -20,6 +20,8 @@ here when it has one.
 | `spot-wide-2400`, `spot-wide-1600` (`.avif`, `.webp`) | 16:9 | The closing ask on the home page: the camp with Beti's seat free |
 | `spot-phone-1050` (`.avif`, `.webp`) | 1050 x 1350 | The same, on phones |
 | `camp-patch.webp`, `camp-bing.webp`, `camp-beti-l.webp`, `camp-beti-r.webp`, `camp-flames.svg` | pieces | The parts `assets/js/camp.js` moves |
+| `spot-patch.webp` | piece | The free seat without its fire or Bing, for `camp.js`. Bing and the flames are the camp's. |
+| `lake-patch.webp`, `lake-boat.webp`, `lake-fore.webp` | pieces | The parts `assets/js/lake.js` moves |
 
 ## How they were made
 
@@ -28,6 +30,9 @@ here when it has one.
 in `tools/scene-kit.mjs`. Everything around the pair is a new drawing. Bing and Beti are not redrawn: their heads, hands, fur and feet
 are cut from the approved master drawing, and only the pose, the seat and the firelight are new. The master is
 private. The script reads it from the brand repo and never changes it.
+
+Run from a worktree, set `BY_HOME` to the big-yikes home folder so the scripts can find the brand repo and
+Playwright, for example `BY_HOME=C:/Users/you/code/big-yikes node tools/camp-scene.mjs out`.
 
 No image generator was used.
 
@@ -52,6 +57,21 @@ The phone picture is the slice from x 1085 to x 2335.
 If you redraw the scene, render the pieces from the same run so they still line up, and check the last frame of the
 animation against the still. `node tools/check.mjs` fails if a piece is missing.
 
+The free seat is the same canvas with Beti gone. `spot-patch` sits where `camp-patch` does (1080, 440, 1300 x 710),
+and `camp.js` puts the camp's Bing and flames over it.
+
+## The lake's moving pieces
+
+The lake is drawn on a 2400 x 1000 canvas. All three pieces cover the same box, left 1240, top 80, 1160 x 790:
+
+| Piece | What it holds |
+|---|---|
+| `lake-patch` | The water, the hall and the far shore with no ship |
+| `lake-boat` | The longship with Bing and Beti in it (drawn at 1.5x for sharpness, transparent around it) |
+| `lake-fore` | The near shore, trees and shade that sit in front of the ship |
+
+`lake.js` rocks the ship about the keel at 1912, 812. The phone picture is the 1000 x 1000 slice from x 1400.
+
 ## The climb's moving pieces
 
 The trail is drawn into the picture. `climb.js` holds the same trail as a list of points (`climb-points.json` from the
@@ -61,4 +81,4 @@ into `climb.js`.
 ## Replacing a scene
 
 Keep the file names and sizes and nothing else needs to change. If the sizes change, update the `width` and
-`height` on the `<img>` tags in `src/pages/index.html` and the crop values under `.camp`, `.climb` and `.seat` in `assets/css/site.css`.
+`height` on the `<img>` tags in `src/pages/index.html` and the crop values under `.camp`, `.climb` and `.seat-scene` in `assets/css/site.css`.

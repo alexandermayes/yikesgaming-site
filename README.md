@@ -21,7 +21,7 @@ Website for the Big Yikes guild, served by GitHub Pages.
 | `preview/index.html` | Redirect stub to the home page (kept for old links; `noindex`). |
 | `assets/css/tokens.css`, `brand.css` | The shared design system: values, then base styles (type, buttons, fields, rows, state words, overlays). Rules in `DESIGN.md`. HQ carries generated copies. |
 | `assets/css/site.css`, `valheim.css` | Website-only layout, and the parts only the Valheim pages use. |
-| `assets/js/site.js` | Reveals, copy buttons, the phone menu, the photo reel. `camp.js` plays the home scene once. `season.js` sets the seasonal theme; `progress.js` draws world progress. |
+| `assets/js/site.js` | Reveals, photo wipes, copy buttons, the phone menu, the photo reel. `camp.js` lights the two home campfires, `lake.js` rocks the longship. `season.js` sets the seasonal theme; `progress.js` draws world progress. |
 | `assets/scenes/` | The illustrations (the camp, the climb, the lake and the free seat) and the pieces the animations move. Its `README.md` says how they were made. `tools/camp-scene.mjs` and `tools/climb-scene.mjs` draw them. |
 | `assets/gallery/` | Guild raid photos shown on the home page, listed in `years` in `content/guild.json`. Zev approved the three there now on December 17, 2026, with the character names left readable. |
 | `assets/fonts/` | Archivo and Source Sans 3, served from here (both under the Open Font License; the licences sit beside them). |
