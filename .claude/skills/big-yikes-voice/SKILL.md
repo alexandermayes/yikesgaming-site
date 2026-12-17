@@ -103,7 +103,7 @@ Lengths are targets. A clear long sentence beats a clipped one.
 | Piece | How to write it | Example |
 | --- | --- | --- |
 | Heading | What this is. 2 to 6 words, no full stop. | Raid nights |
-| Line under a heading | Something the heading didn't say, or nothing | Tuesday and Thursday, 7 to 11pm PST, in two teams of 20. |
+| Line under a heading | Something the heading didn't say, or nothing | Tuesday, Thursday and Sunday, 7 to 11pm PST, in two teams of 20. |
 | Button | Verb and object, 2 to 4 words. It says what will happen. | Publish this boss |
 | Link | Where it goes, readable on its own | See our logs |
 | Step | The exact clicks, under 20 words | In Steam, right-click Valheim, choose Manage, then Browse local files. |
