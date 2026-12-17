@@ -12,8 +12,12 @@
   };
   // The walkers: picture size, and where their feet are in it.
   var BING = { src: 'climb-bing.webp', w: 700, h: 880, x: 330, y: 838 }, BETI = { src: 'climb-beti.webp', w: 770, h: 960, x: 335, y: 872 };
-  var down = rows.map(function (r) { return r.getAttribute('data-state') === 'Down'; }), last = down.lastIndexOf(true);
-  var counter = document.querySelector('[data-climb-count]'), total = down.filter(Boolean).length;
+  var down, last, total, counter = document.querySelector('[data-climb-count]');
+  function read() {
+    rows = Array.prototype.slice.call(document.querySelectorAll('#bosses li'));
+    down = rows.map(function (r) { return r.getAttribute('data-state') === 'Down'; }); last = down.lastIndexOf(true); total = down.filter(Boolean).length;
+  }
+  read();
   var small = window.matchMedia('(max-width: 700px)'), played = false, now = null;
 
   function el(name, attrs, parent) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
@@ -137,8 +141,19 @@
     settle();
   }
 
-  build();
+  // Pointing at a boss in the list nudges its torch.
+  function point() {
+    if (moves) rows.forEach(function (r, i) {
+      r.addEventListener('pointerenter', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        tween(now.torches[i].post, turn, [0, [9, 0.1], [-7, 0.14], [0, 0.2]]);
+      });
+    });
+  }
+  build(); point();
   small.addEventListener('change', build);
+  // Newer logs from HQ replaced the list (raids.js): climb to where the raid is now.
+  document.addEventListener('by:bosses', function () { read(); build(); point(); });
   if (!moves || !('IntersectionObserver' in window)) return;
   if (site.ambient) site.ambient(box);
   // It plays the first time most of the picture is on screen. A reader who lands past it finds it already done.
@@ -148,11 +163,4 @@
     try { now.play(); } catch (e) { now.settle(); }
   }, { threshold: 0.45 });
   io.observe(box);
-  // Pointing at a boss in the list nudges its torch.
-  rows.forEach(function (r, i) {
-    r.addEventListener('pointerenter', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      tween(now.torches[i].post, turn, [0, [9, 0.1], [-7, 0.14], [0, 0.2]]);
-    });
-  });
 })();

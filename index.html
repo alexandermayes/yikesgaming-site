@@ -26,14 +26,15 @@
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/archivo-wide-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/js/season.js?v=5.2"></script>
-<link rel="stylesheet" href="/assets/css/tokens.css?v=5.2">
-<link rel="stylesheet" href="/assets/css/brand.css?v=5.2">
-<link rel="stylesheet" href="/assets/css/site.css?v=5.2">
+<script src="/assets/js/season.js?v=5.3"></script>
+<link rel="stylesheet" href="/assets/css/tokens.css?v=5.3">
+<link rel="stylesheet" href="/assets/css/brand.css?v=5.3">
+<link rel="stylesheet" href="/assets/css/site.css?v=5.3">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous" defer></script>
-<script src="/assets/js/site.js?v=5.2" defer></script>
-<script src="/assets/js/camp.js?v=5.2" defer></script>
-<script src="/assets/js/climb.js?v=5.2" defer></script>
+<script src="/assets/js/site.js?v=5.3" defer></script>
+<script src="/assets/js/camp.js?v=5.3" defer></script>
+<script src="/assets/js/climb.js?v=5.3" defer></script>
+<script src="/assets/js/raids.js?v=5.3" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -63,7 +64,7 @@
         <p class="hero-live"><span><b data-members>~400</b> guildies in Discord</span><span class="live" id="hero-live" data-off><span class="dot"></span><span><b id="n-online"></b> online now</span></span></p>
       </div>
     </div>
-    <div class="camp" data-camp="5.2">
+    <div class="camp" data-camp="5.3">
       <div class="camp-stage">
         <picture>
           <source media="(max-width: 700px)" type="image/avif" srcset="/assets/scenes/camp-phone-1050.avif">
@@ -77,7 +78,7 @@
     </div>
   </section>
 
-  <section class="climb" id="progress" aria-labelledby="progress-title">
+  <section class="climb" id="progress" data-raid="Hyjal Summit" aria-labelledby="progress-title">
     <div class="climb-scene" data-climb>
       <picture>
         <source media="(max-width: 700px)" type="image/avif" srcset="/assets/scenes/climb-tall-1000.avif">
@@ -89,8 +90,8 @@
     </div>
     <div class="wrap climb-copy">
       <div class="inner">
-        <h2 id="progress-title">Hyjal Summit: <span class="count"><span data-climb-count>4</span> of 13</span> down</h2>
-        <p class="lead">We're closest to killing Kathris the Haunted, with a best pull of 17%. This is from our logs on December 15.</p>
+        <h2 id="progress-title">Hyjal Summit: <span class="count"><span data-climb-count>4</span> of <span data-raid-total>13</span></span> down</h2>
+        <p class="lead" id="progress-lead">We're closest to killing Kathris the Haunted, with a best pull of 17%. This is from our logs on December 15.</p>
         <a class="more" href="https://forever.warcraftlogs.com/guild/id/841572">See our logs<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a>
       </div>
     </div>
@@ -117,15 +118,15 @@
     <div class="wrap split">
       <div class="band-head">
         <h2 id="openings-title">Look up your class</h2>
-        <p class="lead">See which specs raided with us on December 15 and which ones we didn't have.</p>
+        <p class="lead">See which specs raided with us on <span data-raid-night>December 15</span> and which ones we didn't have.</p>
       </div>
       <div class="stack" data-rise>
         <div id="spots"></div>
         <div class="classes" data-classes>
           <ul>
             <li data-all>
-              <h3>20 raiders on December 15</h3>
-              <dl><div><dt>Tanks</dt><dd>2</dd></div><div><dt>Healers</dt><dd>4</dd></div><div><dt>Damage</dt><dd>14</dd></div></dl>
+              <h3><span data-raid-size>20</span> raiders on <span data-raid-night>December 15</span></h3>
+              <dl><div><dt>Tanks</dt><dd data-raid-tanks>2</dd></div><div><dt>Healers</dt><dd data-raid-healers>4</dd></div><div><dt>Damage</dt><dd data-raid-damage>14</dd></div></dl>
             </li>
             <li data-class="Druid">
               <h3><img src="/assets/wow/icons/classicon_druid.jpg" alt="" width="56" height="56" loading="lazy">Druid</h3>
@@ -187,7 +188,7 @@
     </div>
     <div class="reel years" data-reel role="region" aria-label="The guild's history, newest first" tabindex="0">
       <ol>
-        <li><p class="when">Now</p><div class="next-photo"><img src="/assets/scenes/climb-beti.webp" alt="" width="449" height="560" loading="lazy" decoding="async"><img src="/assets/scenes/climb-bing.webp" alt="" width="445" height="560" loading="lazy" decoding="async"></div><div class="cap"><h3>Hyjal Summit, 4 of 13</h3><p>WoW Forever, two teams of 20. Photo goes here once we clear it.</p></div></li>
+        <li><p class="when">Now</p><div class="next-photo"><img src="/assets/scenes/climb-beti.webp" alt="" width="449" height="560" loading="lazy" decoding="async"><img src="/assets/scenes/climb-bing.webp" alt="" width="445" height="560" loading="lazy" decoding="async"></div><div class="cap"><h3>Hyjal Summit, <span data-raid-down>4</span> of <span data-raid-total>13</span></h3><p>WoW Forever, two teams of 20. Photo goes here once we clear it.</p></div></li>
         <li><p class="when">February 2026</p><img src="/assets/gallery/throne-960.jpg" srcset="/assets/gallery/throne-960.jpg 960w, /assets/gallery/throne-1920.jpg 1920w" sizes="(max-width: 700px) 780px, 1500px" alt="The raid group in Throne of Thunder, with a 13 of 13 Heroic banner under them." width="1920" height="540" loading="lazy" decoding="async"><div class="cap"><h3>Throne of Thunder, 13 of 13 Heroic</h3><p>Mists of Pandaria Classic, 25 players.</p></div></li>
         <li><p class="when">October 2025</p><img src="/assets/gallery/naxx-960.jpg" srcset="/assets/gallery/naxx-960.jpg 960w, /assets/gallery/naxx-1920.jpg 1920w" sizes="(max-width: 700px) 780px, 1500px" alt="The raid on the steps of Naxxramas, with a 15 of 15 Naxxramas banner under them." width="1920" height="540" loading="lazy" decoding="async"><div class="cap"><h3>Naxxramas, 15 of 15 in one night</h3><p>Classic Anniversary, 40 players.</p></div></li>
         <li><p class="when">March 2023</p><img src="/assets/gallery/ulduar-960.jpg" srcset="/assets/gallery/ulduar-960.jpg 960w, /assets/gallery/ulduar-1920.jpg 1920w" sizes="(max-width: 700px) 780px, 1500px" alt="The raid lined up in Ulduar in front of the last boss." width="1920" height="539" loading="lazy" decoding="async"><div class="cap"><h3>Ulduar</h3><p>Wrath of the Lich King Classic.</p></div></li>
@@ -286,8 +287,8 @@
   </div>
 </footer>
 <script>
-// Live numbers from Big Yikes HQ: Discord counts, the Valheim server, and this week's open raid spots when HQ sends
-// them. The page is complete without them, so a failed request changes nothing.
+// Live numbers from Big Yikes HQ: Discord counts, the Valheim server, raid progress (raids.js), and this week's open raid
+// spots when HQ sends them. The page is complete without them, so a failed request changes nothing.
 document.addEventListener('DOMContentLoaded', function () {
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ago = function (t) { var h = Math.round((Date.now() / 1000 - t) / 3600); return h < 1 ? 'in the last hour' : h < 24 ? h + (h === 1 ? ' hour ago' : ' hours ago') : Math.round(h / 24) + (h < 36 ? ' day ago' : ' days ago'); };
@@ -302,6 +303,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!d.online) line.querySelector('.dot').classList.add('off');
       line.hidden = false;
     }
+    if (d.wow && d.wow.progress && window.BYRaids) BYRaids.progress(d.wow.progress);
     var needs = d.wow && d.wow.needs;
     if (needs && Array.isArray(needs.top)) {
       var rows = needs.top.filter(function (t) { return t && t.count > 0 && t.spec; });

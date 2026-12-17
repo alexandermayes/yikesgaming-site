@@ -27,6 +27,7 @@
 <script src="/assets/js/site.js?v={{site.assetVersion}}" defer></script>
 <script src="/assets/js/camp.js?v={{site.assetVersion}}" defer></script>
 <script src="/assets/js/climb.js?v={{site.assetVersion}}" defer></script>
+<script src="/assets/js/raids.js?v={{site.assetVersion}}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -59,7 +60,7 @@
     </div>
   </section>
 
-  <section class="climb" id="progress" aria-labelledby="progress-title">
+  <section class="climb" id="progress" data-raid="{{guild.raidNow}}" aria-labelledby="progress-title">
     <div class="climb-scene" data-climb>
       <picture>
         <source media="(max-width: 700px)" type="image/avif" srcset="/assets/scenes/climb-tall-1000.avif">
@@ -71,8 +72,8 @@
     </div>
     <div class="wrap climb-copy">
       <div class="inner">
-        <h2 id="progress-title">{{guild.raidNow}}: <span class="count"><span data-climb-count>{{guild.raidDown}}</span> of {{guild.raidTotal}}</span> down</h2>
-        <p class="lead"><!--@if guild.raidClose-->We're closest to killing {{guild.raidClose}}, with a best pull of {{guild.raidClosePct}}. <!--@end-->This is from our logs on {{guild.logsDate}}.</p>
+        <h2 id="progress-title">{{guild.raidNow}}: <span class="count"><span data-climb-count>{{guild.raidDown}}</span> of <span data-raid-total>{{guild.raidTotal}}</span></span> down</h2>
+        <p class="lead" id="progress-lead"><!--@if guild.raidClose-->We're closest to killing {{guild.raidClose}}, with a best pull of {{guild.raidClosePct}}. <!--@end-->This is from our logs on {{guild.logsDate}}.</p>
         <a class="more" href="{{guild.logsUrl}}">See our logs<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a>
       </div>
     </div>
@@ -87,7 +88,7 @@
     <div class="wrap split">
       <div class="band-head">
         <h2 id="openings-title">Look up your class</h2>
-        <p class="lead">See which specs raided with us on {{guild.logsDate}} and which ones we didn't have.</p>
+        <p class="lead">See which specs raided with us on <span data-raid-night>{{guild.logsDate}}</span> and which ones we didn't have.</p>
       </div>
       <div class="stack" data-rise>
         <div id="spots"><!--@if guild.openings-->
@@ -99,8 +100,8 @@
         <div class="classes" data-classes>
           <ul>
             <li data-all>
-              <h3>{{guild.raidSizeThen}} raiders on {{guild.logsDate}}</h3>
-              <dl><div><dt>Tanks</dt><dd>{{guild.raidTanks}}</dd></div><div><dt>Healers</dt><dd>{{guild.raidHealers}}</dd></div><div><dt>Damage</dt><dd>{{guild.raidDamage}}</dd></div></dl>
+              <h3><span data-raid-size>{{guild.raidSizeThen}}</span> raiders on <span data-raid-night>{{guild.logsDate}}</span></h3>
+              <dl><div><dt>Tanks</dt><dd data-raid-tanks>{{guild.raidTanks}}</dd></div><div><dt>Healers</dt><dd data-raid-healers>{{guild.raidHealers}}</dd></div><div><dt>Damage</dt><dd data-raid-damage>{{guild.raidDamage}}</dd></div></dl>
             </li><!--@each guild.raidClasses-->
             <li data-class="{{item.name}}">
               <h3><img src="/assets/wow/icons/{{item.icon}}.jpg" alt="" width="56" height="56" loading="lazy">{{item.name}}</h3>
@@ -130,7 +131,7 @@
     </div>
     <div class="reel years" data-reel role="region" aria-label="The guild's history, newest first" tabindex="0">
       <ol>
-        <li><p class="when">Now</p><div class="next-photo"><img src="/assets/scenes/climb-beti.webp" alt="" width="449" height="560" loading="lazy" decoding="async"><img src="/assets/scenes/climb-bing.webp" alt="" width="445" height="560" loading="lazy" decoding="async"></div><div class="cap"><h3>{{guild.raidNow}}, {{guild.raidDown}} of {{guild.raidTotal}}</h3><p>{{guild.mainGame}}, {{guild.raidTeams}}. Photo goes here once we clear it.</p></div></li><!--@each guild.years-->
+        <li><p class="when">Now</p><div class="next-photo"><img src="/assets/scenes/climb-beti.webp" alt="" width="449" height="560" loading="lazy" decoding="async"><img src="/assets/scenes/climb-bing.webp" alt="" width="445" height="560" loading="lazy" decoding="async"></div><div class="cap"><h3>{{guild.raidNow}}, <span data-raid-down>{{guild.raidDown}}</span> of <span data-raid-total>{{guild.raidTotal}}</span></h3><p>{{guild.mainGame}}, {{guild.raidTeams}}. Photo goes here once we clear it.</p></div></li><!--@each guild.years-->
         <li><p class="when">{{item.when}}</p><!--@item.file--><img src="/assets/gallery/{{item.file}}-960.jpg" srcset="/assets/gallery/{{item.file}}-960.jpg 960w, /assets/gallery/{{item.file}}-1920.jpg 1920w" sizes="(max-width: 700px) 780px, 1500px" alt="{{item.alt}}" width="{{item.w}}" height="{{item.h}}" loading="lazy" decoding="async"><!--@/item--><div class="cap"><h3>{{item.title}}</h3><p>{{item.text}}</p></div></li><!--@end-->
       </ol>
     </div>
@@ -223,8 +224,8 @@
 
 <!--@include footer-->
 <script>
-// Live numbers from Big Yikes HQ: Discord counts, the Valheim server, and this week's open raid spots when HQ sends
-// them. The page is complete without them, so a failed request changes nothing.
+// Live numbers from Big Yikes HQ: Discord counts, the Valheim server, raid progress (raids.js), and this week's open raid
+// spots when HQ sends them. The page is complete without them, so a failed request changes nothing.
 document.addEventListener('DOMContentLoaded', function () {
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ago = function (t) { var h = Math.round((Date.now() / 1000 - t) / 3600); return h < 1 ? 'in the last hour' : h < 24 ? h + (h === 1 ? ' hour ago' : ' hours ago') : Math.round(h / 24) + (h < 36 ? ' day ago' : ' days ago'); };
@@ -239,6 +240,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!d.online) line.querySelector('.dot').classList.add('off');
       line.hidden = false;
     }
+    if (d.wow && d.wow.progress && window.BYRaids) BYRaids.progress(d.wow.progress);
     var needs = d.wow && d.wow.needs;
     if (needs && Array.isArray(needs.top)) {
       var rows = needs.top.filter(function (t) { return t && t.count > 0 && t.spec; });

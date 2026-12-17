@@ -23,12 +23,13 @@
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/archivo-wide-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/js/season.js?v=5.2"></script>
-<link rel="stylesheet" href="/assets/css/tokens.css?v=5.2">
-<link rel="stylesheet" href="/assets/css/brand.css?v=5.2">
-<link rel="stylesheet" href="/assets/css/site.css?v=5.2">
+<script src="/assets/js/season.js?v=5.3"></script>
+<link rel="stylesheet" href="/assets/css/tokens.css?v=5.3">
+<link rel="stylesheet" href="/assets/css/brand.css?v=5.3">
+<link rel="stylesheet" href="/assets/css/site.css?v=5.3">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous" defer></script>
-<script src="/assets/js/site.js?v=5.2" defer></script>
+<script src="/assets/js/site.js?v=5.3" defer></script>
+<script src="/assets/js/raids.js?v=5.3" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -70,12 +71,13 @@
       </div>
       <div class="stack">
         <table class="table nights">
-          <thead><tr><th scope="col">Night</th><th scope="col">Time</th><th scope="col">Who</th><th scope="col">Raid</th></tr></thead>
+          <thead><tr><th scope="col">Night</th><th scope="col">Time</th><th scope="col">Raid</th></tr></thead>
           <tbody>
-            <tr data-rise><th scope="row">Tuesday</th><td>7 to 11pm PST</td><td>Both teams</td><td>Hyjal Summit</td></tr>
-            <tr data-rise><th scope="row">Thursday</th><td>7 to 11pm PST</td><td>Both teams</td><td>Hyjal Summit</td></tr>
+            <tr data-rise><th scope="row">Tuesday</th><td>7 to 11pm PST</td><td>Hyjal Summit</td></tr>
+            <tr data-rise><th scope="row">Thursday</th><td>7 to 11pm PST</td><td>Hyjal Summit</td></tr>
           </tbody>
         </table>
+        <p class="hint" id="nights-from" hidden>These are the next raids on our Raid-Helper signups.</p>
         <div class="stack" style="gap:var(--s3)" data-rise>
           <h3>Each team brings</h3>
           <ul class="roles">
@@ -137,5 +139,12 @@
     <p class="credit">WoW icons &copy; Blizzard Entertainment, from <a href="https://www.wowhead.com/forever">Wowhead</a>. Valheim icons &copy; Iron Gate AB, from the <a href="https://valheim.fandom.com/wiki/Valheim_Wiki">Valheim Wiki</a>. Big Yikes is a fan site and isn't affiliated with either company.</p>
   </div>
 </footer>
+<script>
+// The next raid nights, from Raid-Helper through Big Yikes HQ. Without them the table keeps the usual week.
+document.addEventListener('DOMContentLoaded', function () {
+  fetch('https://hq.yikesgaming.com/public/stats.json', { cache: 'no-store' }).then(function (r) { return r.json(); })
+    .then(function (d) { if (d.wow && window.BYRaids) BYRaids.nights(d.wow.nights); }).catch(function () {});
+});
+</script>
 </body>
 </html>
