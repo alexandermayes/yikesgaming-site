@@ -30,7 +30,7 @@ Website for the Big Yikes guild, served by GitHub Pages.
 | `assets/img/`, `assets/brand/`, `assets/valheim/` | Favicon, home-screen icon, link-preview images; the logo and stickers; Valheim item icons (credits in `CREDITS.txt`). |
 | `tools/bump-mods.ps1`, `tools/build-modpack.ps1`, `.github/workflows/mods.yml` | The hourly mod-pin check: newer Thunderstore releases rewrite the installer, the page source and the zip, rebuild the pages, and commit. |
 | `tools/render.ps1`, `tools/og-*.html` | Sources for the link-preview images. Re-render with `pwsh tools/render.ps1`. |
-| `tools/voice-check.py` | Voice check for copy. `--rules` runs offline. |
+| `tools/voice-check.py` | Voice check for copy. `--rules` runs offline and catches the habits that make copy read as AI-written. |
 | `.claude/skills/big-yikes-design/`, `big-yikes-voice/` | Claude Code skills that keep new pages in the design system and the guild's voice. |
 | `install`, `uninstall` | Short-URL copies of `valheim/install.ps1` and `valheim/uninstall.ps1` (so the command is `irm https://yikesgaming.com/install \| iex`). Copy them again whenever you edit the .ps1 files by hand; the mod-pin workflow re-copies them on every bump and fails its run if they drift. |
 | `CNAME` | Tells GitHub Pages to serve this site at `yikesgaming.com`. |

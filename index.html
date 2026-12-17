@@ -6,16 +6,16 @@
 <link rel="canonical" href="https://yikesgaming.com/">
 <title>Big Yikes: a Horde raiding guild on WoW Forever</title>
 <!-- Home page. Its job is recruiting: the main action is joining the guild. Order: the camp and the invitation, raid
-     progress as a climb, what do you play, the guild's history with its photos, what else we do, how joining works, the
-     free seat by the fire. Every fact comes from content/guild.json or the public feed of Big Yikes HQ. See DESIGN.md. -->
-<meta name="description" content="Big Yikes has raided together since 2019. Horde on WoW Forever, two teams of 20, Tuesday and Thursday, 7 to 11pm PST. We're recruiting.">
+     progress as a climb, the class lookup, the guild's history with its photos, what else we do, how to join, and one
+     last invitation. Every fact comes from content/guild.json or the public feed of Big Yikes HQ. See DESIGN.md. -->
+<meta name="description" content="Big Yikes is a Horde guild on WoW Forever, and we're recruiting. We've raided together since 2019 and run two teams of 20 on Tuesday and Thursday, 7 to 11pm PST.">
 <meta name="theme-color" content="#090908">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Big Yikes">
-<meta property="og:title" content="Big Yikes: raiding together since 2019">
-<meta property="og:description" content="Horde on WoW Forever. Tuesday and Thursday, 7 to 11pm PST. We're recruiting.">
+<meta property="og:title" content="Big Yikes: a Horde raiding guild on WoW Forever">
+<meta property="og:description" content="We're recruiting for Hyjal Summit. We raid on Tuesday and Thursday, 7 to 11pm PST.">
 <meta property="og:url" content="https://yikesgaming.com/">
-<meta property="og:image" content="https://yikesgaming.com/assets/img/og-home-v4.png">
+<meta property="og:image" content="https://yikesgaming.com/assets/img/og-home-v5.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Bing and Beti by a campfire. Big Yikes: raiding together since 2019.">
@@ -26,14 +26,14 @@
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/archivo-wide-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/js/season.js?v=5.1"></script>
-<link rel="stylesheet" href="/assets/css/tokens.css?v=5.1">
-<link rel="stylesheet" href="/assets/css/brand.css?v=5.1">
-<link rel="stylesheet" href="/assets/css/site.css?v=5.1">
+<script src="/assets/js/season.js?v=5.2"></script>
+<link rel="stylesheet" href="/assets/css/tokens.css?v=5.2">
+<link rel="stylesheet" href="/assets/css/brand.css?v=5.2">
+<link rel="stylesheet" href="/assets/css/site.css?v=5.2">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous" defer></script>
-<script src="/assets/js/site.js?v=5.1" defer></script>
-<script src="/assets/js/camp.js?v=5.1" defer></script>
-<script src="/assets/js/climb.js?v=5.1" defer></script>
+<script src="/assets/js/site.js?v=5.2" defer></script>
+<script src="/assets/js/camp.js?v=5.2" defer></script>
+<script src="/assets/js/climb.js?v=5.2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -54,23 +54,23 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-copy">
       <div class="inner">
-        <h1 id="hero-title">Raiding together since 2019.</h1>
-        <p class="lead">Big Yikes is a Horde guild on WoW Forever, recruiting raiders for Hyjal Summit. Two teams of 20, Tuesday and Thursday, 7 to 11pm PST.</p>
+        <h1 id="hero-title">Raid Hyjal Summit with us</h1>
+        <p class="lead">Big Yikes is a Horde guild on WoW Forever, and we're recruiting. We've raided together since 2019 and run two teams of 20 on Tuesday and Thursday, 7 to 11pm PST.</p>
         <div class="actions">
           <a class="btn" href="https://discord.gg/bigyikes" data-main-cta><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0-2 0m6 0a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833-1.667 3.5-3c.667-1.667.5-5.833-1.5-11.5c-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.9 11.9 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5c-2 5.667-2.167 9.833-1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2-2 2-3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></svg>Join the guild</a>
-          <a class="btn text" href="#openings">Who we're recruiting</a>
+          <a class="btn text" href="#openings">Look up your class</a>
         </div>
         <p class="hero-live"><span><b data-members>~400</b> guildies in Discord</span><span class="live" id="hero-live" data-off><span class="dot"></span><span><b id="n-online"></b> online now</span></span></p>
       </div>
     </div>
-    <div class="camp" data-camp="5.1">
+    <div class="camp" data-camp="5.2">
       <div class="camp-stage">
         <picture>
           <source media="(max-width: 700px)" type="image/avif" srcset="/assets/scenes/camp-phone-1050.avif">
           <source media="(max-width: 700px)" type="image/webp" srcset="/assets/scenes/camp-phone-1050.webp">
           <source type="image/avif" srcset="/assets/scenes/camp-wide-1600.avif 1600w, /assets/scenes/camp-wide-2400.avif 2400w" sizes="100vw">
           <source type="image/webp" srcset="/assets/scenes/camp-wide-1600.webp 1600w, /assets/scenes/camp-wide-2400.webp 2400w" sizes="100vw">
-          <img class="camp-still" src="/assets/scenes/camp-wide-1600.webp" alt="Bing the bigfoot sits by a campfire at night, wincing at the marshmallow burning on his stick. Beti the yeti throws her claws up beside him. A signpost by the fire keeps a tally." width="2400" height="1350" fetchpriority="high" decoding="async">
+          <img class="camp-still" src="/assets/scenes/camp-wide-1600.webp" alt="Bing the bigfoot and Beti the yeti at a campfire at night. Bing's marshmallow is on fire." width="2400" height="1350" fetchpriority="high" decoding="async">
         </picture>
         <div class="camp-live" aria-hidden="true"></div>
       </div>
@@ -84,13 +84,13 @@
         <source media="(max-width: 700px)" type="image/webp" srcset="/assets/scenes/climb-tall-1000.webp">
         <source type="image/avif" srcset="/assets/scenes/climb-wide-1600.avif 1600w, /assets/scenes/climb-wide-2400.avif 2400w" sizes="100vw">
         <source type="image/webp" srcset="/assets/scenes/climb-wide-1600.webp 1600w, /assets/scenes/climb-wide-2400.webp 2400w" sizes="100vw">
-        <img src="/assets/scenes/climb-wide-1600.webp" alt="A trail winds from a camp in the pines up to a snowy summit, with one torch for each boss." width="2400" height="1300" loading="lazy" decoding="async">
+        <img src="/assets/scenes/climb-wide-1600.webp" alt="A mountain trail with one torch for each boss, from a camp at the bottom to the summit." width="2400" height="1300" loading="lazy" decoding="async">
       </picture>
     </div>
     <div class="wrap climb-copy">
       <div class="inner">
-        <h2 id="progress-title">Hyjal Summit: <span class="count"><span data-climb-count>4</span> of 13</span> down.</h2>
-        <p class="lead">Straight from our logs on December 15. Kathris the Haunted is the closest to falling next: our best pull got it to 17%.</p>
+        <h2 id="progress-title">Hyjal Summit: <span class="count"><span data-climb-count>4</span> of 13</span> down</h2>
+        <p class="lead">We're closest to killing Kathris the Haunted, with a best pull of 17%. This is from our logs on December 15.</p>
         <a class="more" href="https://forever.warcraftlogs.com/guild/id/841572">See our logs<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a>
       </div>
     </div>
@@ -102,13 +102,13 @@
         <li data-state="In progress"><b>Kathris the Haunted</b><span><span class="how">In progress</span> <small>Best pull, 17% left</small></span></li>
         <li data-state="Down"><b>Ancient of Decay</b><span><span class="how">Down</span> <small>December 15</small></span></li>
         <li data-state="In progress"><b>Time-Lost Battalion</b><span><span class="how">In progress</span> <small>Best pull, 51% left</small></span></li>
-        <li data-state="Ahead"><b>Sylvestris Dusksong</b><span><span class="how">Ahead</span></span></li>
-        <li data-state="Ahead"><b>Anara Chillwind</b><span><span class="how">Ahead</span></span></li>
-        <li data-state="Ahead"><b>Elder Minderel</b><span><span class="how">Ahead</span></span></li>
-        <li data-state="Ahead"><b>Tracker Stillwind</b><span><span class="how">Ahead</span></span></li>
-        <li data-state="Ahead"><b>Council of Thorns</b><span><span class="how">Ahead</span></span></li>
-        <li data-state="Ahead"><b>Nythus the Dreambound</b><span><span class="how">Ahead</span></span></li>
-        <li data-state="Ahead"><b>The Wild King</b><span><span class="how">Ahead</span></span></li>
+        <li data-state="Not yet"><b>Sylvestris Dusksong</b><span><span class="how">Not yet</span></span></li>
+        <li data-state="Not yet"><b>Anara Chillwind</b><span><span class="how">Not yet</span></span></li>
+        <li data-state="Not yet"><b>Elder Minderel</b><span><span class="how">Not yet</span></span></li>
+        <li data-state="Not yet"><b>Tracker Stillwind</b><span><span class="how">Not yet</span></span></li>
+        <li data-state="Not yet"><b>Council of Thorns</b><span><span class="how">Not yet</span></span></li>
+        <li data-state="Not yet"><b>Nythus the Dreambound</b><span><span class="how">Not yet</span></span></li>
+        <li data-state="Not yet"><b>The Wild King</b><span><span class="how">Not yet</span></span></li>
       </ol>
     </div>
   </section>
@@ -116,56 +116,56 @@
   <section class="band" id="openings" aria-labelledby="openings-title">
     <div class="wrap split">
       <div class="band-head">
-        <h2 id="openings-title">What do you play?</h2>
-        <p class="lead">Pick your class and see who we had on December 15. If your spec wasn't there, that's a good reason to say hello.</p>
+        <h2 id="openings-title">Look up your class</h2>
+        <p class="lead">See which specs raided with us on December 15 and which ones we didn't have.</p>
       </div>
       <div class="stack" data-rise>
         <div id="spots"></div>
         <div class="classes" data-classes>
           <ul>
             <li data-all>
-              <h3>20 raiders that night</h3>
+              <h3>20 raiders on December 15</h3>
               <dl><div><dt>Tanks</dt><dd>2</dd></div><div><dt>Healers</dt><dd>4</dd></div><div><dt>Damage</dt><dd>14</dd></div></dl>
             </li>
             <li data-class="Druid">
               <h3><img src="/assets/wow/icons/classicon_druid.jpg" alt="" width="56" height="56" loading="lazy">Druid</h3>
-              <dl><div><dt>In that raid</dt><dd>1 Feral and 1 Guardian</dd></div><div><dt>Not in it</dt><dd>Balance and Restoration</dd></div></dl>
+              <dl><div><dt>We had</dt><dd>1 Feral and 1 Guardian</dd></div><div><dt>Missing</dt><dd>Balance and Restoration</dd></div></dl>
             </li>
             <li data-class="Hunter">
               <h3><img src="/assets/wow/icons/classicon_hunter.jpg" alt="" width="56" height="56" loading="lazy">Hunter</h3>
-              <dl><div><dt>In that raid</dt><dd>1 Beast Mastery</dd></div><div><dt>Not in it</dt><dd>Marksmanship and Survival</dd></div></dl>
+              <dl><div><dt>We had</dt><dd>1 Beast Mastery</dd></div><div><dt>Missing</dt><dd>Marksmanship and Survival</dd></div></dl>
             </li>
             <li data-class="Mage">
               <h3><img src="/assets/wow/icons/classicon_mage.jpg" alt="" width="56" height="56" loading="lazy">Mage</h3>
-              <dl><div><dt>In that raid</dt><dd>1 Fire</dd></div><div><dt>Not in it</dt><dd>Arcane and Frost</dd></div></dl>
+              <dl><div><dt>We had</dt><dd>1 Fire</dd></div><div><dt>Missing</dt><dd>Arcane and Frost</dd></div></dl>
             </li>
             <li data-class="Paladin">
               <h3><img src="/assets/wow/icons/classicon_paladin.jpg" alt="" width="56" height="56" loading="lazy">Paladin</h3>
-              <dl><div><dt>In that raid</dt><dd>1 Holy</dd></div><div><dt>Not in it</dt><dd>Protection and Retribution</dd></div></dl>
+              <dl><div><dt>We had</dt><dd>1 Holy</dd></div><div><dt>Missing</dt><dd>Protection and Retribution</dd></div></dl>
             </li>
             <li data-class="Priest">
               <h3><img src="/assets/wow/icons/classicon_priest.jpg" alt="" width="56" height="56" loading="lazy">Priest</h3>
-              <dl><div><dt>In that raid</dt><dd>2 Holy</dd></div><div><dt>Not in it</dt><dd>Discipline and Shadow</dd></div></dl>
+              <dl><div><dt>We had</dt><dd>2 Holy</dd></div><div><dt>Missing</dt><dd>Discipline and Shadow</dd></div></dl>
             </li>
             <li data-class="Rogue">
               <h3><img src="/assets/wow/icons/classicon_rogue.jpg" alt="" width="56" height="56" loading="lazy">Rogue</h3>
-              <dl><div><dt>In that raid</dt><dd>2 Combat and 3 Subtlety</dd></div><div><dt>Not in it</dt><dd>Assassination</dd></div></dl>
+              <dl><div><dt>We had</dt><dd>2 Combat and 3 Subtlety</dd></div><div><dt>Missing</dt><dd>Assassination</dd></div></dl>
             </li>
             <li data-class="Shaman">
               <h3><img src="/assets/wow/icons/classicon_shaman.jpg" alt="" width="56" height="56" loading="lazy">Shaman</h3>
-              <dl><div><dt>In that raid</dt><dd>1 Elemental, 2 Enhancement and 1 Restoration</dd></div><div><dt>Not in it</dt><dd>Every spec was there</dd></div></dl>
+              <dl><div><dt>We had</dt><dd>1 Elemental, 2 Enhancement and 1 Restoration</dd></div><div><dt>Missing</dt><dd>None</dd></div></dl>
             </li>
             <li data-class="Warlock">
               <h3><img src="/assets/wow/icons/classicon_warlock.jpg" alt="" width="56" height="56" loading="lazy">Warlock</h3>
-              <dl><div><dt>In that raid</dt><dd>1 Affliction</dd></div><div><dt>Not in it</dt><dd>Demonology and Destruction</dd></div></dl>
+              <dl><div><dt>We had</dt><dd>1 Affliction</dd></div><div><dt>Missing</dt><dd>Demonology and Destruction</dd></div></dl>
             </li>
             <li data-class="Warrior">
               <h3><img src="/assets/wow/icons/classicon_warrior.jpg" alt="" width="56" height="56" loading="lazy">Warrior</h3>
-              <dl><div><dt>In that raid</dt><dd>1 Arms, 1 Fury and 1 Protection</dd></div><div><dt>Not in it</dt><dd>Every spec was there</dd></div></dl>
+              <dl><div><dt>We had</dt><dd>1 Arms, 1 Fury and 1 Protection</dd></div><div><dt>Missing</dt><dd>None</dd></div></dl>
             </li>
           </ul>
         </div>
-        <p>That's one of our two teams, and sign-ups change every week. Join the Discord, pick your main, and an officer takes it from there.</p>
+        <p>This was one of our two teams, and signups change every week. Join the Discord and ask an officer what's open for your class.</p>
         <div class="actions">
           <a class="btn" href="https://discord.gg/bigyikes" data-main-cta><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0-2 0m6 0a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833-1.667 3.5-3c.667-1.667.5-5.833-1.5-11.5c-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.9 11.9 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5c-2 5.667-2.167 9.833-1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2-2 2-3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></svg>Join the guild</a>
           <a class="btn text" href="/wow/">Raid nights and resources</a>
@@ -177,8 +177,8 @@
   <section class="band" id="years" aria-labelledby="years-title">
     <div class="wrap reel-head">
       <div class="band-head">
-        <h2 id="years-title">Same guild since 2019</h2>
-        <p class="lead">What we've cleared, newest first, and the photo we took after.</p>
+        <h2 id="years-title">What we've cleared since 2019</h2>
+        <p class="lead">Newest first, with screenshots from the raids.</p>
       </div>
       <div class="reel-nav">
         <button class="btn small ghost" type="button" data-reel-prev aria-label="Newer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6l6 6"/></svg></button>
@@ -187,12 +187,12 @@
     </div>
     <div class="reel years" data-reel role="region" aria-label="The guild's history, newest first" tabindex="0">
       <ol>
-        <li><p class="when">Now</p><div class="next-photo"><img src="/assets/scenes/climb-beti.webp" alt="" width="449" height="560" loading="lazy" decoding="async"><img src="/assets/scenes/climb-bing.webp" alt="" width="445" height="560" loading="lazy" decoding="async"></div><div class="cap"><h3>Hyjal Summit, 4 of 13</h3><p>WoW Forever, two teams of 20. There's room in the next photo.</p></div></li>
+        <li><p class="when">Now</p><div class="next-photo"><img src="/assets/scenes/climb-beti.webp" alt="" width="449" height="560" loading="lazy" decoding="async"><img src="/assets/scenes/climb-bing.webp" alt="" width="445" height="560" loading="lazy" decoding="async"></div><div class="cap"><h3>Hyjal Summit, 4 of 13</h3><p>WoW Forever, two teams of 20. Photo goes here once we clear it.</p></div></li>
         <li><p class="when">February 2026</p><img src="/assets/gallery/throne-960.jpg" srcset="/assets/gallery/throne-960.jpg 960w, /assets/gallery/throne-1920.jpg 1920w" sizes="(max-width: 700px) 780px, 1500px" alt="The raid group in Throne of Thunder, with a 13 of 13 Heroic banner under them." width="1920" height="540" loading="lazy" decoding="async"><div class="cap"><h3>Throne of Thunder, 13 of 13 Heroic</h3><p>Mists of Pandaria Classic, 25 players.</p></div></li>
         <li><p class="when">October 2025</p><img src="/assets/gallery/naxx-960.jpg" srcset="/assets/gallery/naxx-960.jpg 960w, /assets/gallery/naxx-1920.jpg 1920w" sizes="(max-width: 700px) 780px, 1500px" alt="The raid on the steps of Naxxramas, with a 15 of 15 Naxxramas banner under them." width="1920" height="540" loading="lazy" decoding="async"><div class="cap"><h3>Naxxramas, 15 of 15 in one night</h3><p>Classic Anniversary, 40 players.</p></div></li>
-        <li><p class="when">March 2023</p><img src="/assets/gallery/ulduar-960.jpg" srcset="/assets/gallery/ulduar-960.jpg 960w, /assets/gallery/ulduar-1920.jpg 1920w" sizes="(max-width: 700px) 780px, 1500px" alt="The raid lined up in Ulduar in front of the last boss." width="1920" height="539" loading="lazy" decoding="async"><div class="cap"><h3>Ulduar</h3><p>Cleared in Wrath of the Lich King Classic.</p></div></li>
-        <li><p class="when">2022</p><div class="cap"><h3>Black Temple, Hyjal and Sunwell</h3><p>All three cleared in The Burning Crusade Classic.</p></div></li>
-        <li><p class="when">2019</p><div class="cap"><h3>The guild starts</h3><p>We begin with WoW Classic.</p></div></li>
+        <li><p class="when">March 2023</p><img src="/assets/gallery/ulduar-960.jpg" srcset="/assets/gallery/ulduar-960.jpg 960w, /assets/gallery/ulduar-1920.jpg 1920w" sizes="(max-width: 700px) 780px, 1500px" alt="The raid lined up in Ulduar in front of the last boss." width="1920" height="539" loading="lazy" decoding="async"><div class="cap"><h3>Ulduar</h3><p>Wrath of the Lich King Classic.</p></div></li>
+        <li><p class="when">2022</p><div class="cap"><h3>Black Temple, Hyjal and Sunwell</h3><p>The Burning Crusade Classic.</p></div></li>
+        <li><p class="when">2019</p><div class="cap"><h3>Big Yikes starts</h3><p>WoW Classic.</p></div></li>
       </ol>
     </div>
   </section>
@@ -200,8 +200,8 @@
   <section class="band" id="also" aria-labelledby="also-title">
     <div class="wrap">
       <div class="band-head">
-        <h2 id="also-title"><span data-members>~400</span> guildies, and more than raid nights</h2>
-        <p class="lead">We play other games together, and we get together in real life too.</p>
+        <h2 id="also-title">More about the guild</h2>
+        <p class="lead">There are <span data-members>~400</span> of us in the Discord, and we play other games together too.</p>
       </div>
       
       <ul class="stickers" id="stickers" aria-label="Some of the guild's own emotes">
@@ -219,10 +219,10 @@
         <li><img src="/assets/brand/stickers/bing.png" alt="Bing" width="128" height="128" loading="lazy" decoding="async"></li>
       </ul>
       <ul class="also">
-        <li data-rise><h3>Real-life meetups</h3><p>Guildies get together away from the game. Ask about the next one when you join.</p></li>
-        <li data-rise><h3>Classic MoP</h3><p>A side group still plays it. Pick it when you join and you get its channels and sign-ups.</p></li>
-        <li data-rise><h3>Your job, on your phone</h3><p>Members open Big Yikes HQ before the pull and see their own assignment for each boss.</p><a class="more" href="https://hq.yikesgaming.com/">Member HQ<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
-        <li data-rise><h3>One aura pack</h3><p>The raid runs one shared WeakAuras pack, kept up to date by guildies, so everyone sees the same calls.</p><a class="more" href="https://wago.io/6cL-70vN-">Get it on Wago<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+        <li data-rise><h3>Real-life meetups</h3><p>Guildies meet up in person. Ask in the Discord when the next one is.</p></li>
+        <li data-rise><h3>Classic MoP</h3><p>Some of us still play it. Choose it when you join and you'll get its channels and signups.</p></li>
+        <li data-rise><h3>Raid assignments</h3><p>Guildies can look up their job for each boss in Big Yikes HQ, on a phone or a PC.</p><a class="more" href="https://hq.yikesgaming.com/">Member HQ<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+        <li data-rise><h3>WeakAuras</h3><p>The whole raid uses the same pack, and guildies keep it up to date.</p><a class="more" href="https://wago.io/6cL-70vN-">Get it on Wago<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
       </ul>
     </div>
     <div class="lake" data-rise>
@@ -236,7 +236,7 @@
       <div class="wrap lake-copy">
         <div class="inner">
           <h3 class="display" style="font-size:var(--fs-h2);line-height:1.08">Yikesheim</h3>
-          <p>Our own Valheim server, open to every guildie. One shared world, and a hall of fame for whoever gets somewhere first.</p>
+          <p>Our Valheim server, open to everyone in the guild. The Hall of Fame tracks bosses, playtime and deaths.</p>
           <p class="live" id="vh-line" hidden><span class="dot"></span><span id="vh-state"></span></p>
           <a class="more" href="/valheim/">Get on the server<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a>
         </div>
@@ -247,15 +247,15 @@
   <section class="band season-deco" id="joining" aria-labelledby="joining-title">
     <div class="wrap split">
       <div class="band-head">
-        <h2 id="joining-title">How joining works</h2>
-        <p class="lead">Four steps. The last one waits on an officer.</p>
-        <a class="more" href="/join/">The full walkthrough<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a>
+        <h2 id="joining-title">How to join</h2>
+        <p class="lead">You do the first three steps, then an officer approves you.</p>
+        <a class="more" href="/join/">See the steps in full<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a>
       </div>
       <ol class="steps">
-        <li data-rise><div><h3>Join the Discord</h3><p class="muted">Sign-ups, ranks and raid chat all happen there.</p></div></li>
-        <li data-rise><div><h3>Answer the join questions</h3><p class="muted">Discord asks which games you play before you're in.</p></div></li>
-        <li data-rise><div><h3>Press Finish setup in #get-perms</h3><p class="muted">Pick WoW Forever, Classic MoP, both, or Friends. Add your main class and your main character's name.</p></div></li>
-        <li data-rise><div><h3>An officer approves it</h3><p class="muted">Your rank goes on and the guild channels open. The bot DMs you when it's done.</p></div></li>
+        <li data-rise><div><h3>Join the Discord</h3><p class="muted">Signups, ranks and raid chat are all there.</p></div></li>
+        <li data-rise><div><h3>Answer the join questions</h3><p class="muted">Discord asks which games you play before it lets you in.</p></div></li>
+        <li data-rise><div><h3>Press Finish setup in #get-perms</h3><p class="muted">Choose WoW Forever, Classic MoP, both or Friends, then add your main's class and name.</p></div></li>
+        <li data-rise><div><h3>An officer approves you</h3><p class="muted">You get your guild rank and the guild channels. The bot DMs you when it's done.</p></div></li>
       </ol>
     </div>
   </section>
@@ -266,12 +266,12 @@
       <source media="(max-width: 700px)" type="image/webp" srcset="/assets/scenes/spot-phone-1050.webp">
       <source type="image/avif" srcset="/assets/scenes/spot-wide-1600.avif 1600w, /assets/scenes/spot-wide-2400.avif 2400w" sizes="100vw">
       <source type="image/webp" srcset="/assets/scenes/spot-wide-1600.webp 1600w, /assets/scenes/spot-wide-2400.webp 2400w" sizes="100vw">
-      <img src="/assets/scenes/spot-wide-1600.webp" alt="Bing sits at one end of the log by the fire. The other end is free." width="2400" height="1350" loading="lazy" decoding="async">
+      <img src="/assets/scenes/spot-wide-1600.webp" alt="Bing on a log by the campfire with an empty seat next to him." width="2400" height="1350" loading="lazy" decoding="async">
     </picture>
     <div class="wrap seat-copy">
       <div class="inner">
-        <h2 id="closer-title">There's a spot by the fire.</h2>
-        <p class="lead">Come say what you play.</p>
+        <h2 id="closer-title">Come raid with us</h2>
+        <p class="lead">Join the Discord and tell us what you play.</p>
         <a class="btn" href="https://discord.gg/bigyikes" data-main-cta><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0-2 0m6 0a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833-1.667 3.5-3c.667-1.667.5-5.833-1.5-11.5c-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.9 11.9 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5c-2 5.667-2.167 9.833-1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2-2 2-3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></svg>Join the guild</a>
       </div>
     </div>
@@ -282,7 +282,7 @@
   <div class="wrap">
     <a class="wordmark" href="/" aria-label="Big Yikes home"><img src="/assets/brand/logo-wordmark.webp" alt="Big Yikes" width="480" height="334" loading="lazy"></a>
     <nav id="foot-nav" aria-label="Footer" tabindex="-1"><a href="/wow/">WoW</a><a href="/valheim/">Valheim</a><a href="/valheim/hall/">Hall of Fame</a><a href="/join/">How to join</a><a href="https://hq.yikesgaming.com/">Member HQ</a><a href="https://wago.io/6cL-70vN-">WeakAuras</a><a href="https://discord.gg/bigyikes">discord.gg/bigyikes</a></nav>
-    <p class="credit">WoW icons &copy; Blizzard Entertainment, from <a href="https://www.wowhead.com/forever">Wowhead</a>. Valheim icons &copy; Iron Gate AB, from the <a href="https://valheim.fandom.com/wiki/Valheim_Wiki">Valheim Wiki</a>. This is a fan site with no tie to either company.</p>
+    <p class="credit">WoW icons &copy; Blizzard Entertainment, from <a href="https://www.wowhead.com/forever">Wowhead</a>. Valheim icons &copy; Iron Gate AB, from the <a href="https://valheim.fandom.com/wiki/Valheim_Wiki">Valheim Wiki</a>. Big Yikes is a fan site and isn't affiliated with either company.</p>
   </div>
 </footer>
 <script>
@@ -305,10 +305,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var needs = d.wow && d.wow.needs;
     if (needs && Array.isArray(needs.top)) {
       var rows = needs.top.filter(function (t) { return t && t.count > 0 && t.spec; });
-      if (rows.length) document.getElementById('spots').innerHTML = '<h3>Short this week</h3><ul class="rows spots">'
+      if (rows.length) document.getElementById('spots').innerHTML = '<h3>What we need this week</h3><ul class="rows spots">'
         + rows.map(function (t) { return '<li><b>' + esc(t.count) + '</b><span>' + esc(t.spec) + '</span></li>'; }).join('') + '</ul>'
         + '<p class="hint">' + (needs.also && needs.also.length ? 'Also wanted: ' + esc(needs.also.join(', ')) + '. ' : '')
-        + 'From this week\'s raid sign-ups' + (needs.at ? ', checked ' + ago(needs.at) : '') + '.</p>';
+        + 'From this week\'s signups' + (needs.at ? ', checked ' + ago(needs.at) : '') + '.</p>';
     }
   }).catch(function () {});
 });

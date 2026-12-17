@@ -7,14 +7,14 @@
 <title>Big Yikes in WoW: raid nights and resources</title>
 <!-- WoW page. Only confirmed facts from content/guild.json (see raidNote there).
      The guild has no realm any more (Zev, Dec 15, 2026): never print one. -->
-<meta name="description" content="Big Yikes is a {{guild.faction}} guild on {{guild.mainGame}}, raiding {{guild.raidNights}}, {{guild.raidTimes}}, in {{guild.raidTeams}}. Raid nights, sign-ups and raid resources.">
+<meta name="description" content="Big Yikes is a {{guild.faction}} guild on {{guild.mainGame}}. We raid on {{guild.raidNights}}, {{guild.raidTimes}}, in {{guild.raidTeams}}. See raid nights, signups and raid resources.">
 <meta name="theme-color" content="#090908">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Big Yikes">
 <meta property="og:title" content="Big Yikes in WoW">
 <meta property="og:description" content="{{guild.faction}} on {{guild.mainGame}}. {{guild.raidNights}}, {{guild.raidTimes}}, {{guild.raidTeams}}.">
 <meta property="og:url" content="https://yikesgaming.com/wow/">
-<meta property="og:image" content="https://yikesgaming.com/assets/img/og-wow-v2.png">
+<meta property="og:image" content="https://yikesgaming.com/assets/img/og-wow-v3.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Bing as a warrior and Beti as a mage. {{guild.faction}}, on {{guild.mainGame}}.">
@@ -31,11 +31,11 @@
   <section class="page-hero" aria-labelledby="hero-title">
     <div class="wrap">
       <div class="inner">
-        <h1 id="hero-title">{{guild.faction}}, on {{guild.mainGame}}.</h1>
-        <p class="lead">Big Yikes has raided together since {{guild.founded}}. Both teams are in {{guild.raidNow}} right now, and a side group still plays {{guild.otherGame}}.</p>
+        <h1 id="hero-title">Raiding with Big Yikes</h1>
+        <p class="lead">We're a {{guild.faction}} guild on {{guild.mainGame}}, and we've raided together since {{guild.founded}}. Both teams are in {{guild.raidNow}} right now, and some of us still play {{guild.otherGame}}.</p>
         <div class="actions">
           <a class="btn" href="{{guild.discordInvite}}" data-main-cta><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0-2 0m6 0a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833-1.667 3.5-3c.667-1.667.5-5.833-1.5-11.5c-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.9 11.9 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5c-2 5.667-2.167 9.833-1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2-2 2-3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></svg>Join the guild</a>
-          <a class="btn text" href="/join/">How joining works</a>
+          <a class="btn text" href="/join/">How to join</a>
         </div>
       </div>
       <figure class="art">
@@ -66,7 +66,7 @@
             <li><img src="/assets/wow/icons/ability_marksmanship.jpg" alt="" width="28" height="28">14 damage</li>
           </ul>
         </div>
-        <p data-rise>Sign up on the Raid-Helper post in the Discord. It has the start time. Can't make it? Pick Absence, so an officer can fill your spot.</p>
+        <p data-rise>Sign up on the Raid-Helper post in the Discord, which also has the start time. If you can't make it, choose Absence so an officer can fill your spot.</p>
       </div>
     </div>
   </section>
@@ -75,15 +75,14 @@
     <div class="wrap split">
       <div class="band-head">
         <h2 id="res-title">Raid resources</h2>
-        <p class="lead">Start from what you need to do.</p>
       </div>
       <ul class="rows links">
-        <li data-rise><a href="{{guild.hq}}raid/me"><span class="what"><b>See my assignments</b><span>Your own job for each boss, made for your phone.</span></span><span class="badge">Members</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+        <li data-rise><a href="{{guild.hq}}raid/me"><span class="what"><b>See your assignments</b><span>Look up your job for each boss before the pull.</span></span><span class="badge">Members</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
         <li data-rise><a href="{{guild.discordInvite}}"><span class="what"><b>Sign up for a raid</b><span>The Raid-Helper post for each night is in the Discord.</span></span><span class="badge">In Discord</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
-        <li data-rise><a href="{{guild.weakauras}}"><span class="what"><b>Get the WeakAuras pack</b><span>One shared pack, so the whole raid sees the same calls.</span></span><span class="badge">On Wago</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
-        <li data-rise><a href="/#openings"><span class="what"><b>See who we're recruiting</b><span>Pick your class, see who raided last, and ask for a spot.</span></span><span class="badge">Anyone</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
-        <li data-rise><a href="/join/"><span class="what"><b>Get a raid spot</b><span>Four steps from the invite to your guild rank.</span></span><span class="badge">Anyone</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
-        <li data-rise><a href="{{guild.hq}}raid/"><span class="what"><b>Plan a raid night</b><span>Rosters, groups and assignments for the night.</span></span><span class="badge">Officers</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+        <li data-rise><a href="{{guild.weakauras}}"><span class="what"><b>Get the WeakAuras pack</b><span>Everyone in the raid uses the same one.</span></span><span class="badge">On Wago</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+        <li data-rise><a href="/#openings"><span class="what"><b>Look up your class</b><span>See which specs were in our last raid.</span></span><span class="badge">Anyone</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+        <li data-rise><a href="/join/"><span class="what"><b>Get your guild rank</b><span>The four steps to join the guild.</span></span><span class="badge">Anyone</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+        <li data-rise><a href="{{guild.hq}}raid/"><span class="what"><b>Plan a raid night</b><span>Set the roster, groups and assignments.</span></span><span class="badge">Officers</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
       </ul>
     </div>
   </section>
@@ -91,12 +90,12 @@
   <section class="band" id="versions" aria-labelledby="ver-title">
     <div class="wrap split">
       <div class="band-head">
-        <h2 id="ver-title">Two versions, one Discord</h2>
-        <p class="lead">Guild ranks in the Discord carry the version. You can hold one of each.</p>
+        <h2 id="ver-title">Ranks for Forever and MoP</h2>
+        <p class="lead">Your rank in the Discord shows which version you play. You can have one for each.</p>
       </div>
       <dl class="pairs">
-        <div data-rise><dt>{{guild.mainGame}}</dt><dd>Where most of us are. Both raid teams, both raid nights. Ranks end in (F).</dd></div>
-        <div data-rise><dt>{{guild.otherGame}}</dt><dd>Its own ranks and channels, in the same Discord. Ranks end in (C).</dd></div>
+        <div data-rise><dt>{{guild.mainGame}}</dt><dd>Most of us play here, including both raid teams. Ranks end in (F).</dd></div>
+        <div data-rise><dt>{{guild.otherGame}}</dt><dd>It has its own ranks and channels in the same Discord. Ranks end in (C).</dd></div>
       </dl>
     </div>
   </section>
@@ -105,7 +104,7 @@
     <div class="wrap">
       <div class="stack">
         <h2 id="spot-title">Getting a raid spot</h2>
-        <p class="lead">Join the Discord, press Finish setup in #get-perms, pick your version and name your main. An officer takes it from there.</p>
+        <p class="lead">Join the Discord and press Finish setup in #get-perms. Once an officer approves you, you can sign up for raids. Officers set the roster from the signups.</p>
         <a class="btn" href="{{guild.discordInvite}}" data-main-cta><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0-2 0m6 0a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833-1.667 3.5-3c.667-1.667.5-5.833-1.5-11.5c-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.9 11.9 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5c-2 5.667-2.167 9.833-1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2-2 2-3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></svg>Join the guild</a>
       </div>
       <img src="/assets/brand/lockup.png" alt="Bing and Beti above the Big Yikes logo" width="274" height="278" loading="lazy">

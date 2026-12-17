@@ -67,7 +67,7 @@
       "touch targets >= 44px, main button 48px; visible yellow focus ring",
       "works at 320px wide with no sideways scroll",
       "plain HTML/CSS/JS that can live in a static page (no React runtime on the live site)",
-      "copy mostly serious with a little playfulness, written to recruit; sentence case; no hype"
+      "copy reads like an officer answering in Discord: mostly serious, plain whole sentences, dry once in a while, never childlike; written to recruit; sentence case; no hype or slogan headings"
     ],
     "avoid": [
       "button lips, coins, medals, keycaps, icon boxes, pills, tinted washes, glass, gradients, side stripes, glow",

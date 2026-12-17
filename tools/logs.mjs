@@ -49,7 +49,7 @@ if (!newest) { console.error(`No kills in ${zone.name} yet. Nothing changed.`); 
 
 const bosses = zone.encounters.map((e, i) => {
   const b = pulls.get(e.id);
-  return { n: String(i + 1), name: e.name, state: b?.down ? 'Down' : b ? 'In progress' : 'Ahead', note: b?.down ? day(b.down) : b ? `Best pull, ${Math.max(1, Math.round(b.best))}% left` : '' };
+  return { n: String(i + 1), name: e.name, state: b?.down ? 'Down' : b ? 'In progress' : 'Not yet', note: b?.down ? day(b.down) : b ? `Best pull, ${Math.max(1, Math.round(b.best))}% left` : '' };
 });
 const close = zone.encounters.filter(e => pulls.get(e.id) && !pulls.get(e.id).down).sort((a, b) => pulls.get(a.id).best - pulls.get(b.id).best)[0];
 
@@ -63,7 +63,7 @@ for (const group of Object.values(seen)) for (const p of group) {
 const classes = CLASSES.map(name => {
   const all = base.gameData.classes.find(c => c.name === name).specs.map(s => spaced(s.name)), mine = had[name] || {};
   const missing = all.filter(s => !mine[s]);
-  return { name, icon: 'classicon_' + name.toLowerCase(), had: list(all.filter(s => mine[s]).map(s => `${mine[s]} ${s}`)) || 'None', missing: list(missing) || 'Every spec was there' };
+  return { name, icon: 'classicon_' + name.toLowerCase(), had: list(all.filter(s => mine[s]).map(s => `${mine[s]} ${s}`)) || 'None', missing: list(missing) || 'None' };
 });
 
 const was = fs.readFileSync(file, 'utf8'), guild = JSON.parse(was);

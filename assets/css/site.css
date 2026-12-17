@@ -132,8 +132,8 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 .bosses li > span { grid-column: 2; color: var(--muted); }
 .bosses .how { font-weight: 600; }
 .bosses small { font-size: inherit; } .bosses small::before { content: "· "; }
-.bosses [data-state="Down"] .how { color: var(--success); } .bosses [data-state="In progress"] .how { color: var(--ink); } .bosses [data-state="Ahead"] b { color: var(--muted); font-weight: 600; }
-.bosses [data-state="Ahead"] { grid-template-columns: 2rem minmax(0, 1fr) auto; } .bosses [data-state="Ahead"] > span { grid-column: auto; }
+.bosses [data-state="Down"] .how { color: var(--success); } .bosses [data-state="In progress"] .how { color: var(--ink); } .bosses [data-state="Not yet"] b { color: var(--muted); font-weight: 600; }
+.bosses [data-state="Not yet"] { grid-template-columns: 2rem minmax(0, 1fr) auto; } .bosses [data-state="Not yet"] > span { grid-column: auto; }
 @media (min-width: 560px) { .bosses li { grid-template-columns: 2rem minmax(0, 1fr) auto; } .bosses li > span { grid-column: auto; } }
 @media (min-width: 900px) { .bosses { columns: 2; column-gap: var(--s8); } }
 

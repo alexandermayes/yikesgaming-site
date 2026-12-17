@@ -7,12 +7,12 @@
 <title>Yikesheim Hall of Fame</title>
 <!-- Reads https://hq.yikesgaming.com/public/stats.json; its shape is HQ's contract (hq AGENTS.md). Every outcome is said
      in words: switched off, unreachable, stale, and no sessions yet. -->
-<meta name="description" content="Who's on Yikesheim, which bosses have fallen, and the Big Yikes Hall of Fame.">
+<meta name="description" content="See who's on Yikesheim, the Big Yikes Valheim server, which bosses are down and who has played the most.">
 <meta name="theme-color" content="#090908">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Big Yikes">
 <meta property="og:title" content="Yikesheim Hall of Fame">
-<meta property="og:description" content="Who's online, which bosses have fallen, and who's carrying the guild this week.">
+<meta property="og:description" content="See who's online, which bosses are down and who has played the most.">
 <meta property="og:url" content="https://yikesgaming.com/valheim/hall/">
 <meta property="og:image" content="https://yikesgaming.com/assets/img/og-yikesheim-v9.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -29,15 +29,15 @@
     <div class="wrap">
       <div class="inner">
         <h1 id="hall-title">Yikesheim Hall of Fame</h1>
-        <p class="lead">Who's on, which bosses have fallen, and who's carrying the guild.</p>
+        <p class="lead">See who's online, which bosses are down and who has played the most.</p>
         <p class="hall-status" id="now-status"><span class="state off">Checking the server</span></p>
         <p class="hall-now" id="now-players" hidden></p>
         <div class="note hall-moment" id="moment" hidden>
           <img src="/assets/valheim/discovery.png" alt="" width="32" height="32">
-          <p><b>Moment of the week.</b> <span id="moment-text"></span></p>
+          <p><b>Moment of the week:</b> <span id="moment-text"></span></p>
         </div>
         <p class="note" id="hall-msg" hidden></p>
-        <noscript><p class="note">The Hall of Fame fills in live from the server, which needs JavaScript on.</p></noscript>
+        <noscript><p class="note">The Hall of Fame loads live from the server, so it needs JavaScript turned on.</p></noscript>
         <a class="more" href="/valheim/">Get on the server<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a>
       </div>
       <figure class="art">
@@ -50,7 +50,7 @@
     <div class="wrap split">
       <div class="band-head">
         <h2 id="world-title">World progress</h2>
-        <p class="lead">Bosses down and biomes reached on Yikesheim, as the server reports them.</p>
+        <p class="lead">Bosses down and biomes reached so far.</p>
       </div>
       <div class="hall-world" id="world"></div>
     </div>
@@ -75,7 +75,7 @@
           </table>
           <p class="muted" id="board-empty" hidden></p>
         </div>
-        <p class="hint hall-foot">Updated live from the server by Skald.</p>
+        <p class="hint hall-foot">Live from the server, through Skald.</p>
       </div>
     </div>
   </section>
@@ -111,7 +111,7 @@
     $('board-empty').hidden = !data || rows.length > 0;
     $('board-empty').textContent = range === 'week' ? 'No sessions recorded this week yet.' : 'No sessions recorded yet.';
     $('board-rows').innerHTML = rows.map(function (r, i) {
-      var notes = [].concat(arr(r.bosses).length ? ['slew ' + list(arr(r.bosses))] : [], arr(r.firsts));
+      var notes = [].concat(arr(r.bosses).length ? ['killed ' + list(arr(r.bosses))] : [], arr(r.firsts));
       return '<tr><td class="rank num">' + (i + 1) + '</td><th scope="row">' + esc(r.player) +
         (notes.length ? '<span class="notes">' + esc(notes.join('; ')) + '</span>' : '') + '</th>' +
         '<td class="r">' + hm(r.minutes) + '</td><td class="r">' + esc(+r.deaths || 0) + '</td></tr>';
@@ -125,7 +125,7 @@
     var bits = [d.online ? word('good', 'Online') : word('bad', 'Offline')];
     if (d.day != null) bits.push('<span>Day <b>' + esc(d.day) + '</b></span>');
     if (d.playersEver) bits.push('<span><b>' + esc(d.playersEver) + '</b> ' + (d.playersEver === 1 ? 'player has' : 'players have') + ' joined</span>');
-    if (stale) bits.push(word('stale', "Couldn't refresh. Showing stats from " + ago(Date.now() - lastOk)));
+    if (stale) bits.push(word('stale', "Couldn't refresh. These stats are from " + ago(Date.now() - lastOk)));
     else if (old) bits.push(word('stale', 'Stats from ' + ago(age)));
     $('now-status').innerHTML = bits.join('');
 
@@ -135,7 +135,7 @@
     who.hidden = !d.online || count == null;
     if (!who.hidden) {
       var extra = Math.max(0, count - names.length), shown = names.map(esc).concat(extra ? [extra + ' more'] : []);
-      who.innerHTML = count ? 'On now: <b>' + list(shown) + '</b>.' : 'Nobody on right now. The longhouse is quiet.';
+      who.innerHTML = count ? 'On now: <b>' + list(shown) + '</b>.' : "Nobody's on right now.";
     }
     $('moment').hidden = !d.moment;
     $('moment-text').textContent = d.moment || '';
@@ -178,12 +178,12 @@
     fetch(STATS, { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) {
-        if (!d || !d.enabled) { data = null; unavailable('Switched off', 'The guild has the Hall of Fame switched off for now.'); return; }
+        if (!d || !d.enabled) { data = null; unavailable('Switched off', 'The Hall of Fame is switched off for now.'); return; }
         data = d; lastOk = Date.now(); render(false);
       })
       .catch(function () {
         if (data) render(true);
-        else unavailable('Stats unavailable', "Stats aren't available right now. The Hall of Fame fills in live once the server's stats service is online.");
+        else unavailable('Stats unavailable', "We can't reach the server's stats right now. They'll show up here once it's back.");
       });
   }
   // progress.js is deferred, so start once the page (and it) has loaded.

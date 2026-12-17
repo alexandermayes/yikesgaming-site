@@ -58,11 +58,13 @@ stale 9.7, edge 4.6, disabled 5.7.
 
 ## Voice
 
-The site exists to recruit. The tone is mostly serious, with a little playfulness: a guild that has raided together
-since 2019 talking plainly to someone deciding whether to join. The full guide is the `big-yikes-voice` skill.
+The site exists to recruit. It should read like an officer answering someone in Discord: mostly serious, easy to talk
+to, dry once in a while. The full guide is the `big-yikes-voice` skill. It has the method, the word list, the patterns
+and our own before and after examples.
 
 - Lead with what the guild does and what the reader does next. Facts over adjectives.
-- At most one light line per page, never in an error, a step or a button.
+- Keep it adult. The art can be playful. The words don't speak for Bing and Beti or build on the picture.
+- No slogan headings, no short payoff lines, no storybook lines. A page doesn't need a light line.
 - The main action is always "Join the guild".
 - Sentence case. No exclamation marks, no em dashes. "Guild" and "guildies".
 - The old house lines about wiping are retired. `python tools/voice-check.py --rules` fails a page that uses one.

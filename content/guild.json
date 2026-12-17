@@ -56,43 +56,43 @@
     {
       "n": "7",
       "name": "Sylvestris Dusksong",
-      "state": "Ahead",
+      "state": "Not yet",
       "note": ""
     },
     {
       "n": "8",
       "name": "Anara Chillwind",
-      "state": "Ahead",
+      "state": "Not yet",
       "note": ""
     },
     {
       "n": "9",
       "name": "Elder Minderel",
-      "state": "Ahead",
+      "state": "Not yet",
       "note": ""
     },
     {
       "n": "10",
       "name": "Tracker Stillwind",
-      "state": "Ahead",
+      "state": "Not yet",
       "note": ""
     },
     {
       "n": "11",
       "name": "Council of Thorns",
-      "state": "Ahead",
+      "state": "Not yet",
       "note": ""
     },
     {
       "n": "12",
       "name": "Nythus the Dreambound",
-      "state": "Ahead",
+      "state": "Not yet",
       "note": ""
     },
     {
       "n": "13",
       "name": "The Wild King",
-      "state": "Ahead",
+      "state": "Not yet",
       "note": ""
     }
   ],
@@ -146,7 +146,7 @@
       "name": "Shaman",
       "icon": "classicon_shaman",
       "had": "1 Elemental, 2 Enhancement and 1 Restoration",
-      "missing": "Every spec was there"
+      "missing": "None"
     },
     {
       "name": "Warlock",
@@ -158,7 +158,7 @@
       "name": "Warrior",
       "icon": "classicon_warrior",
       "had": "1 Arms, 1 Fury and 1 Protection",
-      "missing": "Every spec was there"
+      "missing": "None"
     }
   ],
   "_raid": "raidNow, raidDown, raidTotal, raidClose, raidBosses, raidClasses, logsUrl and logsDate are written by node tools/logs.mjs from the guild's public logs. Don't type them by hand: run it after a raid night, then node tools/build.mjs.",
@@ -184,7 +184,7 @@
     {
       "when": "March 2023",
       "title": "Ulduar",
-      "text": "Cleared in Wrath of the Lich King Classic.",
+      "text": "Wrath of the Lich King Classic.",
       "file": "ulduar",
       "w": "1920",
       "h": "539",
@@ -193,13 +193,13 @@
     {
       "when": "2022",
       "title": "Black Temple, Hyjal and Sunwell",
-      "text": "All three cleared in The Burning Crusade Classic.",
+      "text": "The Burning Crusade Classic.",
       "file": ""
     },
     {
       "when": "2019",
-      "title": "The guild starts",
-      "text": "We begin with WoW Classic.",
+      "title": "Big Yikes starts",
+      "text": "WoW Classic.",
       "file": ""
     }
   ],

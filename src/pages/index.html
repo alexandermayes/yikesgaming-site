@@ -6,16 +6,16 @@
 <link rel="canonical" href="https://yikesgaming.com/">
 <title>Big Yikes: a Horde raiding guild on {{guild.mainGame}}</title>
 <!-- Home page. Its job is recruiting: the main action is joining the guild. Order: the camp and the invitation, raid
-     progress as a climb, what do you play, the guild's history with its photos, what else we do, how joining works, the
-     free seat by the fire. Every fact comes from content/guild.json or the public feed of Big Yikes HQ. See DESIGN.md. -->
-<meta name="description" content="Big Yikes has raided together since {{guild.founded}}. {{guild.faction}} on {{guild.mainGame}}, {{guild.raidTeams}}, {{guild.raidNights}}, {{guild.raidTimes}}. We're recruiting.">
+     progress as a climb, the class lookup, the guild's history with its photos, what else we do, how to join, and one
+     last invitation. Every fact comes from content/guild.json or the public feed of Big Yikes HQ. See DESIGN.md. -->
+<meta name="description" content="Big Yikes is a {{guild.faction}} guild on {{guild.mainGame}}, and we're recruiting. We've raided together since {{guild.founded}} and run {{guild.raidTeams}} on {{guild.raidNights}}, {{guild.raidTimes}}.">
 <meta name="theme-color" content="#090908">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Big Yikes">
-<meta property="og:title" content="Big Yikes: raiding together since {{guild.founded}}">
-<meta property="og:description" content="{{guild.faction}} on {{guild.mainGame}}. {{guild.raidNights}}, {{guild.raidTimes}}. We're recruiting.">
+<meta property="og:title" content="Big Yikes: a {{guild.faction}} raiding guild on {{guild.mainGame}}">
+<meta property="og:description" content="We're recruiting for {{guild.raidNow}}. We raid on {{guild.raidNights}}, {{guild.raidTimes}}.">
 <meta property="og:url" content="https://yikesgaming.com/">
-<meta property="og:image" content="https://yikesgaming.com/assets/img/og-home-v4.png">
+<meta property="og:image" content="https://yikesgaming.com/assets/img/og-home-v5.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Bing and Beti by a campfire. Big Yikes: raiding together since {{guild.founded}}.">
@@ -36,11 +36,11 @@
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap hero-copy">
       <div class="inner">
-        <h1 id="hero-title">Raiding together since {{guild.founded}}.</h1>
-        <p class="lead">Big Yikes is a {{guild.faction}} guild on {{guild.mainGame}}, recruiting raiders for {{guild.raidNow}}. Two teams of {{guild.raidSize}}, {{guild.raidNights}}, {{guild.raidTimes}}.</p>
+        <h1 id="hero-title">Raid {{guild.raidNow}} with us</h1>
+        <p class="lead">Big Yikes is a {{guild.faction}} guild on {{guild.mainGame}}, and we're recruiting. We've raided together since {{guild.founded}} and run {{guild.raidTeams}} on {{guild.raidNights}}, {{guild.raidTimes}}.</p>
         <div class="actions">
           <a class="btn" href="{{guild.discordInvite}}" data-main-cta><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0-2 0m6 0a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833-1.667 3.5-3c.667-1.667.5-5.833-1.5-11.5c-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.9 11.9 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5c-2 5.667-2.167 9.833-1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2-2 2-3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></svg>Join the guild</a>
-          <a class="btn text" href="#openings">Who we're recruiting</a>
+          <a class="btn text" href="#openings">Look up your class</a>
         </div>
         <p class="hero-live"><span><b data-members>{{guild.membersFallback}}</b> guildies in Discord</span><span class="live" id="hero-live" data-off><span class="dot"></span><span><b id="n-online"></b> online now</span></span></p>
       </div>
@@ -52,7 +52,7 @@
           <source media="(max-width: 700px)" type="image/webp" srcset="/assets/scenes/camp-phone-1050.webp">
           <source type="image/avif" srcset="/assets/scenes/camp-wide-1600.avif 1600w, /assets/scenes/camp-wide-2400.avif 2400w" sizes="100vw">
           <source type="image/webp" srcset="/assets/scenes/camp-wide-1600.webp 1600w, /assets/scenes/camp-wide-2400.webp 2400w" sizes="100vw">
-          <img class="camp-still" src="/assets/scenes/camp-wide-1600.webp" alt="Bing the bigfoot sits by a campfire at night, wincing at the marshmallow burning on his stick. Beti the yeti throws her claws up beside him. A signpost by the fire keeps a tally." width="2400" height="1350" fetchpriority="high" decoding="async">
+          <img class="camp-still" src="/assets/scenes/camp-wide-1600.webp" alt="Bing the bigfoot and Beti the yeti at a campfire at night. Bing's marshmallow is on fire." width="2400" height="1350" fetchpriority="high" decoding="async">
         </picture>
         <div class="camp-live" aria-hidden="true"></div>
       </div>
@@ -66,13 +66,13 @@
         <source media="(max-width: 700px)" type="image/webp" srcset="/assets/scenes/climb-tall-1000.webp">
         <source type="image/avif" srcset="/assets/scenes/climb-wide-1600.avif 1600w, /assets/scenes/climb-wide-2400.avif 2400w" sizes="100vw">
         <source type="image/webp" srcset="/assets/scenes/climb-wide-1600.webp 1600w, /assets/scenes/climb-wide-2400.webp 2400w" sizes="100vw">
-        <img src="/assets/scenes/climb-wide-1600.webp" alt="A trail winds from a camp in the pines up to a snowy summit, with one torch for each boss." width="2400" height="1300" loading="lazy" decoding="async">
+        <img src="/assets/scenes/climb-wide-1600.webp" alt="A mountain trail with one torch for each boss, from a camp at the bottom to the summit." width="2400" height="1300" loading="lazy" decoding="async">
       </picture>
     </div>
     <div class="wrap climb-copy">
       <div class="inner">
-        <h2 id="progress-title">{{guild.raidNow}}: <span class="count"><span data-climb-count>{{guild.raidDown}}</span> of {{guild.raidTotal}}</span> down.</h2>
-        <p class="lead">Straight from our logs on {{guild.logsDate}}.<!--@if guild.raidClose--> {{guild.raidClose}} is the closest to falling next: our best pull got it to {{guild.raidClosePct}}.<!--@end--></p>
+        <h2 id="progress-title">{{guild.raidNow}}: <span class="count"><span data-climb-count>{{guild.raidDown}}</span> of {{guild.raidTotal}}</span> down</h2>
+        <p class="lead"><!--@if guild.raidClose-->We're closest to killing {{guild.raidClose}}, with a best pull of {{guild.raidClosePct}}. <!--@end-->This is from our logs on {{guild.logsDate}}.</p>
         <a class="more" href="{{guild.logsUrl}}">See our logs<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a>
       </div>
     </div>
@@ -86,12 +86,12 @@
   <section class="band" id="openings" aria-labelledby="openings-title">
     <div class="wrap split">
       <div class="band-head">
-        <h2 id="openings-title">What do you play?</h2>
-        <p class="lead">Pick your class and see who we had on {{guild.logsDate}}. If your spec wasn't there, that's a good reason to say hello.</p>
+        <h2 id="openings-title">Look up your class</h2>
+        <p class="lead">See which specs raided with us on {{guild.logsDate}} and which ones we didn't have.</p>
       </div>
       <div class="stack" data-rise>
         <div id="spots"><!--@if guild.openings-->
-          <h3>Short this week</h3>
+          <h3>What we need this week</h3>
           <ul class="rows spots"><!--@each guild.openings-->
             <li><b>{{item.count}}</b><span>{{item.spec}}</span></li><!--@end-->
           </ul>
@@ -99,16 +99,16 @@
         <div class="classes" data-classes>
           <ul>
             <li data-all>
-              <h3>{{guild.raidSizeThen}} raiders that night</h3>
+              <h3>{{guild.raidSizeThen}} raiders on {{guild.logsDate}}</h3>
               <dl><div><dt>Tanks</dt><dd>{{guild.raidTanks}}</dd></div><div><dt>Healers</dt><dd>{{guild.raidHealers}}</dd></div><div><dt>Damage</dt><dd>{{guild.raidDamage}}</dd></div></dl>
             </li><!--@each guild.raidClasses-->
             <li data-class="{{item.name}}">
               <h3><img src="/assets/wow/icons/{{item.icon}}.jpg" alt="" width="56" height="56" loading="lazy">{{item.name}}</h3>
-              <dl><div><dt>In that raid</dt><dd>{{item.had}}</dd></div><div><dt>Not in it</dt><dd>{{item.missing}}</dd></div></dl>
+              <dl><div><dt>We had</dt><dd>{{item.had}}</dd></div><div><dt>Missing</dt><dd>{{item.missing}}</dd></div></dl>
             </li><!--@end-->
           </ul>
         </div>
-        <p>That's one of our two teams, and sign-ups change every week. Join the Discord, pick your main, and an officer takes it from there.</p>
+        <p>This was one of our two teams, and signups change every week. Join the Discord and ask an officer what's open for your class.</p>
         <div class="actions">
           <a class="btn" href="{{guild.discordInvite}}" data-main-cta><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0-2 0m6 0a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833-1.667 3.5-3c.667-1.667.5-5.833-1.5-11.5c-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.9 11.9 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5c-2 5.667-2.167 9.833-1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2-2 2-3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></svg>Join the guild</a>
           <a class="btn text" href="/wow/">Raid nights and resources</a>
@@ -120,8 +120,8 @@
   <section class="band" id="years" aria-labelledby="years-title">
     <div class="wrap reel-head">
       <div class="band-head">
-        <h2 id="years-title">Same guild since {{guild.founded}}</h2>
-        <p class="lead">What we've cleared, newest first, and the photo we took after.</p>
+        <h2 id="years-title">What we've cleared since {{guild.founded}}</h2>
+        <p class="lead">Newest first, with screenshots from the raids.</p>
       </div>
       <div class="reel-nav">
         <button class="btn small ghost" type="button" data-reel-prev aria-label="Newer"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6l6 6"/></svg></button>
@@ -130,7 +130,7 @@
     </div>
     <div class="reel years" data-reel role="region" aria-label="The guild's history, newest first" tabindex="0">
       <ol>
-        <li><p class="when">Now</p><div class="next-photo"><img src="/assets/scenes/climb-beti.webp" alt="" width="449" height="560" loading="lazy" decoding="async"><img src="/assets/scenes/climb-bing.webp" alt="" width="445" height="560" loading="lazy" decoding="async"></div><div class="cap"><h3>{{guild.raidNow}}, {{guild.raidDown}} of {{guild.raidTotal}}</h3><p>{{guild.mainGame}}, {{guild.raidTeams}}. There's room in the next photo.</p></div></li><!--@each guild.years-->
+        <li><p class="when">Now</p><div class="next-photo"><img src="/assets/scenes/climb-beti.webp" alt="" width="449" height="560" loading="lazy" decoding="async"><img src="/assets/scenes/climb-bing.webp" alt="" width="445" height="560" loading="lazy" decoding="async"></div><div class="cap"><h3>{{guild.raidNow}}, {{guild.raidDown}} of {{guild.raidTotal}}</h3><p>{{guild.mainGame}}, {{guild.raidTeams}}. Photo goes here once we clear it.</p></div></li><!--@each guild.years-->
         <li><p class="when">{{item.when}}</p><!--@item.file--><img src="/assets/gallery/{{item.file}}-960.jpg" srcset="/assets/gallery/{{item.file}}-960.jpg 960w, /assets/gallery/{{item.file}}-1920.jpg 1920w" sizes="(max-width: 700px) 780px, 1500px" alt="{{item.alt}}" width="{{item.w}}" height="{{item.h}}" loading="lazy" decoding="async"><!--@/item--><div class="cap"><h3>{{item.title}}</h3><p>{{item.text}}</p></div></li><!--@end-->
       </ol>
     </div>
@@ -139,8 +139,8 @@
   <section class="band" id="also" aria-labelledby="also-title">
     <div class="wrap">
       <div class="band-head">
-        <h2 id="also-title"><span data-members>{{guild.membersFallback}}</span> guildies, and more than raid nights</h2>
-        <p class="lead">We play other games together, and we get together in real life too.</p>
+        <h2 id="also-title">More about the guild</h2>
+        <p class="lead">There are <span data-members>{{guild.membersFallback}}</span> of us in the Discord, and we play other games together too.</p>
       </div>
       <!--@if guild.meetups-->
       <ul class="meetups"><!--@each guild.meetups-->
@@ -162,10 +162,10 @@
         <li><img src="/assets/brand/stickers/bing.png" alt="Bing" width="128" height="128" loading="lazy" decoding="async"></li>
       </ul>
       <ul class="also">
-        <li data-rise><h3>Real-life meetups</h3><p>Guildies get together away from the game. Ask about the next one when you join.</p></li>
-        <li data-rise><h3>{{guild.otherGame}}</h3><p>A side group still plays it. Pick it when you join and you get its channels and sign-ups.</p></li>
-        <li data-rise><h3>Your job, on your phone</h3><p>Members open Big Yikes HQ before the pull and see their own assignment for each boss.</p><a class="more" href="{{guild.hq}}">Member HQ<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
-        <li data-rise><h3>One aura pack</h3><p>The raid runs one shared WeakAuras pack, kept up to date by guildies, so everyone sees the same calls.</p><a class="more" href="{{guild.weakauras}}">Get it on Wago<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+        <li data-rise><h3>Real-life meetups</h3><p>Guildies meet up in person. Ask in the Discord when the next one is.</p></li>
+        <li data-rise><h3>{{guild.otherGame}}</h3><p>Some of us still play it. Choose it when you join and you'll get its channels and signups.</p></li>
+        <li data-rise><h3>Raid assignments</h3><p>Guildies can look up their job for each boss in Big Yikes HQ, on a phone or a PC.</p><a class="more" href="{{guild.hq}}">Member HQ<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+        <li data-rise><h3>WeakAuras</h3><p>The whole raid uses the same pack, and guildies keep it up to date.</p><a class="more" href="{{guild.weakauras}}">Get it on Wago<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
       </ul>
     </div>
     <div class="lake" data-rise>
@@ -179,7 +179,7 @@
       <div class="wrap lake-copy">
         <div class="inner">
           <h3 class="display" style="font-size:var(--fs-h2);line-height:1.08">Yikesheim</h3>
-          <p>Our own Valheim server, open to every guildie. One shared world, and a hall of fame for whoever gets somewhere first.</p>
+          <p>Our Valheim server, open to everyone in the guild. The Hall of Fame tracks bosses, playtime and deaths.</p>
           <p class="live" id="vh-line" hidden><span class="dot"></span><span id="vh-state"></span></p>
           <a class="more" href="/valheim/">Get on the server<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a>
         </div>
@@ -190,15 +190,15 @@
   <section class="band season-deco" id="joining" aria-labelledby="joining-title">
     <div class="wrap split">
       <div class="band-head">
-        <h2 id="joining-title">How joining works</h2>
-        <p class="lead">Four steps. The last one waits on an officer.</p>
-        <a class="more" href="/join/">The full walkthrough<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a>
+        <h2 id="joining-title">How to join</h2>
+        <p class="lead">You do the first three steps, then an officer approves you.</p>
+        <a class="more" href="/join/">See the steps in full<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a>
       </div>
       <ol class="steps">
-        <li data-rise><div><h3>Join the Discord</h3><p class="muted">Sign-ups, ranks and raid chat all happen there.</p></div></li>
-        <li data-rise><div><h3>Answer the join questions</h3><p class="muted">Discord asks which games you play before you're in.</p></div></li>
-        <li data-rise><div><h3>Press Finish setup in #get-perms</h3><p class="muted">Pick {{guild.mainGame}}, {{guild.otherGame}}, both, or Friends. Add your main class and your main character's name.</p></div></li>
-        <li data-rise><div><h3>An officer approves it</h3><p class="muted">Your rank goes on and the guild channels open. The bot DMs you when it's done.</p></div></li>
+        <li data-rise><div><h3>Join the Discord</h3><p class="muted">Signups, ranks and raid chat are all there.</p></div></li>
+        <li data-rise><div><h3>Answer the join questions</h3><p class="muted">Discord asks which games you play before it lets you in.</p></div></li>
+        <li data-rise><div><h3>Press Finish setup in #get-perms</h3><p class="muted">Choose {{guild.mainGame}}, {{guild.otherGame}}, both or Friends, then add your main's class and name.</p></div></li>
+        <li data-rise><div><h3>An officer approves you</h3><p class="muted">You get your guild rank and the guild channels. The bot DMs you when it's done.</p></div></li>
       </ol>
     </div>
   </section>
@@ -209,12 +209,12 @@
       <source media="(max-width: 700px)" type="image/webp" srcset="/assets/scenes/spot-phone-1050.webp">
       <source type="image/avif" srcset="/assets/scenes/spot-wide-1600.avif 1600w, /assets/scenes/spot-wide-2400.avif 2400w" sizes="100vw">
       <source type="image/webp" srcset="/assets/scenes/spot-wide-1600.webp 1600w, /assets/scenes/spot-wide-2400.webp 2400w" sizes="100vw">
-      <img src="/assets/scenes/spot-wide-1600.webp" alt="Bing sits at one end of the log by the fire. The other end is free." width="2400" height="1350" loading="lazy" decoding="async">
+      <img src="/assets/scenes/spot-wide-1600.webp" alt="Bing on a log by the campfire with an empty seat next to him." width="2400" height="1350" loading="lazy" decoding="async">
     </picture>
     <div class="wrap seat-copy">
       <div class="inner">
-        <h2 id="closer-title">There's a spot by the fire.</h2>
-        <p class="lead">Come say what you play.</p>
+        <h2 id="closer-title">Come raid with us</h2>
+        <p class="lead">Join the Discord and tell us what you play.</p>
         <a class="btn" href="{{guild.discordInvite}}" data-main-cta><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0-2 0m6 0a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833-1.667 3.5-3c.667-1.667.5-5.833-1.5-11.5c-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.9 11.9 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5c-2 5.667-2.167 9.833-1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2-2 2-3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></svg>Join the guild</a>
       </div>
     </div>
@@ -242,10 +242,10 @@ document.addEventListener('DOMContentLoaded', function () {
     var needs = d.wow && d.wow.needs;
     if (needs && Array.isArray(needs.top)) {
       var rows = needs.top.filter(function (t) { return t && t.count > 0 && t.spec; });
-      if (rows.length) document.getElementById('spots').innerHTML = '<h3>Short this week</h3><ul class="rows spots">'
+      if (rows.length) document.getElementById('spots').innerHTML = '<h3>What we need this week</h3><ul class="rows spots">'
         + rows.map(function (t) { return '<li><b>' + esc(t.count) + '</b><span>' + esc(t.spec) + '</span></li>'; }).join('') + '</ul>'
         + '<p class="hint">' + (needs.also && needs.also.length ? 'Also wanted: ' + esc(needs.also.join(', ')) + '. ' : '')
-        + 'From this week\'s raid sign-ups' + (needs.at ? ', checked ' + ago(needs.at) : '') + '.</p>';
+        + 'From this week\'s signups' + (needs.at ? ', checked ' + ago(needs.at) : '') + '.</p>';
     }
   }).catch(function () {});
 });

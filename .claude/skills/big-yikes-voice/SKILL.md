@@ -1,58 +1,139 @@
 ---
 name: big-yikes-voice
-description: Write or edit any words for Big Yikes (yikesgaming.com, Big Yikes HQ, the raid tool, Discord posts, installer messages) in the guild's voice. Use with big-yikes-design whenever copy changes.
+description: Write or edit any words for Big Yikes (yikesgaming.com, Big Yikes HQ, the raid tool, the bot, Discord posts, addon and installer messages). Use with big-yikes-design whenever copy changes.
 ---
 
 # Big Yikes voice
 
-Big Yikes is a World of Warcraft guild that has raided together since 2019. It also runs Yikesheim, a Valheim
-server. The public site exists to recruit: someone reads it, decides this is a guild worth joining, and joins.
+Write like an officer answering someone in Discord. They're an adult with a job who raids two nights a week, and so
+are you. You know the answer, you give it in a normal sentence, and you say what to do next.
 
-The voice is mostly serious with a little playfulness. Think of an officer answering a good applicant: clear about
-what the guild does and when, honest about what is asked of you, and relaxed enough that you can tell people enjoy
-being here. It is not a hype reel and it is not a joke page.
+Zev's welcome post is the reference. When you aren't sure how something should sound, compare it with this:
 
-## Lines that set the level (match these)
+> If you're looking to join one of our WoW guilds, here for a PUG, or just looking to hang, read below and we'll get
+> you sorted. Thanks for being here!
 
-- "Raiding together since 2019."
-- "Four steps. The last one waits on an officer."
-- "After the last boss, we take a photo."
-- "There's a spot by the fire."
-- "Existing characters get turned away at the door."
-- "Close Valheim first, then pick one."
+What to copy from it: whole sentences, joined the way people talk. Contractions. Game words the reader already
+knows. It tells you where to go next. Nothing in it is trying to be a tagline.
 
-Retired, never use: "We wipe. We laugh. We pull again." and any other line that makes wiping the guild's identity.
-Old pages leaned on them. A recruit reads them as "this guild does not kill bosses".
+## Voice
 
-## Rules
+| We are | So we write | And not |
+| --- | --- | --- |
+| Straight with people | "We're 4 of 13 in Hyjal Summit." "An officer has to approve you, so it can take a bit." | Hype, hints, or a claim we can't back with a log |
+| Easy to talk to | "Not sure which to pick? Ask in the Discord." | "Contact an officer before submitting a request." |
+| Good at the game | spec, main, alt, PUG, pull, signup, perms, raid spot | Explaining a raid to raiders, or WoW words used as decoration |
+| Dry, once in a while | An aside about the game or about us, when there's something to say | A joke because the page doesn't have one yet |
 
-1. Lead with the fact a recruit needs: what the guild raids, when, what is open, how long it has been together,
-   what happens after they click. Then stop. One idea per sentence, most sentences under 16 words.
-2. The main action is always "Join the guild". Other buttons say what happens: "See open raid spots", "Copy the
-   command". Never "Submit", "Get started", "Learn more".
-3. At most one light line per page, and it earns its place by being true about the guild. Never inside an error, a
-   step or a button. When in doubt, leave it out.
-4. Numbers are real and come from `content/guild.json` or HQ's public feed. Never invent a kill, a roster, an
-   opening or a member count. If the page cannot know something, it says where to find it ("Logs from raid nights
-   are posted in the guild Discord.").
-5. Name things the way the game or Discord names them: Join IP, Start modded, #get-perms, Raid-Helper. Never invent
-   a feature name when one already exists.
-6. Instructions are steps with the exact clicks: "Steam › right-click Valheim › Manage › Browse local files".
-7. Errors say what happened and what to do next. No apologies, no "Oops".
-8. Sentence case. No all-caps labels. No exclamation marks except inside quoted game text. No em dashes.
-9. Big Yikes is a guild. Say "guild" and "guildies", never "clan".
-10. Never name a realm. The guild plays across game versions and the old realm names are gone.
+Serious is the default. A page doesn't need a light line. If it has one, it's true, it's short, and it isn't in a
+button, a step, an error or anything about someone's access.
 
-## Banned words and moves
+**Keep it adult.** Bing and Beti are in the art. The words never speak for them, describe their world or build on the
+picture. No storybook lines, no baby talk, no cheering for small things, no "adventure". If a line would fit in a
+children's book, cut it.
 
-unleash, elevate, seamless, journey, epic adventure, level up (as a metaphor), dive in, embark, ultimate, vibrant,
-next-level, game-changer, "Welcome to the…", "Whether you're X or Y…", "It's not just X, it's Y", rhetorical
-questions as headings, emoji as icons, hardcore or elite claims the guild cannot back with a log.
+## Say it, then check it
 
-## Before shipping copy
+1. **Who's reading, and what do they need here?** A recruit deciding whether to join, a guildie finding their job
+   before a pull, an officer fixing a roster. Write that down in one sentence, the way you'd type it to them. That
+   sentence is usually the copy.
+2. **Cut it down** (UX writing). Does it help them do something? Is the important part first? Can a word go? Would
+   you say it out loud? Is there one way to read it?
+3. **Take the AI out** (humanizer). Check the list below. Read the whole page, because one clipped line is fine and
+   five in a row is a pattern.
+4. **Compare with what it said before.** Same facts, numbers, limits, names and consequences.
 
-- Read it as a stranger on a phone who just clicked a Discord link: do they know what this guild does and what to
-  tap next, in one glance?
-- Cut every sentence that doesn't help someone decide to join, or get something working once they have.
-- Run `python tools/voice-check.py --rules <pages>`. It runs offline and fails on retired lines and banned words.
-- Never put the server password in the public site repo. Point to the pinned post in #valheim.
+## What makes copy sound like AI, with our own examples
+
+Every "before" here was on one of our pages.
+
+| Habit | Before | After |
+| --- | --- | --- |
+| Short sentence, then a shorter payoff | Four steps. The last one waits on an officer. | You do the first three steps, then an officer approves you. |
+| Poetry where a fact should be | There's a spot by the fire. | Come raid with us |
+| The picture leaking into the words | There's room in the next photo. | Photo goes here once we clear it. |
+| A cute reason | If your spec wasn't there, that's a good reason to say hello. | Ask an officer what's open for your class. |
+| Two-part slogan headings | Two versions, one Discord | Ranks for Forever and Classic MoP |
+| A full stop on a heading to make it sound deep | Horde, on WoW Forever. | Raiding with Big Yikes |
+| A moral at the end | That's the point: everyone starts on equal footing. | (cut it) |
+| Stock phrases | Straight from our logs. An officer takes it from there. | From our logs on December 15. An officer approves you. |
+| A question as a heading | What do you play? | Look up your class |
+| Saying the heading again | Raid resources. Start from what you need to do. | (cut the second line) |
+| Not X, but Y | It's not just a roster, it's your plan. | Your plan for tonight |
+| Three of everything | Rosters, groups and assignments, all in one place. | Say the ones that matter, however many that is |
+| Office words | provides scoped request views | shows the requests you're allowed to review |
+
+Also cut: dashes joining every thought, bold on every noun, "simply", "just" as filler, "easily", "seamless",
+"journey", "ultimate", "elevate", "unleash", "dive in", "whether you're", "at its core", "here's the thing", "we've
+got you covered", "and so much more", "no fuss", "no guesswork", "and that's it".
+
+Don't overcorrect. Chopping every sentence short is its own AI habit. So is adding slang, typos or swearing to sound
+human. Two facts that belong together can share a sentence with "and", "so" or "because".
+
+## Rules that don't bend
+
+1. **Facts come from a source.** Numbers come from `content/guild.json`, the logs or HQ's feed. Never invent a kill, an
+   opening, a member count, a time or something a guildie said. If we don't know, say where to find out.
+2. **"Join the guild"** is the main action on the public site. "Guild" and "guildies", never "clan". Never name a realm.
+3. **Say what's certain.** Signing up isn't a raid spot. Sending a request isn't an approval. Don't promise how long an
+   officer will take.
+4. **Retired:** "We wipe. We laugh. We pull again." and any line that makes wiping the guild's identity.
+5. Sentence case. No all caps. No full stop on headings, buttons or labels. No exclamation marks on the website or in
+   the tools. A Discord welcome can have one. No emoji as icons. No em dashes.
+6. Never put the server password in this repo. Point to the pinned post in #valheim.
+
+## Words we use
+
+| Use | Not |
+| --- | --- |
+| signup (noun), sign up (verb) | sign-up, registration |
+| main, alt, spec, role | primary character, specialization |
+| raid spot | slot, place, seat |
+| assignment for the formal list, job for what one person does | task, duty, responsibility |
+| perms, or "access" for someone new | permissions, authorization |
+| officer, raid lead | admin, manager, staff |
+| choose or pick for options, press for buttons, sign in, sign out | select, click on, log in, log out |
+| delete when it's gone for good, remove when it isn't | the two swapped |
+| down for a killed boss | defeated, fallen, slain |
+
+## Patterns
+
+Lengths are targets. A clear long sentence beats a clipped one.
+
+| Piece | How to write it | Example |
+| --- | --- | --- |
+| Heading | What this is. 2 to 6 words, no full stop. | Raid nights |
+| Line under a heading | Something the heading didn't say, or nothing | Tuesday and Thursday, 7 to 11pm PST, in two teams of 20. |
+| Button | Verb and object, 2 to 4 words. It says what will happen. | Publish this boss |
+| Link | Where it goes, readable on its own | See our logs |
+| Step | The exact clicks, under 20 words | In Steam, right-click Valheim, choose Manage, then Browse local files. |
+| Error | What failed, why if we know, what to do. Never blame the reader. Say it if their work is safe. | Couldn't save the roster. Your changes are still here. Check your connection and try again. |
+| Success | What changed, past tense. The same verb as the button. | Boss published |
+| Empty | What will be here, and how it gets here | No signups yet. They show up here once the Raid-Helper post is up. |
+| Confirm | The question with the object in it, then what it changes and whether it can be undone | Delete this plan? Everyone's jobs for the night go with it. You can't undo this. |
+| Field | A label that's always visible. Help text only if people get it wrong. | Main's name |
+| Waiting | What's happening now | Getting the roster from Raid-Helper |
+
+Text has to work read aloud by a screen reader: no "click here", no meaning carried by colour alone, and alt text that
+says what's in the picture.
+
+## Tone by situation
+
+| They are | So |
+| --- | --- |
+| Deciding whether to join | Friendly and specific. Say when we raid, how far we are and what happens after they press the button. |
+| Mid-raid, on a phone | Fewest words that still make sense. Their job first. |
+| Waiting on an approval | Plain. Say who has it and what they can do meanwhile. |
+| Stuck or blocked | The fix first. No jokes, no apology tour. |
+| Deleting or publishing something | What changes and for whom. |
+| Told no | The reason, and who to ask. |
+
+## Before shipping
+
+- Read the page out loud from top to bottom, headings and buttons included. Anything you wouldn't say to a person in
+  the Discord gets rewritten.
+- Cover the pictures. The words still have to make sense.
+- Run `python tools/voice-check.py --rules <pages>`. It works offline and catches the habits above.
+
+This guide takes its editing steps from the [humanizer](https://github.com/blader/humanizer) skill (MIT) and from UX
+writing practice: purposeful, concise, conversational, clear. Where they disagree with how Zev writes, Zev wins.

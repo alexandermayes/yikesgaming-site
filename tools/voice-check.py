@@ -5,8 +5,8 @@
     python tools/voice-check.py index.html bot/terms.html
 
 Two passes over the visible text of each page:
-  1. Rules (instant, offline): the guide's banned words and moves, "clan" (we're a guild), exclamation marks outside quoted
-     game text, emoji used as icons.
+  1. Rules (instant, offline): the guide's banned words, the habits that make copy read as AI-written, "clan" (we're a
+     guild), exclamation marks outside quoted game text, full stops on headings, emoji used as icons.
   2. Jev (TypeSafe's System One model) for the judgement calls rules can't make: hype or marketing tone, vague claims where
      the guide wants real numbers, and buttons that don't say what happens. Needs TYPESAFE_API_KEY (env or the Windows user
      environment); skipped without it. One request per page, one Noul question per line, so it costs fractions of a cent.
@@ -24,10 +24,21 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BANNED = ["unleash", "elevate", "seamless", "journey", "epic adventure", "dive in", "embark", "ultimate", "vibrant",
-          "next-level", "game-changer", "welcome to the", "whether you're", "it's not just",
+BANNED = ["unleash", "elevate", "seamless", "journey", "adventure", "dive in", "embark", "ultimate", "vibrant",
+          "next-level", "game-changer", "welcome to the", "whether you're", "it's not just", "easily", "effortless",
+          "at its core", "here's the thing", "and so much more", "and that's it", "that's the point", "no fuss",
+          "no guesswork", "got you covered", "straight from", "takes it from there", "look no further", "crafted",
           # Retired in December 2026: the site recruits now, so the wipe jokes are gone from the copy.
-          "we wipe", "we laugh", "pull again", "wiping together", "this page wiped"]
+          "we wipe", "we laugh", "pull again", "wiping together", "this page wiped",
+          # Storybook lines and lines written for the picture.
+          "by the fire", "awaits", "room in the next", "the longhouse is"]
+# Habits that make copy read as AI-written. The voice guide has our own before and after for each.
+HABITS = [
+    (re.compile(r"\b(?:one|two|three|four|five|six) (?:steps|ways|things|clicks)\.\s+[A-Z]", re.I), "count, full stop, payoff: make it one sentence"),
+    (re.compile(r"\bnot (?:just|only)\b[^.]*\bbut\b", re.I), "not X but Y: say the half that matters"),
+    (re.compile(r"\bno [\w-]+, no [\w-]+", re.I), "no X, no Y: say what there is"),
+    (re.compile(r"^(?:one|two|three) [\w' -]+, one [\w' -]+$", re.I), "two-part slogan heading"),
+]
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿]")
 JEV_THRESHOLD = 0.7
 
@@ -57,6 +68,27 @@ def visible_lines(markup: str) -> list[str]:
     return out
 
 
+def clipped(line: str) -> bool:
+    """True when three sentences in a row have five words or fewer."""
+    run = 0
+    for s in re.split(r"(?<=[.?])\s+", line):
+        run = run + 1 if s.endswith((".", "?")) and len(s.split()) <= 5 else 0
+        if run >= 3:
+            return True
+    return False
+
+
+def heading_stops(markup: str) -> list[str]:
+    """Headings and buttons that end in a full stop. Wait for the tag, because the plain text can't tell them apart."""
+    out = []
+    for body in re.findall(r"(?is)<(?:h[1-6]|button)\b[^>]*>(.*?)</(?:h[1-6]|button)>", re.sub(r"(?is)<(script|style|template)\b.*?</\1>", " ", markup)):
+        body = body if isinstance(body, str) else body[-1]
+        text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", body))).strip()
+        if text.endswith(".") and not text.endswith("..."):
+            out.append(text)
+    return out
+
+
 def rule_flags(line: str) -> list[str]:
     low = line.lower()
     flags = [f'banned: "{w}"' for w in BANNED if re.search(r"\b" + re.escape(w) + r"\b", low)]
@@ -66,6 +98,11 @@ def rule_flags(line: str) -> list[str]:
         flags.append("exclamation mark outside quoted game text")
     if "—" in line:
         flags.append("em dash: use a full stop or a comma")
+    if re.search(r"\bsign-ups?\b", low):
+        flags.append('say "signup" (noun) or "sign up" (verb)')
+    flags += [why for rx, why in HABITS if rx.search(line)]
+    if clipped(line):
+        flags.append("three or more very short sentences in a row: join them the way you'd say it")
     if EMOJI.search(line):
         flags.append("emoji used as an icon")
     if low.strip(" .") in ("submit", "get started", "learn more", "click here", "read more"):
@@ -111,8 +148,12 @@ def main() -> int:
     total = 0
     for page in pages:
         page = page if page.is_absolute() else ROOT / page
-        lines = visible_lines(page.read_text(encoding="utf-8", errors="replace"))
+        markup = page.read_text(encoding="utf-8", errors="replace")
+        lines = visible_lines(markup)
         flags = {i: rule_flags(l) for i, l in enumerate(lines)}
+        for text in heading_stops(markup):
+            lines.append(text)
+            flags[len(lines) - 1] = ["full stop on a heading or button"]
         if key and not rules_only:
             try:
                 for i, f in jev_flags(lines, key).items():
