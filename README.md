@@ -23,7 +23,7 @@ Website for the Big Yikes guild, served by GitHub Pages.
 | `assets/css/site.css`, `valheim.css` | Website-only layout, and the parts only the Valheim pages use. |
 | `assets/js/site.js` | Reveals, copy buttons, the phone menu, the photo reel. `camp.js` plays the home scene once. `season.js` sets the seasonal theme; `progress.js` draws world progress. `raids.js` puts raid progress and the next raid nights from Big Yikes HQ over the published ones. |
 | `assets/scenes/` | The illustrations (the camp, the climb, the lake and the free seat) and the pieces the animations move. Its `README.md` says how they were made. `tools/camp-scene.mjs` and `tools/climb-scene.mjs` draw them. |
-| `assets/gallery/` | Guild raid photos shown on the home page, listed in `years` in `content/guild.json`. Zev approved the three there now on December 17, 2026, with the character names left readable. |
+| `assets/gallery/` | Guild photos shown on the home page: raid clears listed in `years` and group photos listed in `moments`, both in `content/guild.json`. Zev approved all of them on December 17, 2026. Throne of Thunder, Naxxramas and Ulduar are screenshots he posted, with the character names left readable. Sunwell, Trial of the Crusader, Icecrown Citadel and the six group photos come from the game's own screenshots. Three of those have one character name blurred: Sunwell, the gnome line-up and the fire hawks. |
 | `assets/fonts/` | Archivo and Source Sans 3, served from here (both under the Open Font License; the licences sit beside them). |
 | `assets/wow/` | Art from the game: icons (`node tools/wow-icons.mjs` fetches missing ones) and raid markers. |
 | `assets/icons/` | Tabler icon set (SVG) used across the site. |

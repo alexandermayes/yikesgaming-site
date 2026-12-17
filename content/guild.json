@@ -182,6 +182,24 @@
       "alt": "The raid on the steps of Naxxramas, with a 15 of 15 Naxxramas banner under them."
     },
     {
+      "when": "January 2024",
+      "title": "Icecrown Citadel, the Lich King on Heroic",
+      "text": "Wrath of the Lich King Classic, 25 players.",
+      "file": "icc",
+      "w": "1920",
+      "h": "540",
+      "alt": "The raid on the Frozen Throne after the Lich King, most of them wearing the Light of Dawn title."
+    },
+    {
+      "when": "June 2023",
+      "title": "Trial of the Crusader",
+      "text": "Wrath of the Lich King Classic.",
+      "file": "toc",
+      "w": "1920",
+      "h": "540",
+      "alt": "The raid in front of Anub'arak, the last boss in Trial of the Crusader."
+    },
+    {
       "when": "March 2023",
       "title": "Ulduar",
       "text": "Wrath of the Lich King Classic.",
@@ -194,7 +212,10 @@
       "when": "2022",
       "title": "Black Temple, Hyjal and Sunwell",
       "text": "The Burning Crusade Classic.",
-      "file": ""
+      "file": "sunwell",
+      "w": "1920",
+      "h": "540",
+      "alt": "The raid gathered around Prophet Velen in Sunwell Plateau after the last boss."
     },
     {
       "when": "2019",
@@ -203,9 +224,18 @@
       "file": ""
     }
   ],
-  "_years": "The guild's history, newest first. Clears are from Zev's own #announcements posts at the time (list and links: brand repo, website/guild-evidence.json and research/v2-media.md). Months are when the guild celebrated, not first-kill dates. No realm names. file is assets/gallery/<file>-960.jpg and -1920.jpg, or empty. The three photos are raid screenshots Zev posted. A fourth, from Sunwell in 2022, is left out because the most readable character name in it does not belong on a recruiting page.",
+  "_years": "The guild's history, newest first. Most clears are from Zev's own #announcements posts at the time (list and links: brand repo, website/guild-evidence.json and research/v2-media.md). Trial of the Crusader and Icecrown Citadel come from the game's own dated screenshots instead: the raid at Anub'arak's body on June 22, 2023, and on the Frozen Throne on January 2, 2024, most of them wearing the Light of Dawn title, which only the 25-player Heroic Lich King gives. Months are when the guild celebrated, not first-kill dates. No realm names. file is assets/gallery/<file>-960.jpg and -1920.jpg, or empty. Throne, Naxxramas and Ulduar are screenshots Zev posted. Sunwell, Trial of the Crusader and Icecrown Citadel are from the Screenshots folder on the PC with the game on it (WoWScrnShot_062322_221640, _062223_231056 and _010224_213105). The Sunwell one is a wider shot from the same night as the one Zev posted, with one character name blurred because it does not belong on a recruiting page. That folder starts in July 2020, so 2019 has no photo.",
   "meetups": [],
   "_meetups": "Photos from real-life meetups, newest first, once the people in them have said yes: [{\"file\":\"meetup-2026\",\"w\":\"1600\",\"h\":\"1067\",\"alt\":\"...\",\"caption\":\"...\",\"when\":\"...\"}]. Same files as years. The home page shows them when the list has items. That the guild meets up in real life is from its own published welcome post.",
+  "moments": [
+    {"wide": true, "file": "gnomes", "w": "1920", "h": "540", "when": "August 2020", "caption": "A few dozen gnomes in Stormwind, nearly all with Zev in their names.", "alt": "A crowd of gnome characters at the gate of Stormwind, many in the same black tabard, with name tags like Zevinold, Mczev and Birthdayzev."},
+    {"half": true, "file": "gnome-boat", "w": "1920", "h": "1080", "when": "August 2020", "caption": "The same gnomes later that night, on a boat.", "alt": "Gnome characters crowded onto a long wooden boat on a dark lake at night."},
+    {"half": true, "file": "frostbrood", "w": "1920", "h": "1080", "when": "March 2024", "caption": "The raid on the drakes from Glory of the Icecrown Raider, 25 player.", "alt": "Rows of undead drakes with blue glowing ribs hovering over a stone balcony on a snowy night, a guild member on each."},
+    {"half": true, "file": "fire-hawks", "w": "1920", "h": "1080", "when": "February 2025", "caption": "Fire hawks from Glory of the Firelands Raider. Most of the raid also has the Firelord title, from heroic Ragnaros.", "alt": "The raid packed onto a ledge of red rock on purple fire hawks, with Firelord in front of most of the names."},
+    {"half": true, "file": "skyscreamers", "w": "1920", "h": "1080", "when": "May 2026", "caption": "Armored Skyscreamers from Glory of the Thundering Raider.", "alt": "The raid flying in formation on blue armored pterrordax mounts between two golden pillars."},
+    {"wide": true, "file": "forever-cave", "w": "1920", "h": "800", "when": "November 2026", "caption": "A few of us on WoW Forever, where most of the guild plays now.", "alt": "Five guild members' characters in a cave, two of them sitting on the ground, with their pets beside them."}
+  ],
+  "_moments": "Group photos for the home page's More about the guild band, oldest first. wide spans both columns, half takes one. All are from the Screenshots folder on the PC with the game on it: WoWScrnShot_080420_183504 and _080420_225533 (Classic, August 4, 2020), _030724_220900 (March 7, 2024), _021825_202831 (February 18, 2025), _051226_221704 (May 12, 2026) and, in the Forever folder, _111026_205959 (November 10, 2026). The captions say only what the pictures show. The mounts are the rewards for those Glory achievements (Icebound Frostbrood Vanquisher for the 25-player one, Corrupted Fire Hawk, Armored Skyscreamer), and Firelord is the title for Heroic: Ragnaros, all per warcraft.wiki.gg. Most of the gnome names have Zev in them; why is not recorded, so the caption does not guess. Two character names are blurred because they do not belong on a recruiting page, one in the gnome line-up and one in the fire hawks. The cave shot is cropped and brightened a little. Zev approved them on December 17, 2026.",
   "raidSizeThen": "20",
   "raidTanks": "2",
   "raidHealers": "4",

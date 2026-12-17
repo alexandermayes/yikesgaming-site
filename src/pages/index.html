@@ -143,6 +143,12 @@
         <h2 id="also-title">More about the guild</h2>
         <p class="lead">There are <span data-members>{{guild.membersFallback}}</span> of us in the Discord, and we play other games together too.</p>
       </div>
+      <!--@if guild.moments-->
+      <div class="moments-head"><h3 id="moments-title">Group photos</h3><p class="muted">From 2020 to now, oldest first.</p></div>
+      <ul class="moments" aria-labelledby="moments-title"><!--@each guild.moments-->
+        <li data-rise<!--@item.wide--> class="wide"<!--@/item-->><figure><img src="/assets/gallery/{{item.file}}-960.jpg" srcset="/assets/gallery/{{item.file}}-960.jpg 960w, /assets/gallery/{{item.file}}-1920.jpg 1920w" sizes="(max-width: 700px) 100vw, <!--@item.wide-->min(92vw, 1312px)<!--@/item--><!--@item.half-->min(46vw, 650px)<!--@/item-->" alt="{{item.alt}}" width="{{item.w}}" height="{{item.h}}" loading="lazy" decoding="async"><figcaption>{{item.caption}} <span>{{item.when}}</span></figcaption></figure></li><!--@end-->
+      </ul>
+      <!--@end-->
       <!--@if guild.meetups-->
       <ul class="meetups"><!--@each guild.meetups-->
         <li data-rise><figure><img src="/assets/gallery/{{item.file}}-960.jpg" srcset="/assets/gallery/{{item.file}}-960.jpg 960w, /assets/gallery/{{item.file}}-1920.jpg 1920w" sizes="(max-width: 700px) 100vw, 46vw" alt="{{item.alt}}" width="{{item.w}}" height="{{item.h}}" loading="lazy" decoding="async"><figcaption><b>{{item.caption}}</b> <span>{{item.when}}</span></figcaption></figure></li><!--@end-->

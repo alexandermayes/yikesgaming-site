@@ -187,9 +187,14 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 .also li { display: grid; align-content: start; gap: var(--s3); padding-top: var(--s4); border-top: 1px solid var(--line); }
 .also h3 { font: 800 var(--fs-app)/1.15 var(--display); letter-spacing: -.03em; }
 @media (min-width: 700px) { .also { grid-template-columns: 1fr 1fr; } }
-.meetups { display: grid; gap: var(--s5); margin: 0 0 var(--s7); padding: 0; list-style: none; }
-.meetups img { width: 100%; height: auto; } .meetups figcaption { margin-top: var(--s3); } .meetups figcaption span { color: var(--muted); }
-@media (min-width: 700px) { .meetups { grid-template-columns: 1fr 1fr; } }
+.meetups, .moments { display: grid; gap: var(--s5); margin: 0 0 var(--s7); padding: 0; list-style: none; }
+.meetups img, .moments img { width: 100%; height: auto; background: var(--surface); }
+.meetups figcaption, .moments figcaption { margin-top: var(--s3); max-width: 44rem; } .meetups figcaption span, .moments figcaption span { color: var(--muted); }
+@media (min-width: 700px) { .meetups, .moments { grid-template-columns: 1fr 1fr; } .moments .wide { grid-column: 1 / -1; } }
+/* Group photos: their own small heading inside the band, with the same rule above it as the list below. */
+.moments-head { display: grid; gap: var(--s2); margin-bottom: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--line); }
+.moments-head h3 { font: 800 var(--fs-app)/1.15 var(--display); letter-spacing: -.03em; }
+.moments { row-gap: var(--s6); }
 .lake { position: relative; overflow: hidden; max-width: 2400px; margin-inline: auto; margin-top: var(--s7); }
 .lake picture, .lake img { display: block; width: 100%; }
 /* Past the picture's full width its sides fade into the page, like the camp, so no hard edge shows. The fade is on
