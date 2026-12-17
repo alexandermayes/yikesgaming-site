@@ -22,6 +22,7 @@
 <!--@include head-shared-->
 <!--@include gsap-->
 <script src="/assets/js/site.js?v={{site.assetVersion}}" defer></script>
+<script src="/assets/js/raids.js?v={{site.assetVersion}}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -52,12 +53,13 @@
       </div>
       <div class="stack">
         <table class="table nights">
-          <thead><tr><th scope="col">Night</th><th scope="col">Time</th><th scope="col">Who</th><th scope="col">Raid</th></tr></thead>
+          <thead><tr><th scope="col">Night</th><th scope="col">Time</th><th scope="col">Raid</th></tr></thead>
           <tbody>
-            <tr data-rise><th scope="row">Tuesday</th><td>{{guild.raidTimes}}</td><td>Both teams</td><td>{{guild.raidNow}}</td></tr>
-            <tr data-rise><th scope="row">Thursday</th><td>{{guild.raidTimes}}</td><td>Both teams</td><td>{{guild.raidNow}}</td></tr>
+            <tr data-rise><th scope="row">Tuesday</th><td>{{guild.raidTimes}}</td><td>{{guild.raidNow}}</td></tr>
+            <tr data-rise><th scope="row">Thursday</th><td>{{guild.raidTimes}}</td><td>{{guild.raidNow}}</td></tr>
           </tbody>
         </table>
+        <p class="hint" id="nights-from" hidden>These are the next raids on our Raid-Helper signups.</p>
         <div class="stack" style="gap:var(--s3)" data-rise>
           <h3>Each team brings</h3>
           <ul class="roles">
@@ -113,5 +115,12 @@
 </main>
 
 <!--@include footer-->
+<script>
+// The next raid nights, from Raid-Helper through Big Yikes HQ. Without them the table keeps the usual week.
+document.addEventListener('DOMContentLoaded', function () {
+  fetch('https://hq.yikesgaming.com/public/stats.json', { cache: 'no-store' }).then(function (r) { return r.json(); })
+    .then(function (d) { if (d.wow && window.BYRaids) BYRaids.nights(d.wow.nights); }).catch(function () {});
+});
+</script>
 </body>
 </html>

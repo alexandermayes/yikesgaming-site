@@ -77,7 +77,9 @@ Nothing on the site is invented. Each fact has one home:
 |---|---|
 | Founding year, raid nights and times, Discord invite, links | `content/guild.json` |
 | Raids cleared before, with the photos | `years` in `content/guild.json`, newest first, from the guild's own Discord announcements |
-| Bosses down in the current raid, best pulls, who was in the last raid | `node tools/logs.mjs` reads the guild's public Warcraft Logs page and writes the `raid…` facts. The page always says which night they are from. |
+| Group photos | `moments` in `content/guild.json`, oldest first, from the game's own dated screenshots. Captions say only what the picture shows. |
+| Bosses down in the current raid, best pulls, who was in the last raid | `node tools/logs.mjs` reads the guild's public Warcraft Logs page and writes the `raid…` facts. The page always says which night they are from. HQ reads the same logs every ten minutes, and the browser shows its numbers when they are newer. |
+| The next raid nights | Raid-Helper, through `stats.json` from HQ, read in the browser. Without it `/wow/` shows the usual week. |
 | Open raid spots | `openings` in `content/guild.json`, or live from HQ's public feed when it carries `wow.needs` |
 | Members, who is online, the Valheim world | `https://hq.yikesgaming.com/public/stats.json`, read in the browser |
 
