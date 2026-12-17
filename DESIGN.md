@@ -1,6 +1,7 @@
 # Big Yikes design system (v5)
 
-The rulebook for yikesgaming.com, Big Yikes HQ and the raid tool. It replaced the v4 "BY Tactile" kit in December 2026.
+The rulebook for yikesgaming.com, Big Yikes HQ, the raid tool and the guild's addons in the game. It replaced the v4
+"BY Tactile" kit in December 2026.
 
 One test decides every choice: a stranger wants to join after ten seconds on the public site, and a guildie knows
 their job after ten seconds on a phone.
@@ -14,12 +15,25 @@ Bing and Beti doing the warm part. The interface stays out of the way.
 |---|---|---|
 | `design/tokens.json` | Every colour, size, space, radius and duration. The only place they change. | You, by hand |
 | `assets/css/tokens.css` | The same values as CSS variables. | `node tools/tokens.mjs` writes it |
-| `assets/css/brand.css` | Base styles shared with HQ: type, buttons, fields, rows, state words, tabs, overlays, steps, progress. | You, by hand, here only |
+| `assets/css/brand.css` | Base styles shared with HQ and the raid tool: type, buttons, fields, switches, rows, state words, tabs, overlays, toasts, confirms, empty states, steps, progress. | You, by hand, here only |
+| `design/shell.css` | The menu and page area HQ and the raid tool share: the side menu, its small size, the phone bar and sheet. | You, by hand, here only |
+| `design/parts.html` | Every shared part drawn once, with its states. Open it after a change to `brand.css`. | You, by hand |
 | `assets/css/site.css` | Website-only layout: header, footer, bands, the hero, the camp scene, page parts. | You, by hand |
 | `assets/css/valheim.css` | Parts only the Valheim pages use. | You, by hand |
 
-`node tools/tokens.mjs` also writes the copies HQ and the raid tool carry. `node tools/tokens.mjs --check` fails when
-any copy has drifted. Never edit a copy. If a value or a part is missing, add it here and regenerate.
+`node tools/tokens.mjs` also writes the copies the other projects carry:
+
+| Project | Its copies |
+|---|---|
+| HQ (`hq/longhouse/static/`) | `tokens.css`, `brand.css`, `shell.css`, the fonts |
+| Raid tool (`raid/src/web/styles/`) | `shared-tokens.css`, `shared-brand.css`, `shared-shell.css` |
+| Addons (`addon/BigYikesCore/`) | `Tokens.lua`, the same values as a Lua table. See "In the game". |
+
+`node tools/tokens.mjs --check` fails when any copy has drifted. Never edit a copy. If a value or a part is missing,
+add it here and regenerate. `node tools/design-check.mjs` then reads all four projects for the mistakes a rule can
+catch: a colour that isn't a token, text under 14px, an uppercase label, a side stripe, a duration that isn't a token.
+A line that has to break a rule says why on the same line (`/* design-ok: the fire's own colour */`), and
+`node tools/design-check.mjs --list` prints every line that does.
 
 ## Rules
 
@@ -55,6 +69,66 @@ any copy has drifted. Never edit a copy. If a value or a part is missing, add it
 
 Contrast, measured on `--ground`: ink 19.1, muted 9.5, action 13.2, success 10.8, warning 9.4, danger 7.9,
 stale 9.7, edge 4.6, disabled 5.7.
+
+## Parts
+
+`design/parts.html` draws each of these. Reach for one before writing a new one.
+
+| Part | Class | Use it for |
+|---|---|---|
+| Buttons | `.btn`, `.btn.ghost`, `.btn.text`, `.btn.danger`, `.btn.small`, `.icon-btn` | One `.btn` in view. `.icon-btn` always has an `aria-label`. |
+| Fields | `input`, `select`, `textarea`, `.hint`, `.error` | The label sits above. The hint says what to type. The error replaces the hint. |
+| Switch | `.sw` with `.switch` and `.sw-word` | A setting that takes effect at once. The word beside it says On or Off. |
+| Rows | `.rows`, `.table` | Any list. A table stacks into labelled rows on phones. |
+| State words | `.state.good`, `.warn`, `.bad`, `.stale`, `.off`, `.badge`, `.done` | What something is right now. `.done` stands where a finished button was. |
+| Tabs | `.tabs-line` | Views of the same thing. The current one has the yellow underline. |
+| Note | `.note` | One thing the reader has to know before they act. |
+| Empty | `.empty` | A list with nothing in it. One line, what happens next, at most one quiet button. |
+| Confirm | `.confirm` | The question before something is lost, in place of the button that opened it. |
+| Dialog and sheet | `dialog`, `dialog.sheet` | Work that needs focus. A sheet on phones. |
+| Toast | `.toast`, `.toast.bad`, `.toast-host` | What just happened, for a few seconds. Never the only place an error shows. |
+| Copy line | `.copyline` | A value people copy: an address, a command, a link. |
+| Steps | `.steps` | A real sequence, in order. |
+| Progress | `.meters`, `.bar`, `.journey`, `.trophies` | How far the guild has got. |
+| Menu | `.rail`, `.nav-group`, `.where`, `.nav-sheet` (in `shell.css`) | The one menu of HQ and the raid tool. |
+
+## Words the interface uses
+
+The same thing is said the same way in every project.
+
+- **Times** are written the way a guildie says them: "7pm PST", "7:42pm PST", "Tue, Dec 15, 7pm PST". Twelve-hour, no
+  ":00", lower-case am and pm, and always the zone, because raiders live in several. The game shows the player's own
+  clock, so the addon leaves the zone off and says "In your local time" once.
+- **How long ago** is spelled out: "just now", "5 minutes ago", "1 hour ago", "3 days ago". No "5 h ago".
+- **Loading** names what is loading: "Loading the plan…".
+- **Saving** is quiet. A toast says what was saved and what it changes: "Boss setup saved. Tuesday's raid uses it now."
+- **Errors** say what failed and what to do: "Couldn't reach the server. Check your connection and try again."
+- **Confirms** name what goes: "Remove Onyxia from this raid night? Its assignments go with it." The buttons are the
+  action and the way out, in the same words: "Remove it" and "Keep it". Never "Yes" and "No", never "Are you sure".
+- **Empty lists** say why and what happens next: "No one has applied yet. New applications show up here."
+- **Keyboard hints** (`<kbd>`) show only where a pointer isn't the faster way: search, and moving through a list.
+- **A count** takes its noun and agrees with it: "1 raider", "12 raiders". Zero is a sentence, not "0".
+
+## People, classes and roles
+
+- **Class colours** are the game's own (`--class-warrior` and the rest). They colour a class icon's outline or a name
+  in a roster, never a fill or a button. Four are too dark to read as text on our ground, so text uses the lighter
+  `--class-text-*` where one exists.
+- **Roles** are always tank, healer, melee, ranged, in that order, each with its icon (see "WoW icons") and its word.
+- **You** are marked with the word "You" and the selected fill or a yellow underline. Yellow is the "yours" marker
+  everywhere, which is why nothing else may be yellow.
+- **Names** are shown as the player writes them. In a roster or an assignment a long name wraps. It isn't cut with an
+  ellipsis where someone is looking for their own.
+
+## Screen sizes
+
+- **900px** is the one line between "phone or small tablet" and "wide". Below it HQ and the raid tool fold the menu into
+  a bar with a sheet, and tables stack. The website's header folds a little sooner, at 860px.
+- **640px** and below, a dialog becomes a sheet and its buttons stack full width.
+- Everything works at **320px** wide. Nothing is hidden on a phone that a raider needs mid-raid.
+- **Pictures** ship in the sizes the page shows them. `python tools/photos.py` writes the AVIF and WebP copies beside
+  each photo, and `python tools/photos.py --check` fails when a copy is missing.
+  Every `<img>` has its width and height, so the page doesn't move when the picture arrives.
 
 ## Voice
 
@@ -166,11 +240,46 @@ One source and one folder, so every WoW page shows the same art.
 - **Credit**: the art is Blizzard's. Any page that uses it says so and links Wowhead.
 
 
+## In the game
+
+The guild's addons (`addon/BigYikesCore`, `addon/BigYikesEssentials`, `addon/BigYikesRecruitStats`) draw their own
+windows: the daily update with raid signups, the boss assignments, the `/bigyikes` setup panel. They follow the same
+rules, with the differences the game forces.
+
+- **Colours** come from `BigYikesTokens`, the table `tools/tokens.mjs` writes to `addon/BigYikesCore/Tokens.lua`.
+  `BigYikesCore/Style.lua` wraps it as `BigYikesUI`: `UI.c.ink`, `UI.color("warning")`, `UI.code("muted")` for chat
+  text. An addon never writes a hex colour. `design-check.mjs` fails one that isn't a token.
+- **Fonts** are the website's two, cut for the game by `auras/essentials/fonts.py`: Archivo at its widest, weight 800,
+  for titles (`UI.title`), and Source Sans 3 at 600 and 700 (`UI.body`, `UI.strong`) under the name "Big Yikes Text".
+  The game can't read a variable font and treats "Source" as a reserved name, hence the cut and the rename. Figures line
+  up in all three. The text font keeps Latin with accents, Greek and Cyrillic, so most player names draw in it.
+- **Sizes.** One unit in the game is about 1.4 screen pixels at 1080p. Text is never under 12 units, which is the
+  website's 16px. Window titles are 17, section titles 14 or 15, body 13 or 14, meta 12.
+- **Shape.** Windows 10, controls 5, lines 1 unit, the same as the sites. A full button is 44 units tall. The small
+  button (`UI.small`, 24 tall) is for a row inside a window, where a full one would shout.
+- **One yellow action per window.** In the daily update that is "Sign up" on the next raid. Every other button is the
+  outlined one. A tab or nav entry is plain text, and the current one is ink over a 2-unit yellow line.
+- **State is a word** here too: a dot and "Loaded", "Update ready", "Not installed". A switch has "On" or "Off" beside
+  it. Yours is marked "You".
+- **Chat lines** start with the guild's name in yellow and then speak in the game's own chat colours. A state inside a
+  chat line uses `UI.code`.
+- **Art** (buttons, switches, the window ground) is drawn by `auras/essentials/ui.py` from the same tokens, and
+  `auras`' build copies it into both addons. Nothing is drawn by hand. `python ui.py` also writes preview pictures of
+  each window to `auras/essentials/dist/`, which is the quickest way to look at a change without the game.
+- **The aura pack** keeps its own look on screen (icons, bars and timers are the game's language), but its words use the
+  same two fonts through the names "Big Yikes" and "Big Yikes Text", and its accents are the guild yellow.
+- **No motion** beyond what the game does by itself.
+
+A window can only be judged in the game, at the UI scale people play at. Look at it there before a release.
+
 ## Ship checks
 
-Run all five before a commit. Each prints what it checked and exits non-zero on a problem.
+Run all of these before a commit. Each prints what it checked and exits non-zero on a problem.
 
 - `node tools/tokens.mjs --check`: every generated copy of the tokens and base styles matches `design/tokens.json`.
+- `node tools/design-check.mjs`: no project writes a colour, size or duration outside the tokens, an uppercase label
+  or a side stripe.
+- `python tools/photos.py --check`: every photo has its smaller copies.
 - `node tools/build.mjs --check`: every root page matches its source in `src/pages/`.
 - `node tools/check.mjs`: every local link, anchor, asset, stylesheet `url()`, og image and WoW icon resolves; the
   camp and climb pieces exist; every page has lang, viewport and canonical.

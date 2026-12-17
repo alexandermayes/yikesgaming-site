@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Big Yikes design system: the parts</title>
+<!-- Every part in assets/css/brand.css, drawn once with its states. Not linked from the site. Open it after a change
+     to brand.css or tokens.json, at 390px and 1440px. A new shared part gets a section here. Rules: DESIGN.md. -->
+<meta name="theme-color" content="#090908">
+<link rel="icon" href="/assets/brand/favicon-64.png" type="image/png">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/brand.css">
+<style>
+  /* Only what lays this page out. Nothing here is a part. */
+  .part { display: grid; gap: var(--s4); padding-block: var(--s6); border-top: 1px solid var(--line); }
+  .part > h2 { font-size: var(--fs-h3); letter-spacing: 0; font-family: var(--body); font-weight: 700; }
+  .part > .muted { margin-top: calc(-1 * var(--s3)); }
+  .line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4); }
+  .field { display: grid; gap: var(--s2); max-width: 420px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s4); list-style: none; margin: 0; padding: 0; }
+  .swatches li { display: grid; gap: var(--s2); }
+  .swatches i { height: 48px; border: 1px solid var(--line); border-radius: var(--r-control); }
+  .held { position: static; transform: none; }
+  @media (min-width: 900px) { .part { grid-template-columns: 220px minmax(0, 1fr); column-gap: var(--s6); } .part > h2, .part > .muted { grid-column: 1; } .part > :not(h2, .muted) { grid-column: 2; } .part > .muted { margin-top: 0; } }
+</style>
+</head>
+<body>
+<main class="wrap" style="padding-block: var(--s7) var(--s8)">
+  <h1>The parts</h1>
+  <p class="lead" style="margin-block: var(--s4) var(--s6)">Every shared part of yikesgaming.com, HQ and the raid tool, drawn once. The rules are in <code>DESIGN.md</code>. The values are in <code>design/tokens.json</code>.</p>
+
+  <section class="part" aria-labelledby="p-colour">
+    <h2 id="p-colour">Colour</h2>
+    <p class="muted">Yellow is the main action, the focus ring and the mark for "current" or "yours". Nothing else.</p>
+    <ul class="swatches">
+      <li><i style="background: var(--ground)"></i><span>Ground</span></li>
+      <li><i style="background: var(--surface)"></i><span>Surface</span></li>
+      <li><i style="background: var(--surface-2)"></i><span>Surface 2</span></li>
+      <li><i style="background: var(--selected)"></i><span>Selected</span></li>
+      <li><i style="background: var(--line)"></i><span>Line</span></li>
+      <li><i style="background: var(--edge)"></i><span>Edge</span></li>
+      <li><i style="background: var(--ink)"></i><span>Ink</span></li>
+      <li><i style="background: var(--muted)"></i><span>Muted</span></li>
+      <li><i style="background: var(--action)"></i><span>Action</span></li>
+      <li><i style="background: var(--success)"></i><span>Success</span></li>
+      <li><i style="background: var(--warning)"></i><span>Warning</span></li>
+      <li><i style="background: var(--danger)"></i><span>Danger</span></li>
+    </ul>
+  </section>
+
+  <section class="part" aria-labelledby="p-type">
+    <h2 id="p-type">Type</h2>
+    <p class="muted">Archivo for titles. Source Sans 3 for everything else. Sentence case.</p>
+    <div class="stack" style="display: grid; gap: var(--s4)">
+      <p class="display" style="font-size: var(--fs-h1); line-height: 1">Page title</p>
+      <p class="display" style="font-size: var(--fs-h2); line-height: 1.08">Section title</p>
+      <h3>A heading inside a section</h3>
+      <p class="lead">A lead line says what the page is for in one sentence.</p>
+      <p>Body text is 16px or more wherever someone reads mid-raid. <a href="#p-type">A link</a> is underlined. <strong>Bold</strong> marks the one thing to notice. Numbers line up: <span class="num">1,204</span>.</p>
+      <p class="muted">Muted text is for what you can skip.</p>
+      <p>A value people copy is in mono: <code>/bigyikes</code></p>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="p-buttons">
+    <h2 id="p-buttons">Buttons</h2>
+    <p class="muted">One yellow button in view. The rest are outlined or text.</p>
+    <div class="line">
+      <button class="btn" type="button">Main action</button>
+      <button class="btn ghost" type="button">Second action</button>
+      <button class="btn text" type="button">Third action</button>
+      <button class="btn danger" type="button">Delete the plan</button>
+      <button class="btn" type="button" disabled>Can't be used now</button>
+    </div>
+    <div class="line">
+      <button class="btn ghost small" type="button">Small</button>
+      <button class="icon-btn" type="button" aria-label="Search"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/></svg></button>
+      <span class="done"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12l5 5L20 7"/></svg>Published</span>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="p-fields">
+    <h2 id="p-fields">Fields</h2>
+    <p class="muted">The label sits above. An error takes the hint's place and says what to do.</p>
+    <div class="field"><label for="f-name">Character name</label><input id="f-name" type="text" placeholder="As it is spelled in the game"><span class="hint">We use it to find your logs.</span></div>
+    <div class="field"><label for="f-class">Class</label><select id="f-class"><option>Pick a class</option><option>Druid</option><option>Mage</option></select></div>
+    <div class="field"><label for="f-bad">Discord name</label><input id="f-bad" type="text" value="someone#" aria-invalid="true" aria-describedby="f-bad-e"><span class="error" id="f-bad-e">That isn't a Discord name. Copy it from your profile.</span></div>
+    <div class="field"><label for="f-note">Note for the officers</label><textarea id="f-note"></textarea></div>
+    <label class="check"><input type="checkbox" checked> Post it in the raid channel too</label>
+    <label class="sw"><input type="checkbox" role="switch" class="switch" checked> Ready check reminder <span class="sw-word" aria-hidden="true"></span></label>
+    <label class="sw"><input type="checkbox" role="switch" class="switch"> Quiet during boss fights <span class="sw-word" aria-hidden="true"></span></label>
+  </section>
+
+  <section class="part" aria-labelledby="p-state">
+    <h2 id="p-state">State words</h2>
+    <p class="muted">The word carries it. The colour only repeats it.</p>
+    <div class="line">
+      <span class="state good">Online</span><span class="state warn">Update ready</span><span class="state bad">Offline</span><span class="state stale">Last checked 2 hours ago</span><span class="state off">Switched off</span>
+    </div>
+    <div class="line"><span class="badge">Members</span><span class="badge good">Open</span><span class="badge bad">Full</span></div>
+  </section>
+
+  <section class="part" aria-labelledby="p-rows">
+    <h2 id="p-rows">Rows and tables</h2>
+    <p class="muted">A list is rows split by 1px lines. No card around each one.</p>
+    <table class="table">
+      <thead><tr><th>Raid</th><th>When</th><th class="r">Signed up</th></tr></thead>
+      <tbody>
+        <tr><td>First raid of the week</td><td>Tue, Dec 15, 7pm PST</td><td class="r">24</td></tr>
+        <tr><td>Second raid of the week</td><td>Thu, Dec 17, 7pm PST</td><td class="r">19</td></tr>
+      </tbody>
+    </table>
+    <nav class="tabs-line" aria-label="Sample tabs"><a href="#p-rows" aria-current="page">Plan</a><a href="#p-rows">Roster</a><a href="#p-rows">History</a></nav>
+    <details><summary>A row that opens <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9l6 6l6-6"/></svg></summary><div><p>The detail a phone hides until someone asks for it.</p></div></details>
+  </section>
+
+  <section class="part" aria-labelledby="p-feedback">
+    <h2 id="p-feedback">Feedback</h2>
+    <p class="muted">Say what happened, what failed and what to do next.</p>
+    <p class="note">One thing the reader has to know before they act.</p>
+    <div class="empty"><b>No one has applied yet.</b><p>New applications show up here.</p></div>
+    <div class="confirm"><p>Remove this boss from the raid night? Its assignments go with it.</p><div class="actions"><button class="btn danger small" type="button">Remove it</button><button class="btn ghost small" type="button">Keep it</button></div></div>
+    <div class="toast held" role="status">Boss setup saved.</div>
+    <div class="toast bad held" role="status">Couldn't reach the server. Check your connection and try again.</div>
+  </section>
+
+  <section class="part" aria-labelledby="p-copy">
+    <h2 id="p-copy">Copy line</h2>
+    <p class="muted">The button says what it copied.</p>
+    <div class="copyline"><span class="label">Chat command</span><span class="value cmd">/bigyikes</span><button class="btn ghost small" type="button">Copy</button></div>
+  </section>
+
+  <section class="part" aria-labelledby="p-steps">
+    <h2 id="p-steps">Steps</h2>
+    <p class="muted">Only for a real sequence.</p>
+    <ol class="steps">
+      <li><div><h3>Join the Discord</h3><p class="muted">Answer the join questions.</p></div></li>
+      <li><div><h3>Finish setup</h3><p class="muted">Pick your game and your main.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="part" aria-labelledby="p-progress">
+    <h2 id="p-progress">Progress</h2>
+    <p class="muted">Reached is in ink, next is named, the rest says it is still ahead.</p>
+    <div class="meters">
+      <div><div class="meter-top"><b>Bosses down</b><span><b>6</b> of 10</span></div><div class="bar"><span style="transform: scaleX(.6)"></span></div></div>
+    </div>
+    <ol class="journey">
+      <li class="node reached"><b>First boss</b><small>Down</small></li>
+      <li class="node next"><b>Second boss</b><small>Next</small></li>
+      <li class="node locked"><b>Third boss</b><small>Still ahead</small></li>
+    </ol>
+  </section>
+
+  <section class="part" aria-labelledby="p-overlay">
+    <h2 id="p-overlay">Dialog</h2>
+    <p class="muted">For work that needs focus. A sheet from the bottom on phones.</p>
+    <div class="line"><button class="btn ghost" type="button" id="open-dialog">Open the dialog</button></div>
+    <dialog class="sheet" id="sample-dialog" aria-labelledby="sample-dialog-title">
+      <h2 id="sample-dialog-title">Publish this plan?</h2>
+      <p>Raiders see it as soon as you publish.</p>
+      <form method="dialog" class="actions"><button class="btn ghost" value="no">Keep editing</button><button class="btn" value="yes">Publish</button></form>
+    </dialog>
+  </section>
+
+  <section class="part" aria-labelledby="p-menu">
+    <h2 id="p-menu">Menu</h2>
+    <p class="muted">Shared by HQ and the raid tool.</p>
+    <p>The menu is in <code>design/shell.css</code>. It fills the whole window, so it isn't drawn here. See it in HQ's own dev server, wide and at phone width.</p>
+  </section>
+</main>
+<script>
+  // The one script: the sample dialog needs a real open, so its backdrop and focus are the real ones.
+  document.getElementById('open-dialog').addEventListener('click', function () { document.getElementById('sample-dialog').showModal(); });
+</script>
+</body>
+</html>

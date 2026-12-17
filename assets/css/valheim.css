@@ -91,3 +91,9 @@
 .board td { font-size: 1rem; }
 .board .notes { display: block; color: var(--muted); font-size: var(--fs-meta); font-weight: 400; }
 .board .rank { width: 2.5rem; color: var(--muted); }
+
+/* ---- the in-game item tooltip, in Valheim's own colours. They are the game's, so they are not tokens. */
+.tooltip { max-width: 440px; padding: 16px 18px; border: 1px solid #3A3E45; border-radius: 6px; background: #14161A; color: #F4F1EA; line-height: 1.45; } /* design-ok: Valheim's tooltip colours */
+.tooltip .t-title { font-weight: 700; font-size: 1.1875rem; } .tooltip .t-sub { color: #8FB7FF; font-size: var(--fs-meta); margin-bottom: 10px; } /* design-ok: Valheim's tooltip colours */
+.tooltip ul { list-style: none; margin: 0; padding: 0; } .tooltip li { display: flex; align-items: center; gap: 10px; min-height: 30px; color: #5BE37F; } .tooltip li .vi { width: 24px; height: 24px; flex: none; } /* design-ok: Valheim's tooltip colours */
+.tooltip .t-flavor { margin-top: 10px; color: #C9B98A; font-size: var(--fs-meta); } /* design-ok: Valheim's tooltip colours */

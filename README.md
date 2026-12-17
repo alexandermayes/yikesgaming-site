@@ -9,7 +9,7 @@ Website for the Big Yikes guild, served by GitHub Pages.
 | `tools/build.mjs` | `node tools/build.mjs` writes the root pages from `src/`; `--check` fails if a root page drifted from its source (the mod-pin workflow runs it every hour). Sources can repeat a block per list entry (`<!--@each guild.key-->`) and show a block only when a fact exists (`<!--@if-->`, `<!--@unless-->`). |
 | `tools/logs.mjs` | `node tools/logs.mjs` reads the guild's public Warcraft Logs page and writes bosses down, best pulls and the last raid's classes into `content/guild.json` (no player names). Needs the settings `WCL_CLIENT_ID` and `WCL_CLIENT_SECRET`. `--dry` prints without writing. Visitors see newer numbers than these on their own: HQ reads the same logs every ten minutes and `assets/js/raids.js` puts them over the page. Run it, then build, when the guild moves to a new raid, and now and then so the page is close without HQ. |
 | `tools/check.mjs` | `node tools/check.mjs`: every local link, anchor, asset, stylesheet `url()` and og image resolves; the camp and climb pieces exist; every page has lang, viewport and canonical. |
-| `design/tokens.json`, `tools/tokens.mjs` | **The design system's one source.** Edit the JSON, run `node tools/tokens.mjs`, and it writes `assets/css/tokens.css` here plus the copies Big Yikes HQ and the raid tool carry. `--check` fails if any copy drifted. |
+| `design/tokens.json`, `tools/tokens.mjs` | **The design system's one source.** Edit the JSON, run `node tools/tokens.mjs`, and it writes `assets/css/tokens.css` here plus the copies Big Yikes HQ, the raid tool and the addon carry. `--check` fails if any copy drifted. |
 | `index.html` | Home page (generated). Recruiting first: raid progress, open spots, photos, how to join. |
 | `wow/index.html` | WoW page (generated): raid nights, what each team brings, raid resources, guild ranks. |
 | `join/index.html` | How to join (generated): the four steps from the invite to a guild rank. |
@@ -31,6 +31,9 @@ Website for the Big Yikes guild, served by GitHub Pages.
 | `tools/bump-mods.ps1`, `tools/build-modpack.ps1`, `.github/workflows/mods.yml` | The hourly mod-pin check: newer Thunderstore releases rewrite the installer, the page source and the zip, rebuild the pages, and commit. |
 | `tools/render.ps1`, `tools/og-*.html` | Sources for the link-preview images. Re-render with `pwsh tools/render.ps1`. |
 | `tools/voice-check.py` | Voice check for copy. `--rules` runs offline and catches the habits that make copy read as AI-written. |
+| `tools/design-check.mjs` | `node tools/design-check.mjs` reads this site, HQ, the raid tool and the addons for what a rule can catch: a colour, size or duration that isn't a token, an uppercase label, a side stripe. `--list` prints the lines allowed by a `design-ok` note. |
+| `tools/photos.py` | `python tools/photos.py` writes the smaller AVIF and WebP copies of each photo and logo; `--check` fails if one is missing. |
+| `design/parts.html`, `design/shell.css` | Every shared part drawn once (not linked from the site), and the menu HQ and the raid tool share. |
 | `.claude/skills/big-yikes-design/`, `big-yikes-voice/` | Claude Code skills that keep new pages in the design system and the guild's voice. |
 | `install`, `uninstall` | Short-URL copies of `valheim/install.ps1` and `valheim/uninstall.ps1` (so the command is `irm https://yikesgaming.com/install \| iex`). Copy them again whenever you edit the .ps1 files by hand; the mod-pin workflow re-copies them on every bump and fails its run if they drift. |
 | `CNAME` | Tells GitHub Pages to serve this site at `yikesgaming.com`. |

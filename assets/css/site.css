@@ -27,7 +27,7 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 .menu-sheet { padding-top: var(--s4); }
 .sheet-nav { display: grid; }
 .sheet-nav a { display: flex; align-items: center; justify-content: space-between; min-height: 52px; border-bottom: 1px solid var(--line); font-size: 1.1875rem; font-weight: 600; text-decoration: none; }
-.sheet-nav a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--action); padding-left: 12px; }
+.sheet-nav a[aria-current="page"] { text-decoration-line: underline; text-decoration-color: var(--action); text-decoration-thickness: 2px; text-underline-offset: 7px; }
 .menu-sheet form { margin-top: var(--s5); } .menu-sheet form .btn { width: 100%; }
 @media (max-width: 859px) {
   :root { --head-h: 56px; }
@@ -80,8 +80,8 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 .camp-live { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
 .camp-live.on { visibility: visible; }
 .camp-live > * { position: absolute; max-width: none; }
-.camp-live .ember { width: max(.42%, 4px); aspect-ratio: 1; border-radius: 50%; background: #FFDF7E; opacity: 0; }
-.camp-live .ember:nth-child(odd) { background: #FB8E1E; width: max(.32%, 3px); }
+.camp-live .ember { width: max(.42%, 4px); aspect-ratio: 1; border-radius: 50%; background: #FFDF7E; opacity: 0; } /* design-ok: the fire's own colour, part of the picture */
+.camp-live .ember:nth-child(odd) { background: #FB8E1E; width: max(.32%, 3px); } /* design-ok: the fire's own colour, part of the picture */
 /* Tap either of them and they react. The buttons sit over the drawing, in its own units, and only exist once it can move. */
 .poke { position: absolute; padding: 0; border: 0; border-radius: var(--r-overlay); background: none; cursor: pointer; }
 .motion { position: absolute; z-index: 3; right: max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter))); bottom: var(--s4); width: var(--tap); height: var(--tap); display: grid; place-items: center; padding: 0; border: 1px solid var(--edge); border-radius: var(--r-control); background: var(--ground); color: var(--ink); cursor: pointer; }
@@ -172,9 +172,10 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 .years li { scroll-snap-align: start; min-width: min(80vw, 24rem); padding-right: var(--s7); border-top: 1px solid var(--edge); }
 .years .when { position: sticky; left: var(--edge-pad); width: max-content; padding-block: var(--s4) var(--s3); font: 800 clamp(2rem, 4.4vw, 4rem)/1 var(--display); letter-spacing: -.04em; }
 .years { --photo-h: clamp(200px, 27vw, 420px); }
-.years li > img { height: var(--photo-h); width: auto; max-width: none; background: var(--surface); }
+.years picture, .meetups picture, .moments picture, .art picture { display: contents; }
+.years li > picture > img { height: var(--photo-h); width: auto; max-width: none; background: var(--surface); }
 .years .cap { position: sticky; left: var(--edge-pad); width: max-content; max-width: min(calc(100vw - 2 * var(--gutter)), 24rem); margin-top: var(--s3); }
-.years img + .cap, .next-photo + .cap { max-width: calc(100vw - 2 * var(--gutter)); }
+.years picture + .cap, .next-photo + .cap { max-width: calc(100vw - 2 * var(--gutter)); }
 .years .cap h3 { font-size: 1.1875rem; } .years .cap p { color: var(--muted); }
 /* The photo nobody has taken yet: the pair stand at one side, and the rest of the frame is free. */
 .next-photo { display: flex; align-items: end; gap: var(--s2); width: calc(var(--photo-h) * 2.2); height: var(--photo-h); padding: 0 var(--s5); border: 2px dashed var(--edge); overflow: hidden; }
