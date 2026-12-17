@@ -140,6 +140,8 @@ fr += `<rect y="1210" width="${W}" height="${H - 1210}" fill="url(#foot)"/>`;
 fr = fr.replace('@@POOL@@', POOL);
 // The closing scene: the same camp with the other half of the log free.
 const spot = fr.replace('@@FLAME@@', FLAME).replace('@@BETI@@', '').replace('@@ARMS@@', '').replace('@@BING@@', bing + MFLAME + arm);
+// ...and the same scene with no flames and no Bing, so camp.js can lay the moving fire and Bing over it.
+const spotBase = fr.replace('@@FLAME@@', '').replace('@@BETI@@', '').replace('@@ARMS@@', '').replace('@@BING@@', '');
 fr = fr.replace('@@BETI@@', beti);
 const full = fr.replace('@@FLAME@@', FLAME).replace('@@ARMS@@', betiArms.l + betiArms.r).replace('@@BING@@', bing + MFLAME + arm);
 const base = fr.replace('@@FLAME@@', '').replace('@@ARMS@@', '').replace('@@BING@@', '');
@@ -172,6 +174,7 @@ lake += '</g>';
 const bx = 1912, by = WY + 74, GW = by - 40; // middle of the hull, and its rail
 const LK = .66, seat = (cx, unit) => cx - unit * LK, LY = GW + 22 - 700 * LK;
 const put = (x, b) => `<g transform="translate(${x} ${LY}) scale(${LK})">${b}</g>`;
+const boatFrom = lake.length;   // lake.js rocks the longship: the water behind it, the ship, and what stands in front of it are cut apart below
 lake += CLIPS.replace('</defs>', '<clipPath id="c-up"><path d="M0 0H1080V706H0Z"/></clipPath></defs>');
 lake += `<g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M${bx} ${by}V96" fill="none" stroke-width="22"/><path d="M${bx} ${by}V96" fill="none" stroke="#7B4A24" stroke-width="10"/>
 <path d="M${bx - 250} 138Q${bx} 112 ${bx + 250} 138Q${bx + 292} 270 ${bx + 238} 392Q${bx} 352 ${bx - 238} 392Q${bx - 292} 270 ${bx - 250} 138Z" fill="#D8C9A2" stroke-width="11"/>
@@ -184,6 +187,7 @@ lake += `<g stroke="${INK}" stroke-width="11" stroke-linejoin="round" stroke-lin
 ${[-190, -64, 62, 188].map((d, i) => `<circle cx="${bx + d}" cy="${GW + 34}" r="35" fill="${i % 2 ? '#2F4A4C' : '#A8372A'}" stroke-width="9"/><circle cx="${bx + d}" cy="${GW + 34}" r="10" fill="#C9CFCE" stroke-width="6"/>`).join('')}</g>
 <path d="M${bx - 420} ${GW + 128}C${bx - 300} ${GW + 96} ${bx - 250} ${GW + 138} ${bx - 120} ${GW + 116}C${bx} ${GW + 98} ${bx + 90} ${GW + 140} ${bx + 220} ${GW + 116}C${bx + 310} ${GW + 100} ${bx + 360} ${GW + 124} ${bx + 430} ${GW + 126}C${bx + 330} ${GW + 160} ${bx - 300} ${GW + 162} ${bx - 420} ${GW + 128}Z" fill="#1D4A60"/>
 <path d="M${bx - 410} ${GW + 127}C${bx - 300} ${GW + 98} ${bx - 250} ${GW + 138} ${bx - 120} ${GW + 116}C${bx} ${GW + 98} ${bx + 90} ${GW + 140} ${bx + 220} ${GW + 116}C${bx + 310} ${GW + 100} ${bx + 360} ${GW + 122} ${bx + 420} ${GW + 125}" fill="none" stroke="#9CC3C6" stroke-width="5" stroke-linecap="round"/>`;
+const boatTo = lake.length;
 lake += `<path d="M-20 ${WY + 96}C160 ${WY + 92} 330 ${WY + 112} 470 ${WY + 152}C560 ${WY + 180} 600 ${WY + 214} 560 ${WY + 262}L420 ${LH}H-20ZM${W + 20} ${WY + 150}C2360 ${WY + 152} 2290 ${WY + 176} 2270 ${WY + 214}C2260 ${WY + 250} 2300 ${WY + 290} 2340 ${LH}H${W + 20}Z" fill="#0A1012"/>`;
 lake += fir(80, 800, 760, 320, '#071217', 12) + fir(330, 760, 480, 200, '#091820', 10) + fir(-70, 900, 900, 380, '#060E12', 12) + fir(2420, 850, 780, 320, '#071217', 12, { dir: -1, c: '#11262B' });
 for (let i = 0; i < 46; i++) { const L = R() < .5, x = L ? rr(-20, 500) : rr(2300, W + 20); lake += tuft(x, L ? rr(WY + 130 + x * .1, 900) : rr(WY + 180, 920), rr(.9, 1.6), '#101B1C'); }
@@ -205,4 +209,12 @@ await snap(out, 'camp-bing', [[CLIPS + bingCut, H]], [1250, 520, 560, 620], true
 fs.writeFileSync(path.join(out, 'camp-flames.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1350"><g class="fire">${FLAME}${FRONT}</g><g class="mallow">${MFLAME}</g></svg>`);
 await snap(out, 'lake-wide', [[lake, LH]], [0, 0, 2400, 1000]);
 await snap(out, 'lake-phone', [[lake, LH]], [1400, 0, 1000, 1000]);
+// The free seat moves like the camp: a patch without the flames or Bing, then camp-bing and camp-flames on top (they line up here too).
+await snap(out, 'spot-patch', [[back, H], [spotBase, H]], [1080, 440, 1300, 710]);
+// The longship (assets/js/lake.js): the water and the hall with no ship, the ship alone, and the shore, trees and shade that
+// sit in front of it. Stacked at rest they are the still. The box leaves room on the left for the ship to sail toward the hall.
+const DEFS = back.slice(0, back.indexOf('</defs>') + 7), LAKE_BOX = [1240, 80, 1160, 790];
+await snap(out, 'lake-patch', [[lake.slice(0, boatFrom), LH]], LAKE_BOX);
+await snap(out, 'lake-boat', [[lake.slice(boatFrom, boatTo), LH]], LAKE_BOX, true);
+await snap(out, 'lake-fore', [[DEFS + lake.slice(boatTo), LH]], LAKE_BOX, true);
 await browser.close();

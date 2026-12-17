@@ -118,6 +118,15 @@ Beti are buttons, and a click pops one of the guild's emotes. It starts only whe
 front, GSAP and every piece have loaded within three seconds, and the visitor has not asked for reduced motion. In every
 other case the still picture is the whole hero. The picture itself never scales or pans.
 
+**The free seat burns too.** It is the same drawing with Beti gone, so `camp.js` runs it as a second scene
+(`data-scene="seat"`, pieces `spot-patch` and `camp-bing`). There is no gag: the fire catches, a few embers go up, and
+Bing can be poked. The same rules decide whether it starts.
+
+**The lake rocks** (`assets/js/lake.js`, home page only). The longship with Bing and Beti in it rolls gently on the water,
+and while the lake scrolls past it sails a short way toward the hall (140 units of the 2400-wide drawing, 60 on a
+phone). Poking Bing or Beti makes it lurch and settle. The pieces load only when the lake is near, and stacked at rest
+they are the still picture, so nothing jumps when they appear. The Valheim page keeps the still lake.
+
 **The climb reads the page** (`assets/js/climb.js`). It draws one torch for each `<li data-state>` in the boss list, so
 the picture can never disagree with the words. The pair walk up the trail, a torch lights for each boss that is down, and
 the number in the title counts with them. It plays once. With reduced motion they are already standing where they got to.
@@ -128,8 +137,14 @@ GSAP 3 core only, from jsDelivr with an integrity hash (`src/partials/gsap.html`
 
 - `[data-rise]` fades a block up 18px the first time it scrolls into view. Blocks already on screen at load are
   never hidden first, so nothing flashes.
-- The camp and the climb above.
-- Things to press answer back: a class jumps when picked, an emote on the wall throws a few copies of itself.
+- `[data-wipe]` opens a photo from the left in `--t-reveal`, once, when it comes into view or is dragged into the reel.
+  Photos on screen at load are left alone. Used on the years reel.
+- The camp, the free seat, the lake and the climb above.
+- Things to press answer back: a class jumps when picked, an emote on the wall throws a few copies of itself, and Bing
+  and Beti in the empty photo frame hop once when it comes into view and again when tapped.
+- Going between pages: the header stays put and the page under it fades over, the new one rising 12px (CSS view
+  transitions, `--t-sheet` out, `--t-reveal` in). Browsers without them just load the page.
+- The 404 picture drops in once.
 - `BYSite.ambient(scene)` adds the pause button to a scene that keeps moving. One press stops every scene on the page and
   is remembered for the visit. A scene off screen or in a background tab stops by itself.
 - Controls use CSS transitions at `--t-control`. The sheet uses `--t-sheet`.

@@ -28,6 +28,7 @@
 <script src="/assets/js/camp.js?v={{site.assetVersion}}" defer></script>
 <script src="/assets/js/climb.js?v={{site.assetVersion}}" defer></script>
 <script src="/assets/js/raids.js?v={{site.assetVersion}}" defer></script>
+<script src="/assets/js/lake.js?v={{site.assetVersion}}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -132,7 +133,7 @@
     <div class="reel years" data-reel role="region" aria-label="The guild's history, newest first" tabindex="0">
       <ol>
         <li><p class="when">Now</p><div class="next-photo"><img src="/assets/scenes/climb-beti.webp" alt="" width="449" height="560" loading="lazy" decoding="async"><img src="/assets/scenes/climb-bing.webp" alt="" width="445" height="560" loading="lazy" decoding="async"></div><div class="cap"><h3>{{guild.raidNow}}, <span data-raid-down>{{guild.raidDown}}</span> of <span data-raid-total>{{guild.raidTotal}}</span></h3><p>{{guild.mainGame}}, {{guild.raidTeams}}. Photo goes here once we clear it.</p></div></li><!--@each guild.years-->
-        <li><p class="when">{{item.when}}</p><!--@item.file--><img src="/assets/gallery/{{item.file}}-960.jpg" srcset="/assets/gallery/{{item.file}}-960.jpg 960w, /assets/gallery/{{item.file}}-1920.jpg 1920w" sizes="(max-width: 700px) 780px, 1500px" alt="{{item.alt}}" width="{{item.w}}" height="{{item.h}}" loading="lazy" decoding="async"><!--@/item--><div class="cap"><h3>{{item.title}}</h3><p>{{item.text}}</p></div></li><!--@end-->
+        <li><p class="when">{{item.when}}</p><!--@item.file--><img src="/assets/gallery/{{item.file}}-960.jpg" srcset="/assets/gallery/{{item.file}}-960.jpg 960w, /assets/gallery/{{item.file}}-1920.jpg 1920w" sizes="(max-width: 700px) 780px, 1500px" alt="{{item.alt}}" width="{{item.w}}" height="{{item.h}}" loading="lazy" decoding="async" data-wipe><!--@/item--><div class="cap"><h3>{{item.title}}</h3><p>{{item.text}}</p></div></li><!--@end-->
       </ol>
     </div>
   </section>
@@ -175,7 +176,7 @@
         <li data-rise><h3>WeakAuras</h3><p>The whole raid uses the same pack, and guildies keep it up to date.</p><a class="more" href="{{guild.weakauras}}">Get it on Wago<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
       </ul>
     </div>
-    <div class="lake" data-rise>
+    <div class="lake" data-rise data-lake="{{site.assetVersion}}">
       <picture>
         <source media="(max-width: 700px)" type="image/avif" srcset="/assets/scenes/lake-phone-1000.avif">
         <source media="(max-width: 700px)" type="image/webp" srcset="/assets/scenes/lake-phone-1000.webp">
@@ -183,6 +184,7 @@
         <source type="image/webp" srcset="/assets/scenes/lake-wide-1600.webp 1600w, /assets/scenes/lake-wide-2400.webp 2400w" sizes="100vw">
         <img src="/assets/scenes/lake-wide-1600.webp" alt="Bing and Beti sail a longship across a lake at dusk, toward a longhouse on the far shore." width="2400" height="1000" loading="lazy" decoding="async">
       </picture>
+      <div class="lake-live"></div>
       <div class="wrap lake-copy">
         <div class="inner">
           <h3 class="display" style="font-size:var(--fs-h2);line-height:1.08">Yikesheim</h3>
@@ -211,13 +213,18 @@
   </section>
 
   <section class="seat" aria-labelledby="closer-title">
-    <picture>
-      <source media="(max-width: 700px)" type="image/avif" srcset="/assets/scenes/spot-phone-1050.avif">
-      <source media="(max-width: 700px)" type="image/webp" srcset="/assets/scenes/spot-phone-1050.webp">
-      <source type="image/avif" srcset="/assets/scenes/spot-wide-1600.avif 1600w, /assets/scenes/spot-wide-2400.avif 2400w" sizes="100vw">
-      <source type="image/webp" srcset="/assets/scenes/spot-wide-1600.webp 1600w, /assets/scenes/spot-wide-2400.webp 2400w" sizes="100vw">
-      <img src="/assets/scenes/spot-wide-1600.webp" alt="Bing on a log by the campfire with an empty seat next to him." width="2400" height="1350" loading="lazy" decoding="async">
-    </picture>
+    <div class="seat-scene" data-camp="{{site.assetVersion}}" data-scene="seat">
+      <div class="camp-stage">
+        <picture>
+          <source media="(max-width: 700px)" type="image/avif" srcset="/assets/scenes/spot-phone-1050.avif">
+          <source media="(max-width: 700px)" type="image/webp" srcset="/assets/scenes/spot-phone-1050.webp">
+          <source type="image/avif" srcset="/assets/scenes/spot-wide-1600.avif 1600w, /assets/scenes/spot-wide-2400.avif 2400w" sizes="100vw">
+          <source type="image/webp" srcset="/assets/scenes/spot-wide-1600.webp 1600w, /assets/scenes/spot-wide-2400.webp 2400w" sizes="100vw">
+          <img class="camp-still" src="/assets/scenes/spot-wide-1600.webp" alt="Bing on a log by the campfire with an empty seat next to him." width="2400" height="1350" loading="lazy" decoding="async">
+        </picture>
+        <div class="camp-live" aria-hidden="true"></div>
+      </div>
+    </div>
     <div class="wrap seat-copy">
       <div class="inner">
         <h2 id="closer-title">Come raid with us</h2>
