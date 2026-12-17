@@ -1,0 +1,149 @@
+// The home page's camp. It opens with one gag: the marshmallow flares, Bing leans back from it, Beti's claws shake, the fire flickers
+// and a few embers rise. After that the fire keeps burning until you pause it or scroll away, and tapping Bing or Beti sets them off
+// again. The picture is complete without this file. It runs only when GSAP loaded, the visitor allows motion, the tab is in front and
+// the fire is on screen. If the pieces are slow to arrive it never runs.
+// The pieces are cut by tools/camp-scene.mjs and placed in the drawing's own units (2400 by 1350).
+(function () {
+  var camp = document.querySelector('[data-camp]');
+  var gsap = window.gsap;
+  if (!camp || !gsap || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  if (!('IntersectionObserver' in window)) return;
+  var stage = camp.querySelector('.camp-stage'), live = camp.querySelector('.camp-live');
+  if (!stage || !live) return;
+  var W = 2400, H = 1350, dir = '/assets/scenes/', v = camp.getAttribute('data-camp') ? '?v=' + camp.getAttribute('data-camp') : '';
+  var WAIT = 3000;          // the pieces have this long to arrive; a scene that starts late is worse than a still one
+  var SEAT = [1560, 1050];  // where Bing sits: he turns about this point, and so does the flame on his stick
+  // name, x, y, width, height, and the point it turns about (in its own box)
+  var PIECES = [
+    ['patch', 1080, 440, 1300, 710, '50% 50%'],
+    ['beti-l', 1680, 590, 240, 340, '88% 92%'],
+    ['beti-r', 2110, 590, 240, 340, '12% 92%'],
+    ['bing', 1250, 520, 560, 620, '55.4% 85.5%']
+  ];
+
+  function place(el, x, y, w, h) {
+    el.style.left = (x / W * 100) + '%'; el.style.top = (y / H * 100) + '%';
+    el.style.width = (w / W * 100) + '%'; el.style.height = (h / H * 100) + '%';
+  }
+  function image(p) {
+    var img = new Image();
+    img.alt = ''; img.decoding = 'async'; img.src = dir + 'camp-' + p[0] + '.webp' + v;
+    place(img, p[1], p[2], p[3], p[4]);
+    return (img.decode ? img.decode() : new Promise(function (ok, no) { img.onload = ok; img.onerror = no; })).then(function () { return img; });
+  }
+  // One group of the flames drawing, in a box no bigger than it needs, so the browser repaints a small area.
+  function flames(text, keep, pad) {
+    var box = document.createElement('div');
+    box.innerHTML = text;
+    var svg = box.querySelector('svg');
+    var drop = svg.querySelector(keep === 'fire' ? '.mallow' : '.fire');
+    if (drop) drop.remove();
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.style.overflow = 'visible';
+    place(svg, 0, 0, W, H);
+    live.appendChild(svg);
+    var b = svg.querySelector('g').getBBox();
+    if (b.width && b.height) {
+      var x = Math.floor(b.x - pad), y = Math.floor(b.y - pad), w = Math.ceil(b.width + pad * 2), h = Math.ceil(b.height + pad * 2);
+      svg.setAttribute('viewBox', x + ' ' + y + ' ' + w + ' ' + h);
+      place(svg, x, y, w, h);
+      svg.style.transformOrigin = ((SEAT[0] - x) / w * 100) + '% ' + ((SEAT[1] - y) / h * 100) + '%';
+    }
+    return svg;
+  }
+  function clear() { live.classList.remove('on'); live.textContent = ''; }
+
+  var late = false, timer = setTimeout(function () { late = true; }, WAIT);
+  Promise.all([
+    Promise.all(PIECES.map(image)),
+    fetch(dir + 'camp-flames.svg' + v).then(function (r) { if (!r.ok) throw new Error('flames'); return r.text(); })
+  ]).then(function (got) {
+    clearTimeout(timer);
+    if (late) return;
+    var imgs = got[0], text = got[1];
+    // Layer order: the patch, the fire, Beti's arms, Bing, the marshmallow flame, embers.
+    live.appendChild(imgs[0]);
+    var fire = flames(text, 'fire', 60);
+    [imgs[1], imgs[2], imgs[3]].forEach(function (el) { live.appendChild(el); });
+    var mallow = flames(text, 'mallow', 90);
+    var embers = [];
+    for (var i = 0; i < 14; i++) { var e = document.createElement('i'); e.className = 'ember'; live.appendChild(e); embers.push(e); }
+    // Wait for the fire itself to be on screen, a little above the bottom edge. On a phone that is after the first scroll.
+    var mark = document.createElement('span');
+    mark.style.cssText = 'left:50%;top:70%;width:1px;height:1px';
+    live.appendChild(mark);
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting || document.hidden) return;
+      io.disconnect(); mark.remove();
+      try { live.classList.add('on'); play(imgs, fire, mallow, embers); } catch (err) { gsap.killTweensOf(live.querySelectorAll('*')); clear(); }
+    }, { rootMargin: '0px 0px -8% 0px' });
+    io.observe(mark);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && mark.isConnected) { io.unobserve(mark); io.observe(mark); } });
+  }).catch(function () { clearTimeout(timer); clear(); });
+
+  function flicker(tl, el, amp, beats, at, span) {
+    var kf = [], d = span / beats;
+    for (var k = 0; k < beats; k++) {
+      var a = k < beats * 0.6 ? 1 : (beats - k) / (beats * 0.4) * 0.8, s = k % 2 ? -1 : 1;
+      kf.push({ scaleY: 1 + s * amp * a, scaleX: 1 - s * amp * 0.45 * a, skewX: s * amp * 38 * a, duration: d, ease: 'sine.inOut' });
+    }
+    kf.push({ scaleY: 1, scaleX: 1, skewX: 0, duration: 0.3, ease: 'sine.out' });
+    tl.to(el, { keyframes: kf }, at);
+  }
+
+  function play(imgs, fire, mallow, embers) {
+    var betiL = imgs[1], betiR = imgs[2], bing = imgs[3], m = mallow.querySelector('.mallow'), site = window.BYSite || {};
+    gsap.set(betiL, { transformOrigin: PIECES[1][5] }); gsap.set(betiR, { transformOrigin: PIECES[2][5] });
+    gsap.set(bing, { transformOrigin: PIECES[3][5] });
+    gsap.set([bing, betiL, betiR, mallow], { willChange: 'transform' });
+    if (m) gsap.set(m, { svgOrigin: '1307 742' });
+    var tl = gsap.timeline({ delay: 0.25, onComplete: idle });
+
+    // the fire: three tongues, each on its own beat, kept low so the marshmallow is the thing to watch
+    fire.querySelectorAll('.f1, .f2, .f3').forEach(function (p, i) {
+      gsap.set(p, { transformOrigin: '50% 100%' });
+      flicker(tl, p, 0.03 + i * 0.02, 7 + i * 2, 0, 2.4);
+    });
+    tl.add(wince(), 0.1).add(shake(), 0.5);
+    embers.forEach(function (e, i) { tl.add(ember(e), 0.15 + i * 0.1); });
+
+    // the marshmallow catches, one flare, then burns down; Bing pulls back from it, holds, and settles, and the flame goes with him
+    function wince() {
+      var t = gsap.timeline();
+      if (m) { t.to(m, { scale: 1.7, duration: 0.18, ease: 'power2.out' }, 0); flicker(t, m, 0.14, 8, 0.2, 1.6); }
+      return t.to([bing, mallow], { keyframes: [{ rotation: 5, duration: 0.22, ease: 'power3.out' }, { rotation: 4, duration: 0.5, ease: 'sine.inOut' }, { rotation: 0, duration: 0.7, ease: 'power2.inOut' }] }, 0.15);
+    }
+    // Beti sees it: their claws shake
+    function shake() {
+      var t = gsap.timeline(), beats = [-7, 5, -6, 4, -3, 0], frames = function (way) { return beats.map(function (r, i) { return { rotation: way * r, duration: i === 5 ? 0.4 : 0.3, ease: 'sine.inOut' }; }); };
+      return t.to(betiL, { keyframes: frames(1) }, 0).to(betiR, { keyframes: frames(-1) }, 0.06);
+    }
+    function ember(e) {
+      var up = 13 + Math.random() * 12, drift = (Math.random() - 0.4) * 5, d = 0.9 + Math.random() * 0.5, t = gsap.timeline();
+      gsap.set(e, { left: 50.2 + (Math.random() - 0.5) * 3.4 + '%', top: 72 + Math.random() * 3 + '%', x: 0, y: 0 });
+      return t.to(e, { keyframes: [{ opacity: 0.95, duration: 0.15 }, { opacity: 0, duration: d - 0.15, ease: 'power1.in' }] }, 0)
+        .to(e, { y: -up / 100 * stage.clientHeight, x: drift / 100 * stage.clientWidth, duration: d, ease: 'power1.out' }, 0);
+    }
+
+    // After the gag: the fire burns on, an ember goes up now and then, and either of them can be poked.
+    function idle() {
+      gsap.set([bing, betiL, betiR, mallow], { clearProps: 'willChange' });
+      fire.querySelectorAll('.f1, .f2, .f3').forEach(function (p) { gsap.set(p, { clearProps: 'all' }); p.removeAttribute('transform'); p.classList.add('flick'); });
+      if (site.ambient) site.ambient(camp);
+      var next = 0;
+      setInterval(function () { if (document.hidden || camp.classList.contains('away') || (site.still && site.still())) return; ember(embers[next++ % embers.length]); }, 700);
+      poke('Poke Bing', 1400, 530, 410, 600, wince, ['bingoof', 'bingyikes', 'bingsurprised', 'bingwink']);
+      poke('Poke Beti', 1820, 580, 420, 560, shake, ['beti', 'lfg', 'joinvc']);
+    }
+    function poke(name, x, y, w, h, act, emotes) {
+      var b = document.createElement('button'), n = 0, busy = null;
+      b.type = 'button'; b.className = 'poke'; b.setAttribute('aria-label', name); place(b, x, y, w, h);
+      b.addEventListener('click', function () {
+        var r = b.getBoundingClientRect();
+        if (site.pop) site.pop(r.left + r.width / 2, Math.max(60, r.top + 20), emotes[n++ % emotes.length], (Math.random() - 0.5) * 60);
+        if (!busy || !busy.isActive()) busy = act();
+      });
+      stage.appendChild(b);
+    }
+  }
+})();

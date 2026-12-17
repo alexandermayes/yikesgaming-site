@@ -5,177 +5,213 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://yikesgaming.com/valheim/hall/">
 <title>Yikesheim Hall of Fame</title>
+<!-- Reads https://hq.yikesgaming.com/public/stats.json; its shape is HQ's contract (hq AGENTS.md). Every outcome is said
+     in words: switched off, unreachable, stale, and no sessions yet. -->
 <meta name="description" content="Who's on Yikesheim, which bosses have fallen, and the Big Yikes Hall of Fame.">
-<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#090908">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Big Yikes">
 <meta property="og:title" content="Yikesheim Hall of Fame">
 <meta property="og:description" content="Who's online, which bosses have fallen, and who's carrying the guild this week.">
 <meta property="og:url" content="https://yikesgaming.com/valheim/hall/">
-<meta property="og:image" content="https://yikesgaming.com/assets/img/og-yikesheim-v8.png">
+<meta property="og:image" content="https://yikesgaming.com/assets/img/og-yikesheim-v9.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/brand/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&amp;family=Nunito:wght@400;600;700;800;900&amp;family=JetBrains+Mono:wght@600&amp;display=swap">
-<script src="/assets/js/season.js?v=4.8"></script>
-<link rel="stylesheet" href="/assets/css/brand.css?v=4.8">
-<script src="/assets/js/progress.js?v=4.8" defer></script>
-<script src="/assets/js/site.js?v=4.8" defer></script>
-<style>
-  /* Hall of Fame, after the reference's leaderboard: badge row for world progress, a thick progress bar, medal ranks,
-     initials avatars. Boss trophies and biome drops are Valheim's own inventory icons (assets/valheim, CREDITS.txt). */
-  .vi { filter: drop-shadow(0 2px 2px rgb(0 0 0 / .6)); }
-
-  .now { padding: 0; }
-  .now .who { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 18px; }
-  .now .empty { color: var(--muted); font-weight: 700; }
-  .chip-user { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 8px; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--line); font-weight: 800; }
-
-  /* Moment of the week: one standout event Jev picks from the week (Longhouse /public/stats.json "moment") */
-  .moment { display: flex; align-items: center; gap: 14px; margin-top: var(--gap-3); padding: 14px 18px; background: var(--surface); border: 2px solid var(--line);
-    border-bottom-width: calc(var(--lip) + 2px); border-radius: var(--radius-card); }
-  .moment img { width: 44px; height: 44px; flex: none; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .6)); }
-  .moment div { display: grid; gap: 2px; min-width: 0; }
-  .moment b { font: 400 1.15rem var(--display); color: var(--yikes); }
-  .moment span { font-weight: 700; }
-  .avatar { --c: var(--yikes); width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center;
-    font: 800 .95rem/1 var(--body); color: #0B0B0A; background: var(--c); box-shadow: 0 2px 0 rgb(0 0 0 / .45); }
-
-  .seg { display: inline-flex; padding: 4px; gap: 4px; background: var(--surface); border: 2px solid var(--line); border-radius: 16px; margin-bottom: 14px; }
-  .seg button { appearance: none; border: 0; background: none; color: var(--muted); font: 800 .8125rem var(--body); letter-spacing: .06em; text-transform: uppercase;
-    padding: 0 16px; min-height: 40px; border-radius: 11px; cursor: pointer; transition: background-color var(--ease), color var(--ease); }
-  .seg button:hover { color: var(--ink); }
-  .seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 -3px 0 var(--yikes); }
-
-  .board { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
-  .row { display: grid; grid-template-columns: 40px 36px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 16px; }
-  .row + .row { margin-top: 4px; }
-  .row:nth-child(-n+3) { background: var(--surface); }
-  .rank { display: grid; place-items: center; width: 36px; height: 36px; font: 1.15rem/1 var(--display); color: var(--muted); }
-  .medal { border-radius: 50%; color: var(--yikes-ink); }
-  .medal.m1 { background: #FDCD00; box-shadow: 0 3px 0 #B38F00; }
-  .medal.m2 { background: #C9CEC4; box-shadow: 0 3px 0 #8C9187; }
-  .medal.m3 { background: #D9894A; box-shadow: 0 3px 0 #9A5B2A; }
-  .row .who b { display: block; font-weight: 800; }
-  .row .who span { display: block; color: var(--muted); font-size: var(--fs-sm); line-height: 20px; }
-  .row .stats { display: flex; gap: 16px; align-items: center; color: var(--muted); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
-  .row .stats b { color: var(--ink); font-size: 1rem; }
-  .row .stats .vi { width: 20px; height: 20px; display: inline-block; vertical-align: -5px; margin-right: 4px; }
-  @media (max-width: 520px) { .row { grid-template-columns: 36px 36px minmax(0, 1fr); } .row .stats { grid-column: 3; } }
-  .warm { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius-card); padding: 18px; color: var(--muted); }
-  .empty-row { color: var(--muted); padding: 14px; }
-</style>
+<link rel="preload" href="/assets/fonts/archivo-wide-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/js/season.js?v=5.1"></script>
+<link rel="stylesheet" href="/assets/css/tokens.css?v=5.1">
+<link rel="stylesheet" href="/assets/css/brand.css?v=5.1">
+<link rel="stylesheet" href="/assets/css/site.css?v=5.1">
+<link rel="stylesheet" href="/assets/css/valheim.css?v=5.1">
+<script src="/assets/js/progress.js?v=5.1" defer></script>
+<script src="/assets/js/site.js?v=5.1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-head">
+<header class="site-head" id="site-head">
   <div class="wrap">
-    <a class="wordmark" href="/" aria-label="Big Yikes home"><img src="/assets/brand/logo-wordmark.png" alt="Big Yikes" width="480" height="334"></a>
-    <button class="btn small ghost menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav class="site-nav" id="site-nav" aria-label="Site"><a href="/wow/">WoW</a><a href="/valheim/">Valheim</a><a href="/join/">How to join</a><a class="btn small" href="https://discord.gg/bigyikes"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0-2 0m6 0a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833-1.667 3.5-3c.667-1.667.5-5.833-1.5-11.5c-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.9 11.9 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5c-2 5.667-2.167 9.833-1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2-2 2-3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></g></svg>Join the Discord</a></nav>
+    <a class="wordmark" href="/" aria-label="Big Yikes home"><img src="/assets/brand/logo-wordmark.webp" alt="Big Yikes" width="480" height="334"></a>
+    <nav class="site-nav" id="site-nav" aria-label="Site"><a href="/wow/">WoW</a><a href="/valheim/" aria-current="true">Valheim</a><a href="/join/">How to join</a><a class="hq" href="https://hq.yikesgaming.com/">Member HQ<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></a></nav>
+    <a class="btn small head-join" href="https://discord.gg/bigyikes">Join the guild</a>
+    <a class="btn small ghost menu-toggle" href="#foot-nav" aria-haspopup="dialog">Menu</a>
   </div>
-</header>
-<div class="page">
+</header>
+<dialog class="sheet menu-sheet" id="menu-sheet" aria-label="Menu">
+  <nav class="sheet-nav" aria-label="Site"></nav>
+  <form method="dialog"><button class="btn ghost" type="submit">Close</button></form>
+</dialog>
+<main id="main">
+  <section class="page-hero hall-hero" aria-labelledby="hall-title">
+    <div class="wrap">
+      <div class="inner">
+        <h1 id="hall-title">Yikesheim Hall of Fame</h1>
+        <p class="lead">Who's on, which bosses have fallen, and who's carrying the guild.</p>
+        <p class="hall-status" id="now-status"><span class="state off">Checking the server</span></p>
+        <p class="hall-now" id="now-players" hidden></p>
+        <div class="note hall-moment" id="moment" hidden>
+          <img src="/assets/valheim/discovery.png" alt="" width="32" height="32">
+          <p><b>Moment of the week.</b> <span id="moment-text"></span></p>
+        </div>
+        <p class="note" id="hall-msg" hidden></p>
+        <noscript><p class="note">The Hall of Fame fills in live from the server, which needs JavaScript on.</p></noscript>
+        <a class="more" href="/valheim/">Get on the server<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a>
+      </div>
+      <figure class="art">
+        <img src="/assets/brand/yikesheim-sticker.webp" alt="Yikesheim badge: Bing and Beti in Viking helmets with crossed axes" width="512" height="482" fetchpriority="high">
+      </figure>
+    </div>
+  </section>
 
-  <main id="main">
-    <h1>Yikesheim Hall of Fame</h1>
-    <p class="lede" id="lede">Who's on, which bosses have fallen, and who's carrying the guild.</p>
+  <section class="band" aria-labelledby="world-title">
+    <div class="wrap split">
+      <div class="band-head">
+        <h2 id="world-title">World progress</h2>
+        <p class="lead">Bosses down and biomes reached on Yikesheim, as the server reports them.</p>
+      </div>
+      <div class="hall-world" id="world"></div>
+    </div>
+  </section>
 
-    <section class="card now" aria-label="Server right now" id="now">
-      <div class="status"><span class="online"><span class="dot" aria-hidden="true"></span><span id="now-state">Checking the server…</span></span><span id="now-day"></span><span id="now-ever"></span></div>
-      <div class="who" id="now-players"><span class="empty">…</span></div>
-    </section>
-
-    <section class="moment" id="moment" hidden aria-label="Moment of the week">
-      <img src="/assets/valheim/discovery.png" alt="" width="44" height="44">
-      <div><b>Moment of the week</b><span id="moment-text"></span></div>
-    </section>
-
-    <h2>World progress</h2>
-    <div id="world"></div>
-
-    <h2>Hall of Fame</h2>
-    <div class="seg" role="group" aria-label="Time range"><button type="button" data-range="week" aria-pressed="true">This week</button><button type="button" data-range="allTime" aria-pressed="false">All time</button></div>
-    <ol class="board" id="board" aria-label="Most time played"></ol>
-    <p class="warm" id="warm" hidden></p>
-  </main>
-
-  <footer class="footer">
-    <p>Updated live from the server by Skald. Join at <a href="/valheim/">yikesgaming.com/valheim</a>.</p>
-    <p>Valheim icons &copy; Iron Gate AB, from the <a href="https://valheim.fandom.com/wiki/Valheim_Wiki">Valheim Wiki</a>. Fan site, not affiliated with Iron Gate.</p>
-  </footer>
-</div>
+  <section class="band" aria-labelledby="board-title">
+    <div class="wrap split">
+      <div class="band-head">
+        <h2 id="board-title">Most time played</h2>
+        <p class="lead">Ranked by hours on the server.</p>
+      </div>
+      <div>
+        <div class="tabs-line hall-tabs" role="tablist" aria-label="Time range" id="tabs">
+          <button type="button" role="tab" id="tab-week" aria-selected="true" aria-controls="board-panel" data-range="week">This week</button>
+          <button type="button" role="tab" id="tab-allTime" aria-selected="false" aria-controls="board-panel" data-range="allTime" tabindex="-1">All time</button>
+        </div>
+        <div id="board-panel" role="tabpanel" aria-labelledby="tab-week">
+          <table class="table board" id="board" hidden>
+            <caption class="sr-only" id="board-cap">Most time played this week</caption>
+            <thead><tr><th scope="col" class="rank"><span aria-hidden="true">#</span><span class="sr-only">Rank</span></th><th scope="col">Player</th><th scope="col" class="r">Played</th><th scope="col" class="r">Deaths</th></tr></thead>
+            <tbody id="board-rows"></tbody>
+          </table>
+          <p class="muted" id="board-empty" hidden></p>
+        </div>
+        <p class="hint hall-foot">Updated live from the server by Skald.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-foot" id="site-foot">
+  <div class="wrap">
+    <a class="wordmark" href="/" aria-label="Big Yikes home"><img src="/assets/brand/logo-wordmark.webp" alt="Big Yikes" width="480" height="334" loading="lazy"></a>
+    <nav id="foot-nav" aria-label="Footer" tabindex="-1"><a href="/wow/">WoW</a><a href="/valheim/">Valheim</a><a href="/valheim/hall/">Hall of Fame</a><a href="/join/">How to join</a><a href="https://hq.yikesgaming.com/">Member HQ</a><a href="https://wago.io/6cL-70vN-">WeakAuras</a><a href="https://discord.gg/bigyikes">discord.gg/bigyikes</a></nav>
+    <p class="credit">WoW icons &copy; Blizzard Entertainment, from <a href="https://www.wowhead.com/forever">Wowhead</a>. Valheim icons &copy; Iron Gate AB, from the <a href="https://valheim.fandom.com/wiki/Valheim_Wiki">Valheim Wiki</a>. This is a fan site with no tie to either company.</p>
+  </div>
+</footer>
 <script>
 (function () {
-  // Avatar tints, picked by name so a viking keeps their colour.
-  var TINTS = ['#FDCD00', '#3DDC84', '#5AB8FF', '#FF8A4C', '#E879C8', '#A3E635'];
-  var data = null, range = 'week';
+  var STATS = 'https://hq.yikesgaming.com/public/stats.json';
+  var data = null, range = 'week', lastOk = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  function arr(x) { return Array.isArray(x) ? x : []; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function hm(m) { return m >= 60 ? Math.floor(m / 60) + 'h ' + ('0' + (m % 60)).slice(-2) + 'm' : m + ' min'; }
+  function hm(m) { m = Math.max(0, Math.round(+m || 0)); return m >= 60 ? Math.floor(m / 60) + 'h ' + ('0' + (m % 60)).slice(-2) + 'm' : m + ' min'; }
   function list(xs) { return xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]; }
-  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-  function icon(name, size) { return '<img class="vi" src="/assets/valheim/' + name + '.png" alt="" width="' + size + '" height="' + size + '" loading="lazy">'; }
-  function avatar(name) {
-    var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-    var words = name.replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean);
-    var initials = (words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] || '?').slice(0, 2)).toUpperCase();  // first + last word
-    return '<span class="avatar" style="--c:' + TINTS[h % TINTS.length] + '" aria-hidden="true">' + esc(initials) + '</span>';
+  function word(kind, text) { return '<span class="state ' + kind + '">' + esc(text) + '</span>'; }
+  function ago(ms) {
+    var m = Math.max(1, Math.round(ms / 60000)), h = Math.round(m / 60), d = Math.round(h / 24);
+    return m < 60 ? m + (m === 1 ? ' minute' : ' minutes') + ' ago' : h < 36 ? h + (h === 1 ? ' hour' : ' hours') + ' ago' : d + (d === 1 ? ' day' : ' days') + ' ago';
+  }
+  // The biome row scrolls sideways on narrow screens, so keyboard users need to be able to focus it.
+  function world(o) {
+    if (!window.BYProgress) return;
+    BYProgress.render($('world'), o);
+    var row = $('world').querySelector('.journey'); if (row) row.tabIndex = 0;
   }
 
+  // ---- the board: rank, player (with the bosses they slew and their firsts), time played, deaths
   function renderBoard() {
-    var rows = (data && data[range]) || [];
-    var body = document.getElementById('board');
-    if (!rows.length) { body.innerHTML = '<li class="empty-row">No sessions recorded ' + (range === 'week' ? 'this week' : 'yet') + '. Go make some history.</li>'; return; }
-    body.innerHTML = rows.map(function (r, i) {
-      var tags = [].concat(r.bosses.length ? ['slew ' + list(r.bosses)] : [], r.firsts);
-      var rank = i < 3 ? '<span class="rank medal m' + (i + 1) + '">' + (i + 1) + '</span>' : '<span class="rank">' + (i + 1) + '</span>';
-      return '<li class="row">' + rank + avatar(r.player) + '<div class="who"><b>' + esc(r.player) + '</b>' + (tags.length ? '<span>' + esc(tags.join(' · ')) + '</span>' : '') + '</div>' +
-        '<div class="stats"><span><b>' + hm(r.minutes) + '</b> played</span><span>' + icon('death', 20) + '<b>' + r.deaths + '</b><span class="sr-only"> Valhalla trips</span></span></div></li>';
+    var rows = data ? arr(data[range]) : [];
+    $('board-cap').textContent = 'Most time played ' + (range === 'week' ? 'this week' : 'of all time');
+    $('board-panel').setAttribute('aria-labelledby', 'tab-' + range);
+    $('board').hidden = !rows.length;
+    $('board-empty').hidden = !data || rows.length > 0;
+    $('board-empty').textContent = range === 'week' ? 'No sessions recorded this week yet.' : 'No sessions recorded yet.';
+    $('board-rows').innerHTML = rows.map(function (r, i) {
+      var notes = [].concat(arr(r.bosses).length ? ['slew ' + list(arr(r.bosses))] : [], arr(r.firsts));
+      return '<tr><td class="rank num">' + (i + 1) + '</td><th scope="row">' + esc(r.player) +
+        (notes.length ? '<span class="notes">' + esc(notes.join('; ')) + '</span>' : '') + '</th>' +
+        '<td class="r">' + hm(r.minutes) + '</td><td class="r">' + esc(+r.deaths || 0) + '</td></tr>';
     }).join('');
   }
+  function showBoard(on) { $('tabs').hidden = !on; $('board-panel').hidden = !on; }
 
-  function render() {
-    var d = data;
-    document.getElementById('now-state').textContent = d.online ? 'Online' : 'Offline';
-    document.querySelector('#now .dot').classList.toggle('off', !d.online);
-    document.getElementById('now-day').textContent = d.day != null ? 'Day ' + d.day : '';
-    document.getElementById('now-ever').textContent = d.playersEver ? d.playersEver + ' vikings have joined' : '';
-    var count = d.playerCount != null ? d.playerCount : d.players.length, extra = Math.max(0, count - d.players.length);
-    document.getElementById('now-players').innerHTML = count
-      ? d.players.map(function (p) { return '<span class="chip-user">' + avatar(p) + esc(p) + '</span>'; }).join('') + (extra ? '<span class="chip-user">+' + extra + ' more</span>' : '')
-      : '<span class="empty">Nobody right now. The longhouse is quiet.</span>';
-    // Before Skald reports (no "updated" time) progress isn't tracked yet: the kit says so rather than guessing.
-    BYProgress.render(document.getElementById('world'), { bosses: d.bosses, biomes: d.biomes, tracked: !!d.updated });
+  // ---- the server right now
+  function render(stale) {
+    var d = data, age = d.updated ? Date.now() - Date.parse(d.updated) : NaN, old = age > 10 * 60000;
+    var bits = [d.online ? word('good', 'Online') : word('bad', 'Offline')];
+    if (d.day != null) bits.push('<span>Day <b>' + esc(d.day) + '</b></span>');
+    if (d.playersEver) bits.push('<span><b>' + esc(d.playersEver) + '</b> ' + (d.playersEver === 1 ? 'player has' : 'players have') + ' joined</span>');
+    if (stale) bits.push(word('stale', "Couldn't refresh. Showing stats from " + ago(Date.now() - lastOk)));
+    else if (old) bits.push(word('stale', 'Stats from ' + ago(age)));
+    $('now-status').innerHTML = bits.join('');
+
+    // HQ sends playerCount null when nobody can tell who's on: say nothing then rather than "nobody".
+    var names = arr(d.players), count = d.playerCount != null ? d.playerCount : names.length ? names.length : null;
+    var who = $('now-players');
+    who.hidden = !d.online || count == null;
+    if (!who.hidden) {
+      var extra = Math.max(0, count - names.length), shown = names.map(esc).concat(extra ? [extra + ' more'] : []);
+      who.innerHTML = count ? 'On now: <b>' + list(shown) + '</b>.' : 'Nobody on right now. The longhouse is quiet.';
+    }
+    $('moment').hidden = !d.moment;
+    $('moment-text').textContent = d.moment || '';
+    $('hall-msg').hidden = true;
+
+    // Before Skald reports (no "updated" time) progress isn't tracked: the kit says so rather than guessing.
+    world({ bosses: arr(d.bosses), biomes: arr(d.biomes), tracked: !!d.updated });
+    showBoard(true);
     renderBoard();
   }
 
-  function warm(msg) {
-    var w = document.getElementById('warm'); w.hidden = false; w.textContent = msg;
-    document.getElementById('now-state').textContent = 'Stats are warming up';
-    document.getElementById('now-players').innerHTML = '<span class="empty">Check back soon</span>';
-    if (window.BYProgress) BYProgress.render(document.getElementById('world'), { tracked: false });
-    document.getElementById('board').innerHTML = '';
+  function unavailable(state, msg) {
+    $('now-status').innerHTML = word('off', state);
+    $('now-players').hidden = true;
+    $('moment').hidden = true;
+    $('hall-msg').hidden = false;
+    $('hall-msg').textContent = msg;
+    world({ tracked: false });
+    showBoard(false);
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll('[data-range]'), function (b) {
-    b.addEventListener('click', function () {
-      range = b.getAttribute('data-range');
-      Array.prototype.forEach.call(document.querySelectorAll('[data-range]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      renderBoard();
+  // ---- This week / All time tabs: click, or arrow keys once a tab has focus
+  var tabs = [].slice.call(document.querySelectorAll('[data-range]'));
+  function pick(t, focus) {
+    range = t.getAttribute('data-range');
+    tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; });
+    if (focus) t.focus();
+    renderBoard();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { pick(t); });
+    t.addEventListener('keydown', function (e) {
+      var j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (j == null) return;
+      e.preventDefault(); pick(tabs[(j + tabs.length) % tabs.length], true);
     });
   });
 
   function load() {
-    fetch('https://hq.yikesgaming.com/public/stats.json', { cache: 'no-store' })
+    fetch(STATS, { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) { if (!d.enabled) { warm('The guild has the Hall of Fame switched off for now.'); return; } data = d; document.getElementById('warm').hidden = true; render();
-        if (d.moment) { document.getElementById('moment-text').textContent = d.moment; document.getElementById('moment').hidden = false; } })
-      .catch(function () { warm("Stats aren't available right now. The Hall of Fame fills in live once the server's stats service is online."); });
+      .then(function (d) {
+        if (!d || !d.enabled) { data = null; unavailable('Switched off', 'The guild has the Hall of Fame switched off for now.'); return; }
+        data = d; lastOk = Date.now(); render(false);
+      })
+      .catch(function () {
+        if (data) render(true);
+        else unavailable('Stats unavailable', "Stats aren't available right now. The Hall of Fame fills in live once the server's stats service is online.");
+      });
   }
-  document.addEventListener('DOMContentLoaded', load);
+  // progress.js is deferred, so start once the page (and it) has loaded.
+  document.addEventListener('DOMContentLoaded', function () { world({ tracked: false }); load(); });
   setInterval(function () { if (!document.hidden) load(); }, 60000);
 })();
 </script>

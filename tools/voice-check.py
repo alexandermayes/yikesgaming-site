@@ -25,7 +25,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BANNED = ["unleash", "elevate", "seamless", "journey", "epic adventure", "dive in", "embark", "ultimate", "vibrant",
-          "next-level", "game-changer", "welcome to the", "whether you're", "it's not just"]
+          "next-level", "game-changer", "welcome to the", "whether you're", "it's not just",
+          # Retired in December 2026: the site recruits now, so the wipe jokes are gone from the copy.
+          "we wipe", "we laugh", "pull again", "wiping together", "this page wiped"]
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿]")
 JEV_THRESHOLD = 0.7
 
@@ -62,6 +64,8 @@ def rule_flags(line: str) -> list[str]:
         flags.append('say "guild", not "clan"')
     if "!" in re.sub(r'"[^"]*"|“[^”]*”', "", line) and not line.strip().endswith("Yikes!"):
         flags.append("exclamation mark outside quoted game text")
+    if "—" in line:
+        flags.append("em dash: use a full stop or a comma")
     if EMOJI.search(line):
         flags.append("emoji used as an icon")
     if low.strip(" .") in ("submit", "get started", "learn more", "click here", "read more"):
@@ -98,17 +102,18 @@ def changed_pages() -> list[Path]:
 
 
 def main() -> int:
-    pages = [Path(a) for a in sys.argv[1:]] or changed_pages()
+    rules_only = "--rules" in sys.argv
+    pages = [Path(a) for a in sys.argv[1:] if a != "--rules"] or changed_pages()
     if not pages:
         print("No changed pages. Pass files to check, e.g. python tools/voice-check.py index.html")
         return 0
-    key = typesafe_key()
+    key = None if rules_only else typesafe_key()
     total = 0
     for page in pages:
         page = page if page.is_absolute() else ROOT / page
         lines = visible_lines(page.read_text(encoding="utf-8", errors="replace"))
         flags = {i: rule_flags(l) for i, l in enumerate(lines)}
-        if key:
+        if key and not rules_only:
             try:
                 for i, f in jev_flags(lines, key).items():
                     flags[i] = flags.get(i, []) + f
@@ -116,7 +121,7 @@ def main() -> int:
                 print(f"  (Jev skipped for {page.name}: {e})")
         hits = [(lines[i], f) for i, f in flags.items() if f]
         name = page.relative_to(ROOT) if page.is_relative_to(ROOT) else page.name
-        print(f"{name}: {len(lines)} lines, {len(hits)} flagged" + ("" if key else " (rules only; no TypeSafe key)"))
+        print(f"{name}: {len(lines)} lines, {len(hits)} flagged" + (" (rules only)" if rules_only else "" if key else " (rules only; no TypeSafe key)"))
         for line, f in hits:
             print(f"  - {line[:110]}\n      {'; '.join(f)}")
         total += len(hits)

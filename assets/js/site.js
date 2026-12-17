@@ -1,95 +1,141 @@
-// Site behaviour: copy buttons everywhere, plus GSAP motion when GSAP loaded and the visitor allows motion.
-// Motion rules live in DESIGN.md: one intro sequence per page, small responses to clicks, nothing looping.
+// Site behaviour, every page: the phone menu, the header's Join button, copy buttons, the photo reel, and small
+// reveals when GSAP loaded and the visitor allows motion. Every page reads and works without this file.
+// Motion rules are in DESIGN.md: parts rise once as they come into view, controls answer in 120ms, and only the fires keep
+// moving, with a button that stops them.
 (function () {
   var root = document.documentElement;
+  root.classList.add('js');
   var live = document.getElementById('live');
   var gsap = window.gsap;
   var motionOK = !!gsap && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
-  if (motionOK) {
-    if (window.SplitText) gsap.registerPlugin(window.SplitText);
-    if (window.ScrambleTextPlugin) gsap.registerPlugin(window.ScrambleTextPlugin);
-    var fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-    Promise.race([fontsReady, new Promise(function (r) { setTimeout(r, 1200); })]).then(function () {
-      window.__introStarted = true;
-      // A background tab gets no animation frames, so it would sit mid-intro: just show the page.
-      if (document.hidden) { root.classList.remove('js-anim'); return; }
-      try { intro(); } catch (e) { gsap.set('[data-intro]', { clearProps: 'all' }); } finally { root.classList.remove('js-anim'); }
-    });
-    try { revealOnView(); } catch (e) {}
-  } else {
-    root.classList.remove('js-anim');
-  }
-
-  // Page-load sequence: headline, lede, card and other [data-intro] parts, then the address decodes.
-  function intro() {
-    var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    var mark = document.querySelector('.mark');
-    var h1 = document.querySelector('h1[data-intro]');
-
-    if (mark) {
-      tl.from(mark, { autoAlpha: 0, duration: 0.3 }, 0)
-        .from(mark.querySelectorAll('.br'), { x: function (i) { return i ? -10 : 10; }, duration: 0.45, ease: 'back.out(2)' }, 0.05);
-    }
-    if (h1 && window.SplitText) {
-      var split = window.SplitText.create(h1, { type: 'lines', mask: 'lines', linesClass: 'line' });
-      // Masks clip descenders on tight display leading (see .line-mask in brand.css), so unsplit once done.
-      tl.set(h1, { autoAlpha: 1 }, 0.1)
-        .from(split.lines, { yPercent: 125, duration: 0.7, stagger: 0.09, ease: 'power4.out', onComplete: function () { split.revert(); } }, 0.1);
-    } else if (h1) {
-      tl.from(h1, { autoAlpha: 0, y: 14, duration: 0.5 }, 0.1);
-    }
-    tl.from('.lede[data-intro]', { autoAlpha: 0, y: 10, duration: 0.5 }, 0.45)
-      .from('.card[data-intro]', { autoAlpha: 0, y: 18, duration: 0.55 }, 0.55);
-    var others = Array.prototype.filter.call(document.querySelectorAll('[data-intro]'), function (el) {
-      return el !== mark && el !== h1 && !el.matches('.lede, .card');
-    });
-    if (others.length) tl.from(others, { autoAlpha: 0, y: 14, duration: 0.5, stagger: 0.08 }, 0.55);
-
-    var addr = document.querySelector('[data-scramble]');
-    if (addr && window.ScrambleTextPlugin) {
-      tl.to(addr, { duration: 0.8, scrambleText: { text: addr.textContent, chars: 'abcdefghijklmnopqrstuvwxyz0123456789', revealDelay: 0.15, speed: 0.7 } }, 0.75);
-    }
-  }
-
-  // Elements marked data-reveal (the item tooltip) pop in the first time they're seen, like hovering an item.
-  function revealOnView() {
-    var els = document.querySelectorAll('[data-reveal]');
+  // ---- parts marked data-rise come up once, the first time they are seen. Parts already on screen are left alone.
+  function rise() {
+    var els = Array.prototype.slice.call(document.querySelectorAll('[data-rise]'));
     if (!els.length || !('IntersectionObserver' in window)) return;
-    els.forEach(function (el) { gsap.set(el, { autoAlpha: 0 }); });
+    var vh = window.innerHeight, waiting = [];
+    els.forEach(function (el) { if (el.getBoundingClientRect().top > vh * 0.9) { waiting.push(el); gsap.set(el, { opacity: 0, y: 18 }); } });
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        gsap.fromTo(e.target, { autoAlpha: 0, scale: 0.97, y: 6 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.22, ease: 'power2.out' });
-        gsap.from(e.target.querySelectorAll('li'), { autoAlpha: 0, x: -6, duration: 0.25, stagger: 0.06, delay: 0.12, ease: 'power2.out' });
-      });
-    }, { threshold: 0.5 });
-    els.forEach(function (el) { io.observe(el); });
+      var seen = [];
+      entries.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); seen.push(e.target); } });
+      if (seen.length) gsap.to(seen, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out', stagger: 0.06, clearProps: 'opacity,transform' });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    waiting.forEach(function (el) { io.observe(el); });
+    // Printing, or a jump to the page end, must never leave a part hidden.
+    window.addEventListener('beforeprint', function () { gsap.set(waiting, { clearProps: 'opacity,transform' }); });
+  }
+  if (motionOK) { try { rise(); } catch (e) { gsap.set('[data-rise]', { clearProps: 'all' }); } }
+
+  // ---- a number counts up to its value the first time it is set. Without motion it is just written.
+  function count(el, value) {
+    var n = Number(value);
+    if (!el) return;
+    if (!motionOK || !isFinite(n) || n < 2) { el.textContent = String(value); return; }
+    var o = { v: 0 };
+    gsap.to(o, { v: n, duration: 0.7, ease: 'power2.out', onUpdate: function () { el.textContent = String(Math.round(o.v)); }, onComplete: function () { el.textContent = String(value); } });
   }
 
-  // FAQ answers fade in when opened.
-  document.querySelectorAll('details').forEach(function (d) {
-    d.addEventListener('toggle', function () {
-      if (d.open && motionOK) gsap.from(d.querySelector('div'), { autoAlpha: 0, y: -4, duration: 0.2, ease: 'power2.out' });
+  // ---- an emote pops out of something you tapped: up, a little turn, gone
+  function pop(x, y, name, dx, dy) {
+    if (!motionOK) return;
+    var img = new Image();
+    img.className = 'pop'; img.alt = ''; img.src = '/assets/brand/stickers/' + name + '.png';
+    img.style.left = (x - 36) + 'px'; img.style.top = (y - 36) + 'px';
+    document.body.appendChild(img);
+    var turn = (Math.random() - 0.5) * 50;
+    gsap.timeline({ onComplete: function () { img.remove(); } })
+      .fromTo(img, { scale: 0.3, rotation: -turn }, { scale: 1, rotation: turn, duration: 0.3, ease: 'back.out(2.4)' })
+      .to(img, { y: dy || -90, duration: 0.5, ease: 'power2.out' }, 0)
+      .to(img, { x: dx || 0, duration: 1, ease: 'none' }, 0)
+      .to(img, { y: (dy || -90) + 60, opacity: 0, duration: 0.5, ease: 'power2.in' }, 0.5);
+  }
+
+  // ---- the fires keep moving after a scene has played. One button in the corner of each scene stops or starts all of them, the
+  // choice lasts for the visit, and a scene off screen rests by itself.
+  var PAUSE = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6v12M15 6v12"/></svg>';
+  var PLAY = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></svg>';
+  function still() { return root.classList.contains('still'); }
+  function label(b) { b.innerHTML = still() ? PLAY : PAUSE; b.setAttribute('aria-label', still() ? 'Play the animation' : 'Pause the animation'); }
+  function ambient(scene) {
+    if (!motionOK) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'motion'; label(b);
+    b.addEventListener('click', function () {
+      root.classList.toggle('still');
+      try { sessionStorage.setItem('by-still', still() ? '1' : ''); } catch (e) {}
+      document.querySelectorAll('.motion').forEach(label);
+    });
+    scene.appendChild(b);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { scene.classList.toggle('away', !es[0].isIntersecting); }).observe(scene);
+  }
+  try { if (sessionStorage.getItem('by-still')) root.classList.add('still'); } catch (e) {}
+  window.BYSite = { count: count, motionOK: motionOK, pop: pop, ambient: ambient, still: still };
+
+  // ---- what do you play: the nine classes become buttons and the list shows the one you picked
+  document.querySelectorAll('[data-classes]').forEach(function (box) {
+    var list = box.querySelector('ul'), items = Array.prototype.slice.call(list.children);
+    var pick = document.createElement('div'), shown = document.createElement('div');
+    pick.className = 'pick'; pick.setAttribute('role', 'group'); pick.setAttribute('aria-label', 'Your class');
+    shown.className = 'picked'; shown.setAttribute('aria-live', 'polite');
+    box.insertBefore(pick, list); box.insertBefore(shown, list); shown.appendChild(list);
+    items.forEach(function (li) {
+      if (li.hasAttribute('data-all')) return;   // the whole raid shows until you pick
+      li.hidden = true;
+      var b = document.createElement('button'), img = li.querySelector('img').cloneNode();
+      b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.appendChild(img); b.appendChild(document.createTextNode(li.getAttribute('data-class')));
+      b.addEventListener('click', function () {
+        pick.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+        items.forEach(function (o) { o.hidden = o !== li; });
+        if (motionOK) {
+          gsap.fromTo(img, { y: 0, scale: 1 }, { keyframes: [{ y: -12, scale: 1.12, duration: 0.14, ease: 'power2.out' }, { y: 0, scale: 1, duration: 0.3, ease: 'bounce.out' }], clearProps: 'transform', overwrite: true });
+          gsap.fromTo(li.children, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.24, ease: 'power2.out', stagger: 0.05, clearProps: 'opacity,transform', overwrite: true });
+        }
+      });
+      pick.appendChild(b);
     });
   });
 
-  // Copy buttons: <button data-copy="text" data-copy-name="Address"> with a <template> holding the "done" content.
+  // ---- the emotes: tap one and a handful of them go off
+  var wall = document.getElementById('stickers');
+  if (wall && motionOK) {
+    wall.querySelectorAll('img').forEach(function (img) {
+      var b = document.createElement('button'), name = img.getAttribute('src').replace(/^.*\/(.+)\.png.*$/, '$1');
+      b.type = 'button'; img.parentNode.insertBefore(b, img); b.appendChild(img);
+      b.addEventListener('click', function () {
+        var r = b.getBoundingClientRect();
+        for (var i = 0; i < 6; i++) pop(r.left + r.width / 2, r.top + r.height / 2, name, (i - 2.5) * 46 + (Math.random() - 0.5) * 30, -90 - Math.random() * 120);
+      });
+    });
+    if ('IntersectionObserver' in window && wall.getBoundingClientRect().top > window.innerHeight) {
+      var lis = wall.children;
+      gsap.set(lis, { opacity: 0, scale: 1.5 });
+      var landing = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return;
+        landing.disconnect();
+        gsap.to(lis, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)', stagger: 0.04, clearProps: 'opacity,scale,transform' });
+      }, { threshold: 0.3 });
+      landing.observe(wall);
+    }
+  }
+
+  // ---- FAQ answers fade in when opened
+  document.querySelectorAll('details').forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      var body = d.querySelector('div');
+      if (d.open && motionOK && body) gsap.from(body, { opacity: 0, y: -4, duration: 0.2, ease: 'power2.out', clearProps: 'opacity,transform' });
+    });
+  });
+
+  // ---- copy buttons: <button data-copy="text" data-copy-name="Address"> with a <template> holding the "done" content
   function fallbackCopy(text) {
     var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
     var ok = false;
     try { ok = document.execCommand('copy'); } catch (e) {}
     document.body.removeChild(ta);
     return ok;
   }
-
   document.querySelectorAll('[data-copy]').forEach(function (btn) {
     var idle = btn.innerHTML;
     btn.addEventListener('click', function () {
@@ -99,7 +145,6 @@
       function ok() {
         if (done) btn.innerHTML = done.innerHTML;
         btn.classList.add('is-done');
-        if (motionOK) gsap.from(btn.querySelector('.icon'), { scale: 0.4, rotation: -25, duration: 0.4, ease: 'back.out(3)' });
         if (live) live.textContent = what + ' copied';
         setTimeout(function () { btn.innerHTML = idle; btn.classList.remove('is-done'); }, 1800);
       }
@@ -111,12 +156,59 @@
       else fail();
     });
   });
-})();
 
-// Header menu on phones: the Menu button opens the nav; Escape closes it. Was copied into every page before.
-(function toggleMenu() {
-  var b = document.querySelector('.menu-toggle'), n = document.getElementById('site-nav');
-  if (!b || !n) return;
-  b.addEventListener('click', function () { var open = n.classList.toggle('open'); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Close' : 'Menu'; });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && n.classList.contains('open')) { n.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); b.textContent = 'Menu'; b.focus(); } });
+  // ---- phone menu: the Menu link jumps to the footer links without this script; with it, it opens a sheet
+  (function () {
+    var toggle = document.querySelector('.menu-toggle'), sheet = document.getElementById('menu-sheet'), nav = document.getElementById('site-nav');
+    if (!toggle || !sheet || !nav || !sheet.showModal) return;
+    var list = sheet.querySelector('.sheet-nav');
+    toggle.setAttribute('role', 'button');
+    toggle.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (!list.children.length) {
+        var home = '<a href="/"' + (location.pathname === '/' ? ' aria-current="page"' : '') + '>Home</a>';
+        list.innerHTML = home + nav.innerHTML;
+      }
+      sheet.showModal();
+    });
+    sheet.addEventListener('click', function (e) { if (e.target === sheet || (e.target.closest && e.target.closest('a'))) sheet.close(); });
+    sheet.addEventListener('close', function () { toggle.focus(); });
+  })();
+
+  // ---- one yellow action in view: the header's Join button is quiet while a page's main action is on screen (the
+  // stylesheet starts it quiet, so nothing flips at load) and turns yellow once that action has scrolled away
+  (function () {
+    var mains = document.querySelectorAll('[data-main-cta]');
+    if (!mains.length || !('IntersectionObserver' in window)) return;
+    var on = new Set();
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) on.add(e.target); else on.delete(e.target); });
+      root.classList.toggle('cta-away', on.size === 0);
+    }, { rootMargin: '-56px 0px 0px 0px' });
+    mains.forEach(function (m) { io.observe(m); });
+  })();
+
+  // ---- photo reel: arrow buttons, and drag with a mouse
+  document.querySelectorAll('[data-reel]').forEach(function (reel) {
+    var box = reel.closest('section') || document;
+    var step = function (dir) { reel.scrollBy({ left: dir * reel.clientWidth * 0.8, behavior: motionOK ? 'smooth' : 'auto' }); };
+    var prev = box.querySelector('[data-reel-prev]'), next = box.querySelector('[data-reel-next]');
+    function ends() {
+      if (!prev || !next) return;
+      prev.disabled = reel.scrollLeft < 8;
+      next.disabled = reel.scrollLeft > reel.scrollWidth - reel.clientWidth - 8;
+    }
+    if (prev) prev.addEventListener('click', function () { step(-1); });
+    if (next) next.addEventListener('click', function () { step(1); });
+    reel.addEventListener('scroll', ends, { passive: true }); window.addEventListener('resize', ends); ends();
+    var startX = 0, startLeft = 0, down = false;
+    reel.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button !== 0) return; down = true; startX = e.clientX; startLeft = reel.scrollLeft; });
+    window.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      if (Math.abs(e.clientX - startX) > 4) reel.classList.add('dragging');
+      reel.scrollLeft = startLeft - (e.clientX - startX);
+    });
+    window.addEventListener('pointerup', function () { down = false; reel.classList.remove('dragging'); });
+    reel.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  });
 })();

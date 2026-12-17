@@ -2,91 +2,91 @@
   "version": 1,
   "project": {
     "name": "yikesgaming-site",
-    "productType": "Gaming community website (Big Yikes guild): home page, Valheim server join guide, Valheim Hall of Fame",
-    "stack": ["static HTML", "hand-written CSS (assets/css/brand.css)", "vanilla JS", "GSAP 3.15 for one page-load intro", "GitHub Pages"]
+    "productType": "Gaming community website (Big Yikes, a World of Warcraft guild): recruiting home page, WoW page, how to join, Valheim server guide, Valheim Hall of Fame",
+    "stack": ["static HTML", "hand-written CSS (tokens.css, brand.css, site.css)", "vanilla JS", "GSAP 3 core for reveals and one hero scene", "GitHub Pages"]
   },
   "sources": {
-    "tokens": ["assets/css/brand.css"],
-    "components": ["assets/css/brand.css", "assets/js/progress.js", "assets/js/site.js"],
-    "assets": ["assets/brand", "assets/brand/stickers", "assets/valheim"],
+    "tokens": ["design/tokens.json", "assets/css/tokens.css"],
+    "components": ["assets/css/brand.css", "assets/css/site.css", "assets/js/site.js", "assets/js/camp.js", "assets/js/progress.js"],
+    "assets": ["assets/scenes", "assets/brand", "assets/gallery", "assets/wow", "assets/valheim"],
     "instructions": ["DESIGN.md", ".claude/skills/big-yikes-design/SKILL.md", ".claude/skills/big-yikes-voice/SKILL.md"]
   },
   "design": {
     "colorMode": "dark-only",
     "colors": {
       "ground": "#090908",
-      "ground-2": "#10100E",
-      "surface": "#171715",
+      "surface (only for things you act on as a unit)": "#171715",
       "surface-2": "#222220",
       "ink": "#FBFBF6",
       "muted": "#B4B4AB",
-      "line": "#2E2E2A",
-      "line-strong": "#66665E",
-      "yikes (brand yellow: primary action, focus, selected, reached/earned only)": "#FDCD00",
-      "yikes-hover": "#FFD633",
-      "yikes-lip (edge under yellow buttons)": "#B38F00",
-      "yikes-ink (text on yellow)": "#090908",
-      "online (status, always with a word)": "#3DDC84",
-      "danger (status, always with a word)": "#F05252"
+      "line (splits rows)": "#2E2E2A",
+      "edge (outlines a control)": "#7A7A71",
+      "action (guild yellow: the one main action in view, the focus ring, the current marker)": "#FDCD00",
+      "action-hover": "#FFDE52",
+      "on-action": "#090908",
+      "success (always beside a word)": "#5BD68B",
+      "warning (always beside a word)": "#F5A04A",
+      "danger (always beside a word)": "#FF8078",
+      "stale (always beside a word)": "#9DBAC2"
     },
     "typography": {
-      "display": "Lilita One, single weight (never bold it); headlines only",
-      "body": "Nunito 400-900; buttons and labels 800, uppercase, letter-spacing .07em",
-      "mono": "JetBrains Mono 600, for codes, IPs and commands only",
-      "scale": "meta 14/20, body 17/26, lead 20/30, title 26/30, hero clamp(2.4rem,5.6vw,3.25rem), poster clamp(2.8rem,7.5vw,5.25rem)"
+      "display": "Archivo at its widest, weight 800, letter-spacing -.035em; page and section titles only",
+      "body": "Source Sans 3; sentence case everywhere, no uppercase labels",
+      "mono": "system mono, only for values people copy",
+      "scale": "meta 14, table 15, base 17, lead clamp(18-21), h3 19, h2 clamp(26-40), h1 clamp(34-68)"
     },
-    "spacing": { "scale": "6, 12, 20, 32, 56, 96px", "pageGutter": "24px desktop, 16px phone", "readingWidth": "720px for guide pages" },
-    "radius": { "control": "14px", "card": "16px", "badge": "7px (squared, never a pill)" },
-    "shadows": {
-      "tactile": "no soft drop shadows on UI. Buttons sit on a solid 4px lip (box-shadow: 0 4px 0 <darker edge>) and sink on :active with translateY(4px)",
-      "cards": "2px outline (--line) with a heavier bottom edge (border-bottom-width: 6px)"
-    },
-    "motion": { "feedback": "120ms ease", "rule": "one orchestrated page-load intro at most; motion otherwise only answers a user action; honour prefers-reduced-motion" },
+    "spacing": { "scale": "4, 8, 12, 16, 24, 32, 48, 64, 96px", "rule": "more space above a heading than below it" },
+    "radius": { "control": "5px", "overlay": "10px", "everything else": "square" },
+    "shadows": { "rule": "none on the page; one deep shadow under a dialog or sheet" },
+    "motion": { "control": "120ms", "sheet": "200ms", "reveal": "320ms, once", "rule": "nothing loops; reduced motion is static; the page works if motion scripts never load" },
     "density": "comfortable"
   },
   "components": {
     "installed": [],
     "preferredPrimitives": [
-      ".btn (yellow primary on a lip), .btn.ghost (outlined secondary), .btn.small",
-      ".badge (.hot, .good, .bad): squared uppercase label token",
-      ".live + .dot (.off): status line, always with words",
-      "progress kit: .journey/.node/.coin (reached, next, locked), .trophies/.trophy (earned, locked), .meters/.bar",
-      ".key keycaps, .mono codelines with a copy button (data-copy)",
-      "details/summary troubleshooting rows with an icon and a chevron"
+      ".btn (the one yellow action), .btn.ghost (second), .btn.text (third), .btn.small",
+      ".rows (a list split by 1px lines), .links (rows that are links, with a .badge saying where they lead)",
+      ".state.good|warn|bad|stale|off (a word that carries state)",
+      ".band / .band-head / .split (a page section: rule above, title left, content right from 960px)",
+      ".steps (real sequences only), .nights table (stacks on phones), .copyline (a value people copy, with a copy button)",
+      "dialog.sheet (phone menu and focused work), details/summary for troubleshooting"
     ],
     "patterns": [
-      "where you are (navigation) = the icon sits in a raised yellow coin, or a small coin before a text label; which option is picked (segmented, tabs, chips) = a lit key: solid near-white fill, dark text, its own lip. Never tint+outline, never a side stripe",
-      "completed/reached = raised yellow coin + green check badge; next = dashed yellow ring; locked = sunken silhouette + lock",
-      "real Discord UI snippets as product imagery (Discord colours only inside the snippet)",
-      "Valheim wiki inventory icons for in-game things (assets/valheim)"
+      "where you are in navigation = ink text with a 2px yellow underline",
+      "group with space and 1px lines; never a card around a paragraph, a list or a single value",
+      "a count sits in a sentence or beside its label; no big-number tiles",
+      "live numbers come from HQ's public feed and say in words when they are old or missing",
+      "illustration is the scenes of the mascots in assets/scenes (camp, climb, lake, free seat); game icons only for actual game things"
     ]
   },
   "constraints": {
     "must": [
-      "keep Big Yikes yellow #FDCD00 and the charcoal/near-black canvas; keep the logos, Bing and Beti mascots and stickers",
-      "one yellow primary action per task area",
-      "status always in words, never colour alone",
-      "touch targets >= 44px; visible yellow focus ring",
-      "works at 390px wide with no horizontal scroll",
-      "plain HTML/CSS/JS output that can live in a static page (no React runtime on the live site)",
-      "copy in the Big Yikes voice: plain, warm, a little funny, sentence case, no hype"
+      "keep guild yellow #FDCD00 on the near-black ground; keep the logo, the mascots and the stickers as they are",
+      "one yellow action in view; the main action is 'Join the guild'",
+      "state always in words, never colour alone",
+      "touch targets >= 44px, main button 48px; visible yellow focus ring",
+      "works at 320px wide with no sideways scroll",
+      "plain HTML/CSS/JS that can live in a static page (no React runtime on the live site)",
+      "copy mostly serious with a little playfulness, written to recruit; sentence case; no hype"
     ],
     "avoid": [
-      "side-stripe accents on cards, rows or selectors (left border/inset shadow stripes)", "tinted fill + coloured outline as a selected state",
-      "progress states that look 'selected' rather than completed",
-      "pill badges, soft grey drop shadows, gradient washes, glassmorphism",
-      "generic shadcn/SaaS card grids, numbered 01/02/03 markers on non-sequences, tracked uppercase eyebrows above every heading",
-      "indigo/violet accents, cream backgrounds, serif display type",
-      "decorative motion on scroll; fade-up on every section"
+      "button lips, coins, medals, keycaps, icon boxes, pills, tinted washes, glass, gradients, side stripes, glow",
+      "uppercase labels and small labels above headings",
+      "card grids, numbered 01/02/03 markers on things that are not a sequence",
+      "indigo or violet accents, cream backgrounds, serif display type",
+      "looping motion outside the home page's scenes (those have a pause button); scroll-jacking; fade-up on every element",
+      "jokes about wiping as the guild's identity; invented kills, rosters or member counts; realm names"
     ]
   },
   "decisions": [
-    { "date": "2026-10-04", "decision": "Design system v4 'tactile': Duolingo product UI owns the component language; Discord lends headline scale and product snippets", "source": "DESIGN.md" },
-    { "date": "2026-10-03", "decision": "v4.5 palette: near-black canvas #090908 and neutral enamel; the old greys read washed out", "source": "user feedback" }
+    { "date": "2026-12-16", "decision": "Design system v5 'camp at blue hour': quiet interface, one yellow action, two illustrated scenes carry the warmth. Replaces v4 'tactile'.", "source": "DESIGN.md" },
+    { "date": "2026-12-16", "decision": "The home page is the lively one: the raid climbs a mountain drawn from the real logs, the mascots answer clicks, and the people and their years are shown. Inner pages stay quiet.", "source": "owner" },
+    { "date": "2026-12-16", "decision": "The site recruits first: the home page leads with joining, raid progress and open spots. Tone is mostly serious with a little playfulness.", "source": "owner" },
+    { "date": "2026-10-03", "decision": "Near-black canvas #090908; the old greys read washed out", "source": "user feedback" }
   ],
   "evidence": [
-    { "fact": "tokens and components", "source": "assets/css/brand.css" },
-    { "fact": "reference lock, decision ledger, ship checks", "source": "DESIGN.md" }
+    { "fact": "values", "source": "design/tokens.json" },
+    { "fact": "rules, voice, ship checks", "source": "DESIGN.md" }
   ],
-  "generatedAt": "2026-10-04T06:55:51.008Z"
+  "generatedAt": "2026-12-16T00:00:00.000Z"
 }

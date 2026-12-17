@@ -4,157 +4,138 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://yikesgaming.com/wow/">
-<title>Big Yikes in WoW</title>
-<!-- WoW page (stage page, built from index.html). Only confirmed facts from content/guild.json (see raidNote there).
+<title>Big Yikes in WoW: raid nights and resources</title>
+<!-- WoW page. Only confirmed facts from content/guild.json (see raidNote there).
      The guild has no realm any more (Zev, Dec 15, 2026): never print one. -->
-<meta name="description" content="Big Yikes is a Horde guild on WoW Forever, raiding Tuesday and Thursday in two teams of 20. Some of us still play Classic MoP.">
+<meta name="description" content="Big Yikes is a Horde guild on WoW Forever, raiding Tuesday and Thursday, 7 to 11pm PST, in two teams of 20. Raid nights, sign-ups and raid resources.">
 <meta name="theme-color" content="#090908">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Big Yikes">
 <meta property="og:title" content="Big Yikes in WoW">
-<meta property="og:description" content="Horde on WoW Forever. Two raid teams of 20, Tuesday and Thursday.">
+<meta property="og:description" content="Horde on WoW Forever. Tuesday and Thursday, 7 to 11pm PST, two teams of 20.">
 <meta property="og:url" content="https://yikesgaming.com/wow/">
-<meta property="og:image" content="https://yikesgaming.com/assets/img/og-wow-v1.png">
+<meta property="og:image" content="https://yikesgaming.com/assets/img/og-wow-v2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Big Yikes logo with the words Horde on WoW Forever and the raid nights">
+<meta property="og:image:alt" content="Bing as a warrior and Beti as a mage. Horde, on WoW Forever.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/brand/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&amp;family=Nunito:wght@400;600;700;800;900&amp;family=JetBrains+Mono:wght@600&amp;display=swap">
-<script src="/assets/js/season.js?v=4.8"></script>
-<link rel="stylesheet" href="/assets/css/brand.css?v=4.8">
-<style>
-  .stage { padding-block: clamp(64px, 9vw, 112px); }
-  .stage.band { background: var(--ground-2); border-block: 2px solid var(--line); }
-  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
-  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
-  .stage h2 { font-size: var(--fs-hero); line-height: 1.06; margin: 0 0 var(--gap-3); max-width: 15ch; text-wrap: balance; }
-  .lead { color: var(--muted); font-size: var(--fs-lg); line-height: 30px; max-width: 46ch; }
-  .actions { display: flex; flex-wrap: wrap; gap: 14px 16px; margin-top: var(--gap-4); }
-  @media (max-width: 600px) { .actions .btn { flex: 1 1 100%; } }
-
-  .hero { padding-block: clamp(32px, 6vw, 88px) clamp(48px, 8vw, 104px); overflow: hidden; }
-  .hero .split { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
-  .hero h1 { font-size: var(--fs-poster); line-height: 1; margin: 0; }
-  .hero .lead { margin-top: var(--gap-3); color: var(--ink); }
-  .hero-art { justify-self: center; width: min(100%, 460px); margin: 0; }
-  .hero-art img { width: 100%; height: auto; filter: drop-shadow(0 26px 40px rgb(0 0 0 / .7)); }
-  @media (max-width: 900px) { .hero-art { width: min(70%, 320px); } }
-
-  /* Raid nights: two night cards, each with the raid's own icon */
-  .nights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  @media (max-width: 600px) { .nights { grid-template-columns: 1fr; } }
-  .night { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: center; padding: 20px; background: var(--surface);
-    border: 2px solid var(--line); border-bottom-width: calc(var(--lip) + 2px); border-radius: 20px; }
-  .night img { width: 56px; height: 56px; outline: 1px solid #000; }
-  .night b { display: block; font: 1.625rem/1.1 var(--display); }
-  .night span { color: var(--muted); font-weight: 800; font-size: var(--fs-sm); }
-  .roles { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: var(--gap-3) 0 0; padding: 0; list-style: none; color: var(--muted); font-weight: 800; font-size: var(--fs-sm); }
-  .roles li { display: inline-flex; align-items: center; gap: 8px; }
-  .roles img { width: 24px; height: 24px; outline: 1px solid #000; }
-
-  /* Versions: the two WoW versions the guild plays, as Discord rank tags */
-  .versions { display: grid; gap: 16px; }
-  .version { padding: 20px 22px; background: var(--surface); border: 2px solid var(--line); border-bottom-width: calc(var(--lip) + 2px); border-radius: 20px; }
-  .version h3 { font: 1.375rem/1.2 var(--display); margin: 0 0 6px; }
-  .version p { color: var(--muted); margin: 0; }
-  .tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 6px; background: var(--surface-2); color: var(--ink); font-size: .8125rem; font-weight: 800; line-height: 1.6; vertical-align: middle; }
-
-  .site-foot { padding-block: var(--gap-5); border-top: 2px solid var(--line); color: var(--muted); font-size: var(--fs-sm); }
-  .site-foot .wrap { display: flex; flex-wrap: wrap; gap: var(--gap-3); align-items: center; justify-content: space-between; }
-  .site-foot img { height: 36px; width: auto; }
-  .site-foot nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-  .site-foot a { color: var(--muted); }
-</style>
-<script>
-  if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-    document.documentElement.classList.add('js-anim');
-    setTimeout(function () { if (!window.__introStarted) document.documentElement.classList.remove('js-anim'); }, 2500);
-  }
-</script>
+<link rel="preload" href="/assets/fonts/archivo-wide-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/js/season.js?v=5.1"></script>
+<link rel="stylesheet" href="/assets/css/tokens.css?v=5.1">
+<link rel="stylesheet" href="/assets/css/brand.css?v=5.1">
+<link rel="stylesheet" href="/assets/css/site.css?v=5.1">
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js" integrity="sha384-SWJ0lLVRoipvHh59xj0pL7uC7Ih51F+5smaFtrG+2nr+TlDZU5SYJHmxfolbeNTr" crossorigin="anonymous" defer></script>
-<script src="/assets/js/site.js?v=4.8" defer></script>
+<script src="/assets/js/site.js?v=5.1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-head">
+<header class="site-head" id="site-head">
   <div class="wrap">
-    <a class="wordmark" href="/" aria-label="Big Yikes home"><img src="/assets/brand/logo-wordmark.png" alt="Big Yikes" width="480" height="334"></a>
-    <button class="btn small ghost menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav class="site-nav" id="site-nav" aria-label="Site"><a href="/wow/" aria-current="page">WoW</a><a href="/valheim/">Valheim</a><a href="/join/">How to join</a><a class="btn small" href="https://discord.gg/bigyikes"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0-2 0m6 0a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833-1.667 3.5-3c.667-1.667.5-5.833-1.5-11.5c-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.9 11.9 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5c-2 5.667-2.167 9.833-1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2-2 2-3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></g></svg>Join the Discord</a></nav>
+    <a class="wordmark" href="/" aria-label="Big Yikes home"><img src="/assets/brand/logo-wordmark.webp" alt="Big Yikes" width="480" height="334"></a>
+    <nav class="site-nav" id="site-nav" aria-label="Site"><a href="/wow/" aria-current="page">WoW</a><a href="/valheim/">Valheim</a><a href="/join/">How to join</a><a class="hq" href="https://hq.yikesgaming.com/">Member HQ<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></a></nav>
+    <a class="btn small head-join" href="https://discord.gg/bigyikes">Join the guild</a>
+    <a class="btn small ghost menu-toggle" href="#foot-nav" aria-haspopup="dialog">Menu</a>
   </div>
-</header>
+</header>
+<dialog class="sheet menu-sheet" id="menu-sheet" aria-label="Menu">
+  <nav class="sheet-nav" aria-label="Site"></nav>
+  <form method="dialog"><button class="btn ghost" type="submit">Close</button></form>
+</dialog>
 
 <main id="main">
-  <section class="hero season-deco" aria-labelledby="hero-title">
-    <div class="wrap split">
-      <div>
-        <h1 id="hero-title" data-intro>Horde, on WoW Forever.</h1>
-        <p class="lead" data-intro>Big Yikes has been wiping together since 2019. Most of us are Horde on WoW Forever now, and some of us still play Classic MoP.</p>
-        <div class="actions" data-intro>
-          <a class="btn" href="https://discord.gg/bigyikes"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0-2 0m6 0a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833-1.667 3.5-3c.667-1.667.5-5.833-1.5-11.5c-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.9 11.9 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5c-2 5.667-2.167 9.833-1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2-2 2-3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></g></svg>Join the Discord</a>
-          <a class="btn ghost" href="/join/">How joining works</a>
+  <section class="page-hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="inner">
+        <h1 id="hero-title">Horde, on WoW Forever.</h1>
+        <p class="lead">Big Yikes has raided together since 2019. Both teams are in Hyjal Summit right now, and a side group still plays Classic MoP.</p>
+        <div class="actions">
+          <a class="btn" href="https://discord.gg/bigyikes" data-main-cta><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0-2 0m6 0a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833-1.667 3.5-3c.667-1.667.5-5.833-1.5-11.5c-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.9 11.9 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5c-2 5.667-2.167 9.833-1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2-2 2-3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></svg>Join the guild</a>
+          <a class="btn text" href="/join/">How joining works</a>
         </div>
       </div>
-      <figure class="hero-art" data-intro>
+      <figure class="art">
         <img src="/assets/brand/raid-night.webp" alt="Bing the bigfoot in battered plate behind a sword and shield, next to Beti the yeti casting a frost spell" width="900" height="900" fetchpriority="high">
       </figure>
     </div>
   </section>
 
-  <section class="stage band" aria-labelledby="raid-title">
+  <section class="band" id="nights" aria-labelledby="raid-title">
     <div class="wrap split">
-      <div>
-        <h2 id="raid-title">Raid nights.</h2>
-        <p class="lead">Tuesday and Thursday, 7 to 11pm PST, in two teams of 20. Both teams are in Hyjal Summit right now.</p>
-        <p class="lead">Sign up on the Raid-Helper post in the Discord. It has the start time. Can't make it? Pick Absence, so an officer can fill your spot.</p>
+      <div class="band-head">
+        <h2 id="raid-title">Raid nights</h2>
+        <p class="lead">Tuesday and Thursday, 7 to 11pm PST, in two teams of 20.</p>
       </div>
-      <div>
-        <div class="nights">
-          <div class="night"><img src="/assets/wow/icons/achievement_zone_mount-hyjal.jpg" alt="" width="56" height="56"><div><b>Tuesday</b><span>Both teams</span></div></div>
-          <div class="night"><img src="/assets/wow/icons/achievement_zone_mount-hyjal.jpg" alt="" width="56" height="56"><div><b>Thursday</b><span>Both teams</span></div></div>
+      <div class="stack">
+        <table class="table nights">
+          <thead><tr><th scope="col">Night</th><th scope="col">Time</th><th scope="col">Who</th><th scope="col">Raid</th></tr></thead>
+          <tbody>
+            <tr data-rise><th scope="row">Tuesday</th><td>7 to 11pm PST</td><td>Both teams</td><td>Hyjal Summit</td></tr>
+            <tr data-rise><th scope="row">Thursday</th><td>7 to 11pm PST</td><td>Both teams</td><td>Hyjal Summit</td></tr>
+          </tbody>
+        </table>
+        <div class="stack" style="gap:var(--s3)" data-rise>
+          <h3>Each team brings</h3>
+          <ul class="roles">
+            <li><img src="/assets/wow/icons/ability_warrior_defensivestance.jpg" alt="" width="28" height="28">2 tanks</li>
+            <li><img src="/assets/wow/icons/spell_holy_flashheal.jpg" alt="" width="28" height="28">4 healers</li>
+            <li><img src="/assets/wow/icons/ability_marksmanship.jpg" alt="" width="28" height="28">14 damage</li>
+          </ul>
         </div>
-        <ul class="roles" aria-label="Each team brings">
-          <li><img src="/assets/wow/icons/ability_warrior_defensivestance.jpg" alt="" width="24" height="24">2 tanks</li>
-          <li><img src="/assets/wow/icons/spell_holy_flashheal.jpg" alt="" width="24" height="24">4 healers</li>
-          <li><img src="/assets/wow/icons/ability_marksmanship.jpg" alt="" width="24" height="24">14 damage</li>
-        </ul>
+        <p data-rise>Sign up on the Raid-Helper post in the Discord. It has the start time. Can't make it? Pick Absence, so an officer can fill your spot.</p>
       </div>
     </div>
   </section>
 
-  <section class="stage" aria-labelledby="ver-title">
+  <section class="band" id="resources" aria-labelledby="res-title">
     <div class="wrap split">
-      <div>
-        <h2 id="ver-title">Two versions, one Discord.</h2>
-        <p class="lead">Guild ranks in the Discord carry the version: (F) for WoW Forever, (C) for Classic MoP. You can hold one of each.</p>
-        <div class="actions"><a class="btn ghost" href="https://wago.io/6cL-70vN-">Get our WeakAuras</a></div>
+      <div class="band-head">
+        <h2 id="res-title">Raid resources</h2>
+        <p class="lead">Start from what you need to do.</p>
       </div>
-      <div class="versions">
-        <div class="version"><h3>WoW Forever<span class="tag">(F)</span></h3><p>Where most of us are. Both raid teams, both raid nights.</p></div>
-        <div class="version"><h3>Classic MoP<span class="tag">(C)</span></h3><p>Its own ranks and channels, in the same Discord.</p></div>
-      </div>
+      <ul class="rows links">
+        <li data-rise><a href="https://hq.yikesgaming.com/raid/me"><span class="what"><b>See my assignments</b><span>Your own job for each boss, made for your phone.</span></span><span class="badge">Members</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+        <li data-rise><a href="https://discord.gg/bigyikes"><span class="what"><b>Sign up for a raid</b><span>The Raid-Helper post for each night is in the Discord.</span></span><span class="badge">In Discord</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+        <li data-rise><a href="https://wago.io/6cL-70vN-"><span class="what"><b>Get the WeakAuras pack</b><span>One shared pack, so the whole raid sees the same calls.</span></span><span class="badge">On Wago</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+        <li data-rise><a href="/#openings"><span class="what"><b>See who we're recruiting</b><span>Pick your class, see who raided last, and ask for a spot.</span></span><span class="badge">Anyone</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+        <li data-rise><a href="/join/"><span class="what"><b>Get a raid spot</b><span>Four steps from the invite to your guild rank.</span></span><span class="badge">Anyone</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+        <li data-rise><a href="https://hq.yikesgaming.com/raid/"><span class="what"><b>Plan a raid night</b><span>Rosters, groups and assignments for the night.</span></span><span class="badge">Officers</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+      </ul>
     </div>
   </section>
 
-  <section class="stage band" aria-labelledby="join-title">
+  <section class="band" id="versions" aria-labelledby="ver-title">
+    <div class="wrap split">
+      <div class="band-head">
+        <h2 id="ver-title">Two versions, one Discord</h2>
+        <p class="lead">Guild ranks in the Discord carry the version. You can hold one of each.</p>
+      </div>
+      <dl class="pairs">
+        <div data-rise><dt>WoW Forever</dt><dd>Where most of us are. Both raid teams, both raid nights. Ranks end in (F).</dd></div>
+        <div data-rise><dt>Classic MoP</dt><dd>Its own ranks and channels, in the same Discord. Ranks end in (C).</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band closer season-deco" aria-labelledby="spot-title">
     <div class="wrap">
-      <h2 id="join-title">Getting a raid spot.</h2>
-      <p class="lead">Join the Discord, press Finish setup in #get-perms, pick your version and name your main. An officer takes it from there.</p>
-      <div class="actions"><a class="btn ghost" href="/join/">See every step</a></div>
+      <div class="stack">
+        <h2 id="spot-title">Getting a raid spot</h2>
+        <p class="lead">Join the Discord, press Finish setup in #get-perms, pick your version and name your main. An officer takes it from there.</p>
+        <a class="btn" href="https://discord.gg/bigyikes" data-main-cta><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0-2 0m6 0a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833-1.667 3.5-3c.667-1.667.5-5.833-1.5-11.5c-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.9 11.9 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5c-2 5.667-2.167 9.833-1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2-2 2-3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></svg>Join the guild</a>
+      </div>
+      <img src="/assets/brand/lockup.png" alt="Bing and Beti above the Big Yikes logo" width="274" height="278" loading="lazy">
     </div>
   </section>
 </main>
 
-<footer class="site-foot">
+<footer class="site-foot" id="site-foot">
   <div class="wrap">
-    <img src="/assets/brand/logo-wordmark.png" alt="Big Yikes" width="480" height="334" loading="lazy">
-    <nav aria-label="Footer"><a href="https://discord.gg/bigyikes">discord.gg/bigyikes</a><a href="/wow/">WoW</a><a href="/join/">How to join</a><a href="/valheim/">Valheim</a><a href="/valheim/hall/">Hall of Fame</a><a href="https://wago.io/6cL-70vN-">WeakAuras</a></nav>
-    <span>WoW icons &copy; Blizzard Entertainment, via <a href="https://www.wowhead.com/forever">Wowhead</a>.</span>
+    <a class="wordmark" href="/" aria-label="Big Yikes home"><img src="/assets/brand/logo-wordmark.webp" alt="Big Yikes" width="480" height="334" loading="lazy"></a>
+    <nav id="foot-nav" aria-label="Footer" tabindex="-1"><a href="/wow/">WoW</a><a href="/valheim/">Valheim</a><a href="/valheim/hall/">Hall of Fame</a><a href="/join/">How to join</a><a href="https://hq.yikesgaming.com/">Member HQ</a><a href="https://wago.io/6cL-70vN-">WeakAuras</a><a href="https://discord.gg/bigyikes">discord.gg/bigyikes</a></nav>
+    <p class="credit">WoW icons &copy; Blizzard Entertainment, from <a href="https://www.wowhead.com/forever">Wowhead</a>. Valheim icons &copy; Iron Gate AB, from the <a href="https://valheim.fandom.com/wiki/Valheim_Wiki">Valheim Wiki</a>. This is a fan site with no tie to either company.</p>
   </div>
 </footer>
 </body>

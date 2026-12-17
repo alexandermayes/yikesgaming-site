@@ -1,5 +1,5 @@
 {
-  "_about": "Facts the pages render. Change them here, run node tools/build.mjs, commit the result. Unconfirmed facts stay marked; see BACKLOG WEB-3.",
+  "_about": "Facts the pages render. Change them here, run node tools/build.mjs, commit the result. Nothing here is a guess: each list says where its facts come from. Empty lists are fine, the pages say so plainly.",
   "discordInvite": "https://discord.gg/bigyikes",
   "discordInviteShort": "discord.gg/bigyikes",
   "weakauras": "https://wago.io/6cL-70vN-",
@@ -13,5 +13,201 @@
   "raidTeams": "two teams of 20",
   "raidNow": "Hyjal Summit",
   "valheimHost": "valheim.yikesgaming.com",
-  "raidNote": "Confirmed in AGENTS.md and the Raid-Helper events of Dec 15 and 17. Raid times (7 to 11pm PST) come from the guild's own recruiting ads (tues/thurs 7-11pm PST); confirmed by Zev on Dec 15, 2026."
+  "raidNote": "Confirmed in AGENTS.md and the Raid-Helper events of Dec 15 and 17. Raid times (7 to 11pm PST) come from the guild's own recruiting ads (tues/thurs 7-11pm PST); confirmed by Zev on Dec 15, 2026.",
+  "hq": "https://hq.yikesgaming.com/",
+  "raidSize": "20",
+  "raidBosses": [
+    {
+      "n": "1",
+      "name": "Bandalar, Summit Guardian",
+      "state": "Down",
+      "note": "December 15"
+    },
+    {
+      "n": "2",
+      "name": "Old Gloomlurker",
+      "state": "Down",
+      "note": "December 15"
+    },
+    {
+      "n": "3",
+      "name": "Gharalis the Abyssal",
+      "state": "Down",
+      "note": "December 15"
+    },
+    {
+      "n": "4",
+      "name": "Kathris the Haunted",
+      "state": "In progress",
+      "note": "Best pull, 17% left"
+    },
+    {
+      "n": "5",
+      "name": "Ancient of Decay",
+      "state": "Down",
+      "note": "December 15"
+    },
+    {
+      "n": "6",
+      "name": "Time-Lost Battalion",
+      "state": "In progress",
+      "note": "Best pull, 51% left"
+    },
+    {
+      "n": "7",
+      "name": "Sylvestris Dusksong",
+      "state": "Ahead",
+      "note": ""
+    },
+    {
+      "n": "8",
+      "name": "Anara Chillwind",
+      "state": "Ahead",
+      "note": ""
+    },
+    {
+      "n": "9",
+      "name": "Elder Minderel",
+      "state": "Ahead",
+      "note": ""
+    },
+    {
+      "n": "10",
+      "name": "Tracker Stillwind",
+      "state": "Ahead",
+      "note": ""
+    },
+    {
+      "n": "11",
+      "name": "Council of Thorns",
+      "state": "Ahead",
+      "note": ""
+    },
+    {
+      "n": "12",
+      "name": "Nythus the Dreambound",
+      "state": "Ahead",
+      "note": ""
+    },
+    {
+      "n": "13",
+      "name": "The Wild King",
+      "state": "Ahead",
+      "note": ""
+    }
+  ],
+  "logsUrl": "https://forever.warcraftlogs.com/guild/id/841572",
+  "openings": [],
+  "_openings": "Specs the raid is short on, used when Big Yikes HQ has no live list: [{\"count\":\"1\",\"spec\":\"Restoration Shaman\"}]. Leave empty when nobody has checked this week; the page then points to Discord.",
+  "openingsChecked": "",
+  "raidTotal": "13",
+  "raidDown": "4",
+  "raidClose": "Kathris the Haunted",
+  "raidClosePct": "17%",
+  "logsDate": "December 15",
+  "raidClasses": [
+    {
+      "name": "Druid",
+      "icon": "classicon_druid",
+      "had": "1 Feral and 1 Guardian",
+      "missing": "Balance and Restoration"
+    },
+    {
+      "name": "Hunter",
+      "icon": "classicon_hunter",
+      "had": "1 Beast Mastery",
+      "missing": "Marksmanship and Survival"
+    },
+    {
+      "name": "Mage",
+      "icon": "classicon_mage",
+      "had": "1 Fire",
+      "missing": "Arcane and Frost"
+    },
+    {
+      "name": "Paladin",
+      "icon": "classicon_paladin",
+      "had": "1 Holy",
+      "missing": "Protection and Retribution"
+    },
+    {
+      "name": "Priest",
+      "icon": "classicon_priest",
+      "had": "2 Holy",
+      "missing": "Discipline and Shadow"
+    },
+    {
+      "name": "Rogue",
+      "icon": "classicon_rogue",
+      "had": "2 Combat and 3 Subtlety",
+      "missing": "Assassination"
+    },
+    {
+      "name": "Shaman",
+      "icon": "classicon_shaman",
+      "had": "1 Elemental, 2 Enhancement and 1 Restoration",
+      "missing": "Every spec was there"
+    },
+    {
+      "name": "Warlock",
+      "icon": "classicon_warlock",
+      "had": "1 Affliction",
+      "missing": "Demonology and Destruction"
+    },
+    {
+      "name": "Warrior",
+      "icon": "classicon_warrior",
+      "had": "1 Arms, 1 Fury and 1 Protection",
+      "missing": "Every spec was there"
+    }
+  ],
+  "_raid": "raidNow, raidDown, raidTotal, raidClose, raidBosses, raidClasses, logsUrl and logsDate are written by node tools/logs.mjs from the guild's public logs. Don't type them by hand: run it after a raid night, then node tools/build.mjs.",
+  "years": [
+    {
+      "when": "February 2026",
+      "title": "Throne of Thunder, 13 of 13 Heroic",
+      "text": "Mists of Pandaria Classic, 25 players.",
+      "file": "throne",
+      "w": "1920",
+      "h": "540",
+      "alt": "The raid group in Throne of Thunder, with a 13 of 13 Heroic banner under them."
+    },
+    {
+      "when": "October 2025",
+      "title": "Naxxramas, 15 of 15 in one night",
+      "text": "Classic Anniversary, 40 players.",
+      "file": "naxx",
+      "w": "1920",
+      "h": "540",
+      "alt": "The raid on the steps of Naxxramas, with a 15 of 15 Naxxramas banner under them."
+    },
+    {
+      "when": "March 2023",
+      "title": "Ulduar",
+      "text": "Cleared in Wrath of the Lich King Classic.",
+      "file": "ulduar",
+      "w": "1920",
+      "h": "539",
+      "alt": "The raid lined up in Ulduar in front of the last boss."
+    },
+    {
+      "when": "2022",
+      "title": "Black Temple, Hyjal and Sunwell",
+      "text": "All three cleared in The Burning Crusade Classic.",
+      "file": ""
+    },
+    {
+      "when": "2019",
+      "title": "The guild starts",
+      "text": "We begin with WoW Classic.",
+      "file": ""
+    }
+  ],
+  "_years": "The guild's history, newest first. Clears are from Zev's own #announcements posts at the time (list and links: brand repo, website/guild-evidence.json and research/v2-media.md). Months are when the guild celebrated, not first-kill dates. No realm names. file is assets/gallery/<file>-960.jpg and -1920.jpg, or empty. The three photos are raid screenshots Zev posted. A fourth, from Sunwell in 2022, is left out because the most readable character name in it does not belong on a recruiting page.",
+  "meetups": [],
+  "_meetups": "Photos from real-life meetups, newest first, once the people in them have said yes: [{\"file\":\"meetup-2026\",\"w\":\"1600\",\"h\":\"1067\",\"alt\":\"...\",\"caption\":\"...\",\"when\":\"...\"}]. Same files as years. The home page shows them when the list has items. That the guild meets up in real life is from its own published welcome post.",
+  "raidSizeThen": "20",
+  "raidTanks": "2",
+  "raidHealers": "4",
+  "raidDamage": "14"
 }

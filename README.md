@@ -4,25 +4,33 @@ Website for the Big Yikes guild, served by GitHub Pages.
 
 | Path | What |
 |---|---|
-| `src/pages/` | **The pages' sources.** Edit these, not the root HTML. `src/partials/` holds the shared head, header and nav, footer credit, GSAP and motion-guard blocks; `src/site.json` holds the assets cache version (`?v=`). |
-| `content/guild.json` | The facts the pages render: Discord invite, WeakAuras link, member-count fallback, raid nights and times, Valheim host. |
-| `tools/build.mjs` | `node tools/build.mjs` writes the root pages from `src/`; `--check` fails if a root page drifted from its source (the mod-pin workflow runs it every hour). |
-| `tools/check.mjs` | `node tools/check.mjs`: every local link, anchor, asset and og image resolves; every page has lang, viewport and canonical. |
-| `index.html` | Home page (generated). Live since 2026-10-04. |
+| `src/pages/` | **The pages' sources.** Edit these, not the root HTML. `src/partials/` holds the shared head, the header and phone menu, the footer and the GSAP tag; `src/site.json` holds the assets cache version (`?v=`). |
+| `content/guild.json` | The facts the pages render: Discord invite, founding year, raid nights and times, the current raid from the logs, the guild's years and their photos, open raid spots, meetup photos, links, Valheim host. Each list has a `_note` beside it saying where its entries come from. |
+| `tools/build.mjs` | `node tools/build.mjs` writes the root pages from `src/`; `--check` fails if a root page drifted from its source (the mod-pin workflow runs it every hour). Sources can repeat a block per list entry (`<!--@each guild.key-->`) and show a block only when a fact exists (`<!--@if-->`, `<!--@unless-->`). |
+| `tools/logs.mjs` | `node tools/logs.mjs` reads the guild's public Warcraft Logs page and writes bosses down, best pulls and the last raid's classes into `content/guild.json` (no player names). Needs the settings `WCL_CLIENT_ID` and `WCL_CLIENT_SECRET`. `--dry` prints without writing. Run it after a raid, then build. |
+| `tools/check.mjs` | `node tools/check.mjs`: every local link, anchor, asset, stylesheet `url()` and og image resolves; the camp and climb pieces exist; every page has lang, viewport and canonical. |
+| `design/tokens.json`, `tools/tokens.mjs` | **The design system's one source.** Edit the JSON, run `node tools/tokens.mjs`, and it writes `assets/css/tokens.css` here plus the copies Big Yikes HQ and the raid tool carry. `--check` fails if any copy drifted. |
+| `index.html` | Home page (generated). Recruiting first: raid progress, open spots, photos, how to join. |
+| `wow/index.html` | WoW page (generated): raid nights, what each team brings, raid resources, guild ranks. |
+| `join/index.html` | How to join (generated): the four steps from the invite to a guild rank. |
 | `valheim/index.html` | Valheim join guide (generated): the install command, the quest log, troubleshooting. Mod versions in it are rewritten by the mod-pin workflow. |
 | `valheim/hall/index.html` | Yikesheim Hall of Fame (generated): who is online, Moment of the week, world progress and leaderboards, all from `hq.yikesgaming.com/public/stats.json`. |
-| `404.html` | Branded not-found page (generated). |
+| `404.html` | Not-found page (generated). |
 | `hyjal/index.html` | Sends old links on to the raid section of Big Yikes HQ, `hq.yikesgaming.com/raid/` (guild sign-in). The strats and room pictures live in the private `big-yikes-raid` repo. The page itself is in this repo's history up to `ff67488`. |
-| `assets/wow/` | Art from the game: icons (`node tools/wow-icons.mjs` fetches missing ones) and raid markers. |
-| `bot/` | Big Yikes Bot's About, Terms and Privacy pages, with their own `public-info.css`. Not generated. |
+| `bot/` | Big Yikes Bot's About, Terms and Privacy pages (generated). Edit the wording in `src/pages/bot/`, then run the build. |
 | `preview/index.html` | Redirect stub to the home page (kept for old links; `noindex`). |
-| `assets/css/brand.css` | Shared design system: colors, type, components. Rules in `DESIGN.md`. Longhouse carries a copy. |
-| `assets/js/site.js` | Copy buttons, GSAP intro, reveals, the header menu. `season.js` sets the seasonal theme; `progress.js` draws world progress. |
+| `assets/css/tokens.css`, `brand.css` | The shared design system: values, then base styles (type, buttons, fields, rows, state words, overlays). Rules in `DESIGN.md`. HQ carries generated copies. |
+| `assets/css/site.css`, `valheim.css` | Website-only layout, and the parts only the Valheim pages use. |
+| `assets/js/site.js` | Reveals, copy buttons, the phone menu, the photo reel. `camp.js` plays the home scene once. `season.js` sets the seasonal theme; `progress.js` draws world progress. |
+| `assets/scenes/` | The illustrations (the camp, the climb, the lake and the free seat) and the pieces the animations move. Its `README.md` says how they were made. `tools/camp-scene.mjs` and `tools/climb-scene.mjs` draw them. |
+| `assets/gallery/` | Guild raid photos shown on the home page, listed in `years` in `content/guild.json`. Zev approved the three there now on December 17, 2026, with the character names left readable. |
+| `assets/fonts/` | Archivo and Source Sans 3, served from here (both under the Open Font License; the licences sit beside them). |
+| `assets/wow/` | Art from the game: icons (`node tools/wow-icons.mjs` fetches missing ones) and raid markers. |
 | `assets/icons/` | Tabler icon set (SVG) used across the site. |
-| `assets/img/`, `assets/brand/`, `assets/valheim/` | Favicon, home-screen icon, link-preview images; brand art and stickers; Valheim item icons (credits in `CREDITS.txt`). |
+| `assets/img/`, `assets/brand/`, `assets/valheim/` | Favicon, home-screen icon, link-preview images; the logo and stickers; Valheim item icons (credits in `CREDITS.txt`). |
 | `tools/bump-mods.ps1`, `tools/build-modpack.ps1`, `.github/workflows/mods.yml` | The hourly mod-pin check: newer Thunderstore releases rewrite the installer, the page source and the zip, rebuild the pages, and commit. |
 | `tools/render.ps1`, `tools/og-*.html` | Sources for the link-preview images. Re-render with `pwsh tools/render.ps1`. |
-| `tools/voice-check.py` | Big Yikes voice check for copy. |
+| `tools/voice-check.py` | Voice check for copy. `--rules` runs offline. |
 | `.claude/skills/big-yikes-design/`, `big-yikes-voice/` | Claude Code skills that keep new pages in the design system and the guild's voice. |
 | `install`, `uninstall` | Short-URL copies of `valheim/install.ps1` and `valheim/uninstall.ps1` (so the command is `irm https://yikesgaming.com/install \| iex`). Copy them again whenever you edit the .ps1 files by hand; the mod-pin workflow re-copies them on every bump and fails its run if they drift. |
 | `CNAME` | Tells GitHub Pages to serve this site at `yikesgaming.com`. |

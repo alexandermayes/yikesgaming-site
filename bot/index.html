@@ -1,12 +1,40 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090908"><meta name="description" content="Public information for Big Yikes Bot and its management dashboard.">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="canonical" href="https://yikesgaming.com/bot/">
 <title>Big Yikes Bot</title>
-<link rel="icon" href="/bot/assets/bot-avatar.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&amp;family=Nunito:wght@400;600;700;800;900&amp;display=swap"><link rel="stylesheet" href="/assets/css/brand.css?v=4.8"><link rel="stylesheet" href="/bot/public-info.css?v=2">
-</head><body><a class="skip" href="#main">Skip to content</a>
-<header><a class="brand" href="/bot/"><img src="/bot/assets/bot-avatar.png" width="48" height="48" alt=""><span>Big Yikes Bot</span></a>
-<nav aria-label="Bot information"><a href="/bot/" aria-current="page">About the bot</a><a href="/bot/terms.html">Terms of Service</a><a href="/bot/privacy.html">Privacy Policy</a></nav></header><main id="main">
+<!-- Big Yikes Bot's public page. The wording mirrors the bot repo's docs/legal and was reviewed for Discord: change the
+     style, never the text, without re-checking it against the bot's behaviour (bot repo, docs/legal/README.md). -->
+<meta name="description" content="Public information for Big Yikes Bot and its management dashboard.">
+<meta name="theme-color" content="#090908">
+<link rel="icon" href="/assets/brand/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/archivo-wide-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/js/season.js?v=5.1"></script>
+<link rel="stylesheet" href="/assets/css/tokens.css?v=5.1">
+<link rel="stylesheet" href="/assets/css/brand.css?v=5.1">
+<link rel="stylesheet" href="/assets/css/site.css?v=5.1">
+<script src="/assets/js/site.js?v=5.1" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" id="site-head">
+  <div class="wrap">
+    <a class="wordmark" href="/" aria-label="Big Yikes home"><img src="/assets/brand/logo-wordmark.webp" alt="Big Yikes" width="480" height="334"></a>
+    <nav class="site-nav" id="site-nav" aria-label="Site"><a href="/wow/">WoW</a><a href="/valheim/">Valheim</a><a href="/join/">How to join</a><a class="hq" href="https://hq.yikesgaming.com/">Member HQ<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></a></nav>
+    <a class="btn small head-join" href="https://discord.gg/bigyikes">Join the guild</a>
+    <a class="btn small ghost menu-toggle" href="#foot-nav" aria-haspopup="dialog">Menu</a>
+  </div>
+</header>
+<dialog class="sheet menu-sheet" id="menu-sheet" aria-label="Menu">
+  <nav class="sheet-nav" aria-label="Site"></nav>
+  <form method="dialog"><button class="btn ghost" type="submit">Close</button></form>
+</dialog>
+<main class="page" id="main">
+<nav class="tabs-line" aria-label="Bot information"><a href="/bot/" aria-current="page">About the bot</a><a href="/bot/terms.html">Terms of Service</a><a href="/bot/privacy.html">Privacy Policy</a></nav>
 <h1>Big Yikes Bot</h1>
 <p>A community assistant for Big Yikes, with Forever first and Classic MoP alongside it.</p>
 <h2>For members</h2>
@@ -17,5 +45,14 @@
 <h2>Help and privacy</h2>
 <p>Contact <a href="https://discord.com/users/220437075168591873">Zev on Discord</a> through the Big Yikes server for help, reports of misuse, or requests to access, correct or delete your bot-held information. A moderator can route a request to Zev.</p>
 <p>Read the <a href="/bot/privacy.html">Privacy Policy</a> and <a href="/bot/terms.html">Terms of Service</a>. Big Yikes Bot is operated by the community and is not endorsed by Discord or Blizzard.</p>
-</main><footer>Support and privacy: contact Zev through the Big Yikes Discord server.<br><a href="https://big-yikes-bot-1548924563306582047.fly.dev/manage/">Officer dashboard</a></footer>
-</body></html>
+<p class="hint" style="margin-top:var(--s8)">Support and privacy: contact Zev through the Big Yikes Discord server.<br><a href="https://big-yikes-bot-1548924563306582047.fly.dev/manage/">Officer dashboard</a></p>
+</main>
+<footer class="site-foot" id="site-foot">
+  <div class="wrap">
+    <a class="wordmark" href="/" aria-label="Big Yikes home"><img src="/assets/brand/logo-wordmark.webp" alt="Big Yikes" width="480" height="334" loading="lazy"></a>
+    <nav id="foot-nav" aria-label="Footer" tabindex="-1"><a href="/wow/">WoW</a><a href="/valheim/">Valheim</a><a href="/valheim/hall/">Hall of Fame</a><a href="/join/">How to join</a><a href="https://hq.yikesgaming.com/">Member HQ</a><a href="https://wago.io/6cL-70vN-">WeakAuras</a><a href="https://discord.gg/bigyikes">discord.gg/bigyikes</a></nav>
+    <p class="credit">WoW icons &copy; Blizzard Entertainment, from <a href="https://www.wowhead.com/forever">Wowhead</a>. Valheim icons &copy; Iron Gate AB, from the <a href="https://valheim.fandom.com/wiki/Valheim_Wiki">Valheim Wiki</a>. This is a fan site with no tie to either company.</p>
+  </div>
+</footer>
+</body>
+</html>

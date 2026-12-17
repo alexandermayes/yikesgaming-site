@@ -34,10 +34,16 @@ for (const file of pages) {
     if (!fs.existsSync(path.join(root, m[1]))) problems.push(`${rel}: og:image ${m[1]} does not exist`);
   }
 }
-const css = fs.readFileSync(path.join(root, 'assets/css/brand.css'), 'utf8');
-for (const m of css.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
-  const u = m[1]; if (/^(https?:|data:)/.test(u)) continue;
-  if (!fs.existsSync(path.join(root, u.replace(/[?#].*$/, '')))) problems.push(`brand.css: ${u} does not exist`);
+for (const sheet of fs.readdirSync(path.join(root, 'assets/css')).filter((f) => f.endsWith('.css'))) {
+  const css = fs.readFileSync(path.join(root, 'assets/css', sheet), 'utf8');
+  for (const m of css.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
+    const u = m[1]; if (/^(https?:|data:)/.test(u)) continue;
+    if (!fs.existsSync(path.join(root, u.replace(/[?#].*$/, '')))) problems.push(`${sheet}: ${u} does not exist`);
+  }
+}
+// Scripts name their own files too: the pieces must be where camp.js and climb.js look for them.
+for (const piece of ['camp-patch.webp', 'camp-beti-l.webp', 'camp-beti-r.webp', 'camp-bing.webp', 'camp-flames.svg', 'climb-bing.webp', 'climb-beti.webp']) {
+  if (!fs.existsSync(path.join(root, 'assets/scenes', piece))) problems.push(`camp.js or climb.js: assets/scenes/${piece} does not exist`);
 }
 for (const [name, page] of namedIcons()) {
   if (!fs.existsSync(path.join(iconDir, name + '.jpg'))) problems.push(`/${page}: WoW icon ${name} is not in assets/wow/icons (run node tools/wow-icons.mjs)`);

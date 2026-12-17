@@ -13,12 +13,12 @@
   }
   function render(el, o) {
     var base = o.iconBase || '/assets/valheim/', tracked = !!o.tracked;
-    var bosses = o.bosses || [], biomes = o.biomes || [];
+    var bosses = Array.isArray(o.bosses) ? o.bosses : [], biomes = Array.isArray(o.biomes) ? o.biomes : [];
     var down = BOSSES.filter(function (b) { return bosses.indexOf(b) >= 0; }).length;
     var reached = BIOMES.filter(function (b) { return biomes.indexOf(b) >= 0; }).length;
     var nextBiome = tracked ? BIOMES.filter(function (b) { return biomes.indexOf(b) < 0; })[0] : null;
     var meters = o.meters === false ? '' : '<div class="meters">' + meter('Bosses', down, 7, tracked) + meter('Biomes', reached, BIOMES.length, tracked) + '</div>';
-    var journey = '<ol class="journey" aria-label="Biomes, in the order a guild reaches them">' + BIOMES.map(function (b) {
+    var journey = '<ol class="journey" tabindex="0" aria-label="Biomes, in the order a guild reaches them">' + BIOMES.map(function (b) {
       var st = !tracked ? 'unknown' : biomes.indexOf(b) >= 0 ? 'reached' : b === nextBiome ? 'next' : 'locked';
       var word = { unknown: 'Not tracked', reached: 'Reached', next: 'Next up', locked: 'Locked' }[st];
       return '<li class="node ' + st + '"><span class="coin">' + icon(base, b, 34) + '</span><b>' + b + '</b><small>' + word + '</small></li>';

@@ -1,0 +1,158 @@
+// The climb: raid progress as a walk up the mountain. The boss list under the picture is the source. One torch per boss stands on
+// the trail, lit when the boss is down, and Bing and Beti walk from camp to where the raid is now. It plays once, when the picture
+// comes into view, then the lit torches keep flickering until you pause them or scroll away. With reduced motion everything is
+// simply in place. The stops come from tools/climb-scene.mjs (climb-points.json), in the drawing's own units.
+(function () {
+  var box = document.querySelector('[data-climb]'), rows = Array.prototype.slice.call(document.querySelectorAll('#bosses li'));
+  if (!box || !rows.length) return;
+  var gsap = window.gsap, site = window.BYSite || {}, moves = !!(gsap && site.motionOK), NS = 'http://www.w3.org/2000/svg';
+  var SCENES = {
+    wide: { w: 2400, h: 1300, size: 270, peak: 262, ground: 1120, stops: [[330, 1128], [560, 1092], [790, 1112], [1020, 1050], [1250, 984], [1470, 1020], [1690, 938], [1880, 838], [1710, 752], [1530, 672], [1655, 572], [1790, 470], [1712, 318]] },
+    tall: { w: 1000, h: 1300, size: 235, peak: 286, ground: 1150, stops: [[130, 1176], [350, 1150], [590, 1164], [830, 1098], [640, 1010], [420, 956], [215, 884], [400, 800], [610, 742], [770, 660], [610, 574], [486, 476], [560, 340]] }
+  };
+  // The walkers: picture size, and where their feet are in it.
+  var BING = { src: 'climb-bing.webp', w: 700, h: 880, x: 330, y: 838 }, BETI = { src: 'climb-beti.webp', w: 770, h: 960, x: 335, y: 872 };
+  var down = rows.map(function (r) { return r.getAttribute('data-state') === 'Down'; }), last = down.lastIndexOf(true);
+  var counter = document.querySelector('[data-climb-count]'), total = down.filter(Boolean).length;
+  var small = window.matchMedia('(max-width: 700px)'), played = false, now = null;
+
+  function el(name, attrs, parent) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  // Parts are moved by their transform attribute, about their own foot, so nothing depends on how a browser measures a nested group.
+  function tween(node, write, frames) {
+    var o = { v: frames[0] }; if (node.run) node.run.kill();
+    node.run = gsap.to(o, { keyframes: frames.slice(1).map(function (f) { return { v: f[0], duration: f[1], ease: f[2] || 'sine.inOut' }; }), onUpdate: function () { node.setAttribute('transform', write(o.v)); } });
+  }
+  function size(v) { return 'scale(' + v + ')'; } function turn(v) { return 'rotate(' + v + ')'; } function lift(v) { return 'translate(0 ' + -v + ')'; }
+  // The trail as a table of points and how far along each one is, worked out here. Asking the browser for points on a drawn path
+  // costs seconds on a slow phone. Same curve as the picture: smooth through every stop.
+  function trail(s) {
+    var k = 0.16, xs = [s[0][0]], ys = [s[0][1]], far = [0], stops = [0];
+    for (var i = 0; i < s.length - 1; i++) {
+      var a = s[i - 1] || s[i], b = s[i], c = s[i + 1], e = s[i + 2] || c;
+      for (var j = 1; j <= 24; j++) {
+        var t = j / 24, u = 1 - t, p = [0, 1].map(function (d) {
+          return u * u * u * b[d] + 3 * u * u * t * (b[d] + (c[d] - a[d]) * k) + 3 * u * t * t * (c[d] - (e[d] - b[d]) * k) + t * t * t * c[d];
+        }), n = xs.length - 1;
+        far.push(far[n] + Math.hypot(p[0] - xs[n], p[1] - ys[n])); xs.push(p[0]); ys.push(p[1]);
+      }
+      stops.push(far[far.length - 1]);
+    }
+    return { full: far[far.length - 1], stops: stops, point: function (l) {
+      var lo = 0, hi = far.length - 1; l = Math.max(0, Math.min(far[hi], l));
+      while (hi - lo > 1) { var m = (lo + hi) >> 1; if (far[m] <= l) lo = m; else hi = m; }
+      var f = (l - far[lo]) / (far[hi] - far[lo] || 1);
+      return { x: xs[lo] + (xs[hi] - xs[lo]) * f, y: ys[lo] + (ys[hi] - ys[lo]) * f };
+    } };
+  }
+
+  function build() {
+    if (now) { if (now.tl) now.tl.kill(); now.svg.remove(); }
+    var S = small.matches ? SCENES.tall : SCENES.wide, n = rows.length;
+    var svg = el('svg', { viewBox: '0 0 ' + S.w + ' ' + S.h, 'class': 'climb-live', 'aria-hidden': 'true', focusable: 'false' }, box);
+    var glow = el('radialGradient', { id: 'torch-glow' }, el('defs', {}, svg));
+    [[0, 0.5], [0.4, 0.2], [1, 0]].forEach(function (g) { el('stop', { offset: g[0], 'stop-color': '#FFB347', 'stop-opacity': g[1] }, glow); });
+    var path = trail(S.stops), full = path.full;
+    // How far along the trail each boss is. The trail has 13 stops; a raid with another number of bosses is spread evenly.
+    var at = rows.map(function (_, i) { return n === S.stops.length ? path.stops[i] : full * (n === 1 ? 1 : i / (n - 1)); });
+    var scale = function (y) { return 0.42 + 0.58 * (y - S.peak) / (S.ground - S.peak); };
+    var goal = last < 0 ? 0 : last === n - 1 ? full : at[last] + (at[last + 1] - at[last]) * 0.52;
+
+    // footprints, left then right, up to where they stand
+    var steps = [], prints = el('g', { fill: '#FFCF7A' }, svg);
+    for (var l = 8, side = 1; l < goal; l += 30, side = -side) {
+      var p = path.point(l), q = path.point(Math.min(full, l + 4)), k = scale(p.y);
+      steps.push({ l: l, el: el('ellipse', { rx: 9 * k, ry: 4.4 * k, transform: 'translate(' + p.x + ' ' + (p.y + side * 4.5 * k) + ') rotate(' + Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI + ')' }, prints) });
+    }
+    // torches, far ones first
+    var torches = [];
+    rows.map(function (_, i) { return i; }).sort(function (a, b) { return path.point(at[a]).y - path.point(at[b]).y; }).forEach(function (i) {
+      var p = path.point(at[i]), g = el('g', { transform: 'translate(' + p.x + ' ' + (p.y - 8 * scale(p.y)) + ') scale(' + 1.15 * scale(p.y) + ')' }, svg), t = el('g', {}, g);
+      var lit = el('g', {}, t);
+      el('circle', { cy: -104, r: 120, fill: 'url(#torch-glow)' }, lit);
+      el('path', { d: 'M-7 4L-5 -72H5L7 4Z', fill: '#7A4622', stroke: '#050505', 'stroke-width': 6, 'stroke-linejoin': 'round' }, t);
+      var fire = el('g', { transform: 'translate(0 -84)' }, t), f = el('g', {}, fire);
+      el('path', { 'class': 'flick', d: 'M-17 6C-30 -10 -24 -26 -26 -42C-18 -36 -14 -30 -13 -22C-12 -42 2 -52 -4 -76C14 -66 24 -50 18 -30C24 -34 26 -42 25 -50C38 -34 34 -10 19 6Z', fill: '#E4561B', stroke: '#050505', 'stroke-width': 6, 'stroke-linejoin': 'round' }, f);
+      el('path', { 'class': 'flick', d: 'M-10 5C-18 -6 -14 -14 -14 -24C-8 -20 -6 -14 -5 -10C-4 -24 4 -30 2 -44C12 -34 14 -24 9 -12C13 -14 15 -18 16 -22C21 -10 18 0 10 5Z', fill: '#FFCF5E' }, f);
+      el('path', { d: 'M-18 -84H18L12 -64H-12Z', fill: '#3A4748', stroke: '#050505', 'stroke-width': 6, 'stroke-linejoin': 'round' }, t);
+      torches[i] = { at: at[i], post: t, show: [lit, f] };
+      if (!down[i]) torches[i].show.forEach(function (e) { e.setAttribute('visibility', 'hidden'); });
+    });
+    function walker(w) {
+      var g = el('g', { 'class': 'walker' }, svg), k = S.size / w.h;
+      el('ellipse', { cx: 0, cy: 0, rx: 74, ry: 13, fill: '#050505', opacity: 0.42 }, g);
+      var body = el('g', {}, g);
+      var art = el('g', {}, body);
+      el('image', { href: '/assets/scenes/' + w.src, width: w.w * k, height: w.h * k, x: -w.x * k, y: -w.y * k }, art);
+      return { g: g, body: body, art: art };
+    }
+    var beti = walker(BETI), bing = walker(BING);
+    function put(w, len, hop, lean) {
+      var off = Math.min(0, len), p = path.point(Math.max(0, len)), k = scale(p.y);
+      w.g.setAttribute('transform', 'translate(' + (p.x + off) + ' ' + p.y + ') scale(' + k + ')');
+      w.body.setAttribute('transform', 'translate(0 ' + -hop + ') rotate(' + lean + ')');
+    }
+    var gap = S.size * 0.92;
+    function walk(v, moving) {
+      var step = v / 46, k = moving ? 1 : 0;
+      // Bing is drawn facing left, so he turns round wherever the trail runs right. Beti faces you.
+      bing.art.setAttribute('transform', path.point(v + 12).x >= path.point(v - 12).x ? 'scale(-1 1)' : 'scale(1 1)');
+      put(bing, v, k * Math.abs(Math.sin(step * Math.PI)) * 18, k * Math.sin(step * Math.PI) * 4);
+      put(beti, v - gap * scale(path.point(v).y), k * Math.abs(Math.sin((step + 0.5) * Math.PI)) * 18, k * Math.sin((step + 0.5) * Math.PI) * 4);
+      steps.forEach(function (s) { s.el.setAttribute('visibility', s.l < v - 40 ? 'visible' : 'hidden'); });
+    }
+    function hop(w) { tween(w.body, lift, [0, [34, 0.16, 'power2.out'], [0, 0.26, 'bounce.out']]); }
+    function settle() {
+      walk(goal, false);
+      torches.forEach(function (t, i) { if (down[i]) t.show.forEach(function (e) { e.setAttribute('visibility', 'visible'); }); });
+      if (counter) counter.textContent = total;
+    }
+    function play() {
+      var o = { v: 0 }, n = 0, done = {};
+      torches.forEach(function (t, i) { if (down[i]) t.show.forEach(function (e) { e.setAttribute('visibility', 'hidden'); }); });
+      if (counter) counter.textContent = 0;
+      walk(0, false);
+      var tl = gsap.timeline({ onComplete: settle });
+      tl.to(o, { v: goal, duration: Math.min(4.2, 1.2 + 0.5 * (last + 1)), ease: 'sine.inOut', onUpdate: function () {
+        walk(o.v, true);
+        torches.forEach(function (t, i) {
+          if (!down[i] || done[i] || o.v < t.at) return;
+          done[i] = true; n++;
+          t.show.forEach(function (e) { e.setAttribute('visibility', 'visible'); });
+          tween(t.show[1], size, [0.1, [1, 0.5, 'back.out(3)']]);
+          gsap.fromTo(t.show[0], { opacity: 0 }, { opacity: 1, duration: 0.3 });
+          if (counter) counter.textContent = n;
+        });
+      } }, 0.2);
+      tl.call(hop, [bing], '>').call(hop, [beti], '>0.12');
+      now.tl = tl;
+    }
+    [[bing, 'bingsmile'], [beti, 'beti']].forEach(function (w) {
+      w[0].g.addEventListener('click', function () {
+        if (!moves || !site.pop) return;
+        var r = w[0].g.getBoundingClientRect(); site.pop(r.left + r.width / 2, r.top, w[1]);
+        if (!now.tl || !now.tl.isActive()) hop(w[0]);
+      });
+    });
+    now = { svg: svg, play: play, settle: settle, torches: torches, tl: null };
+    settle();
+  }
+
+  build();
+  small.addEventListener('change', build);
+  if (!moves || !('IntersectionObserver' in window)) return;
+  if (site.ambient) site.ambient(box);
+  // It plays the first time most of the picture is on screen. A reader who lands past it finds it already done.
+  var io = new IntersectionObserver(function (es) {
+    if (!es[0].isIntersecting || document.hidden || played) return;
+    played = true; io.disconnect();
+    try { now.play(); } catch (e) { now.settle(); }
+  }, { threshold: 0.45 });
+  io.observe(box);
+  // Pointing at a boss in the list nudges its torch.
+  rows.forEach(function (r, i) {
+    r.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      tween(now.torches[i].post, turn, [0, [9, 0.1], [-7, 0.14], [0, 0.2]]);
+    });
+  });
+})();

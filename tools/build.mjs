@@ -7,6 +7,8 @@
 //   <!--@include name-->   pastes src/partials/name.html (partials may use the same placeholders)
 //   {{guild.key}}          a fact from content/guild.json
 //   {{site.key}}           a value from src/site.json (for example the assets cache version)
+//   <!--@each guild.list-->...{{item.key}}...<!--@end-->   repeats for each item; inside it, <!--@item.key-->...<!--@/item-->
+//                          is kept only when that item has the key. <!--@if guild.key--> and <!--@unless guild.key--> work on facts.
 //   {{page.path}}          this page's URL path, such as /valheim/
 // The header partial's nav gets aria-current="page" on the link whose href equals the page path.
 // Never edit the generated root pages by hand: the mod-pin workflow fails when they drift from their sources.
@@ -34,6 +36,16 @@ function partial(name) {
 function render(text, vars, depth = 0) {
   if (depth > 10) throw new Error('include nesting too deep');
   text = text.replace(/<!--@include ([a-z0-9-]+)-->/g, (_, name) => render(partial(name), vars, depth + 1));
+  const has = (scope, key) => { const v = vars[scope][key]; return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== '' && v !== false; };
+  text = text.replace(/<!--@each (guild|site)\.([A-Za-z0-9_]+)-->([\s\S]*?)<!--@end-->/g, (m, scope, key, body) => {
+    const list = vars[scope][key];
+    if (!Array.isArray(list)) throw new Error(`${scope}.${key} is not a list`);
+    return list.map((item) => body.replace(/<!--@item\.([A-Za-z0-9_]+)-->([\s\S]*?)<!--@\/item-->/g, (mm, f, part) => (item[f] ? part : '')).replace(/\{\{item\.([A-Za-z0-9_]+)\}\}/g, (mm, f) => {
+      if (item[f] === undefined) throw new Error(`no ${f} on an item of ${scope}.${key}`);
+      return esc(item[f]);
+    })).join('');
+  });
+  text = text.replace(/<!--@(if|unless) (guild|site)\.([A-Za-z0-9_]+)-->([\s\S]*?)<!--@end-->/g, (m, kind, scope, key, body) => (has(scope, key) === (kind === 'if') ? body : ''));
   return text.replace(/\{\{(guild|site|page)\.([A-Za-z0-9_]+)\}\}/g, (m, scope, key) => {
     const v = vars[scope][key];
     if (v === undefined) throw new Error(`no value for ${m}`);
@@ -41,16 +53,21 @@ function render(text, vars, depth = 0) {
   });
 }
 
-// aria-current on the nav link for this page. The header partial writes the links without it.
+function esc(v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+// aria-current on the nav link for this page. The header partial writes the links without it. A page inside a section
+// (the Hall of Fame under /valheim/) marks the section's link with aria-current="true", which looks the same.
 function markCurrent(html, pagePath) {
   if (pagePath === '/') return html;
-  const needle = `<a href="${pagePath}">`;
+  const needle = `<a href="${pagePath}">`;   // the header partial writes plain links, so this must stay an exact match
   const navStart = html.indexOf('<nav class="site-nav"');
   const navEnd = html.indexOf('</nav>', navStart);
   if (navStart < 0 || navEnd < 0) return html;
   const nav = html.slice(navStart, navEnd);
-  if (!nav.includes(needle)) return html;
-  return html.slice(0, navStart) + nav.replace(needle, `<a href="${pagePath}" aria-current="page">`) + html.slice(navEnd);
+  if (nav.includes(needle)) return html.slice(0, navStart) + nav.replace(needle, `<a href="${pagePath}" aria-current="page">`) + html.slice(navEnd);
+  const parent = [...nav.matchAll(/<a href="(\/[a-z0-9-]+\/)">/g)].map(m => m[1]).find(h => pagePath.startsWith(h));
+  if (!parent) return html;
+  return html.slice(0, navStart) + nav.replace(`<a href="${parent}">`, `<a href="${parent}" aria-current="true">`) + html.slice(navEnd);
 }
 
 let drift = 0;

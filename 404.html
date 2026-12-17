@@ -8,44 +8,49 @@
 <meta name="theme-color" content="#090908">
 <link rel="icon" href="/assets/brand/favicon-64.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&amp;family=Nunito:wght@400;600;700;800;900&amp;family=JetBrains+Mono:wght@600&amp;display=swap">
-<script src="/assets/js/season.js?v=4.8"></script>
-<link rel="stylesheet" href="/assets/css/brand.css?v=4.8">
-<style>
-  body { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; }
-  .lost { display: grid; place-items: center; text-align: center; padding-block: 48px 72px; }
-  .lost .wrap { display: grid; justify-items: center; }
-  .lost img.bing { width: 168px; height: auto; filter: drop-shadow(0 16px 24px rgb(0 0 0 / .6)); }
-  .lost h1 { margin-top: var(--gap-3); }
-  .lost .lede { margin-inline: auto; max-width: 40ch; }
-  .lost code { font-size: .85em; }
-  .cta-row { display: flex; flex-wrap: wrap; gap: 14px 16px; justify-content: center; margin-top: var(--gap-4); }
-  @media (max-width: 600px) { .cta-row .btn { flex: 1 1 100%; } }
-</style>
+<link rel="preload" href="/assets/fonts/archivo-wide-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/js/season.js?v=5.1"></script>
+<link rel="stylesheet" href="/assets/css/tokens.css?v=5.1">
+<link rel="stylesheet" href="/assets/css/brand.css?v=5.1">
+<link rel="stylesheet" href="/assets/css/site.css?v=5.1">
+<script src="/assets/js/site.js?v=5.1" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-head">
+<header class="site-head" id="site-head">
   <div class="wrap">
-    <a class="wordmark" href="/" aria-label="Big Yikes home"><img src="/assets/brand/logo-wordmark.png" alt="Big Yikes" width="480" height="334"></a>
-    <button class="btn small ghost menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav class="site-nav" id="site-nav" aria-label="Site"><a href="/wow/">WoW</a><a href="/valheim/">Valheim</a><a href="/join/">How to join</a><a class="btn small" href="https://discord.gg/bigyikes"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M8 12a1 1 0 1 0 2 0a1 1 0 0 0-2 0m6 0a1 1 0 1 0 2 0a1 1 0 0 0-2 0"/><path d="M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833-1.667 3.5-3c.667-1.667.5-5.833-1.5-11.5c-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.9 11.9 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5c-2 5.667-2.167 9.833-1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2-2 2-3"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/></g></svg>Join the Discord</a></nav>
+    <a class="wordmark" href="/" aria-label="Big Yikes home"><img src="/assets/brand/logo-wordmark.webp" alt="Big Yikes" width="480" height="334"></a>
+    <nav class="site-nav" id="site-nav" aria-label="Site"><a href="/wow/">WoW</a><a href="/valheim/">Valheim</a><a href="/join/">How to join</a><a class="hq" href="https://hq.yikesgaming.com/">Member HQ<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg></a></nav>
+    <a class="btn small head-join" href="https://discord.gg/bigyikes">Join the guild</a>
+    <a class="btn small ghost menu-toggle" href="#foot-nav" aria-haspopup="dialog">Menu</a>
   </div>
-</header>
-<main class="lost season-deco" id="main">
-  <div class="wrap">
-    <img class="bing" src="/assets/brand/stickers/bingoof.png" alt="Bing the bigfoot saying OOF" width="128" height="128">
-    <h1>This page wiped.</h1>
-    <p class="lede">There's nothing at <code id="path"></code>. It happens to the best raid groups. Run it back from one of these:</p>
-    <div class="cta-row">
-      <a class="btn" href="/">Back to Big Yikes</a>
-      <a class="btn ghost" href="/valheim/">Join Yikesheim</a>
-    </div>
+</header>
+<dialog class="sheet menu-sheet" id="menu-sheet" aria-label="Menu">
+  <nav class="sheet-nav" aria-label="Site"></nav>
+  <form method="dialog"><button class="btn ghost" type="submit">Close</button></form>
+</dialog>
+<main class="page" id="main">
+  <div class="lost">
+    <img src="/assets/brand/stickers/bingoof.png" alt="Bing the bigfoot saying OOF" width="128" height="128">
+    <h1>That page isn't here.</h1>
+    <p class="lead">Nothing lives at <code id="path">this address</code>. The link may be old, or the page moved. These are the places people usually want:</p>
   </div>
+  <ul class="rows links" style="margin-top:var(--s6)">
+    <li><a href="/"><span class="what"><b>Home</b><span>The guild, raid progress and who we're recruiting.</span></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+    <li><a href="/join/"><span class="what"><b>How to join</b><span>Four steps from the invite to your rank.</span></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+    <li><a href="/wow/"><span class="what"><b>WoW</b><span>Raid nights and raid resources.</span></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+    <li><a href="/valheim/"><span class="what"><b>Valheim</b><span>Get on Yikesheim, our server.</span></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+    <li><a href="https://hq.yikesgaming.com/"><span class="what"><b>Member HQ</b><span>Assignments and guild tools, for members.</span></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+  </ul>
 </main>
+<footer class="site-foot" id="site-foot">
+  <div class="wrap">
+    <a class="wordmark" href="/" aria-label="Big Yikes home"><img src="/assets/brand/logo-wordmark.webp" alt="Big Yikes" width="480" height="334" loading="lazy"></a>
+    <nav id="foot-nav" aria-label="Footer" tabindex="-1"><a href="/wow/">WoW</a><a href="/valheim/">Valheim</a><a href="/valheim/hall/">Hall of Fame</a><a href="/join/">How to join</a><a href="https://hq.yikesgaming.com/">Member HQ</a><a href="https://wago.io/6cL-70vN-">WeakAuras</a><a href="https://discord.gg/bigyikes">discord.gg/bigyikes</a></nav>
+    <p class="credit">WoW icons &copy; Blizzard Entertainment, from <a href="https://www.wowhead.com/forever">Wowhead</a>. Valheim icons &copy; Iron Gate AB, from the <a href="https://valheim.fandom.com/wiki/Valheim_Wiki">Valheim Wiki</a>. This is a fan site with no tie to either company.</p>
+  </div>
+</footer>
 <script>document.getElementById('path').textContent = location.pathname;</script>
-<script src="/assets/js/site.js?v=4.8" defer></script>
 </body>
 </html>

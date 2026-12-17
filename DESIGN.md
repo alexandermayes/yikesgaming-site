@@ -1,175 +1,143 @@
-# <Big Yikes> design system
+# Big Yikes design system (v5)
 
-The rulebook for every page on yikesgaming.com. Tokens and components live in `assets/css/brand.css`.
-New pages link that file and follow these rules, so the site stays one design as it grows.
+The rulebook for yikesgaming.com, Big Yikes HQ and the raid tool. It replaced the v4 "BY Tactile" kit in December 2026.
 
-**Sources:** the Figma file *Big Yikes Design System* (kit "BY Tactile",
-https://www.figma.com/design/NPB8kVk568RPWnkJNLd8p1/Big-Yikes-Design-System) for brand rules, and the v4 reference
-lock below (Refero research, 2026-10-04) for the component language. Colors, logos and mascots never change; fonts,
-buttons and interface follow the reference lock.
+One test decides every choice: a stranger wants to join after ten seconds on the public site, and a guildie knows
+their job after ten seconds on a phone.
 
-## Research and reference lock (v4, 2026-10-04)
+The look is a camp at blue hour. Near-black ground, off-white type, one guild yellow, and the illustrated scenes of
+Bing and Beti doing the warm part. The interface stays out of the way.
 
-Refero's style index returned nothing for any query that day, so the research used ~50 Refero screens: Duolingo
-(landing, quests, leaderboard, settings), Discord (home, Discover), Xbox and PlayStation (game and community pages),
-Linear and Kraken (settings), plus 404 and leaderboard patterns.
+## Where things live
 
-- **Primary: Duolingo's product UI.** A mascot-led brand with tactile controls, which is what the Figma kit's
-  "Tactile" name points at. Preserve: buttons on a darker lip that sink when pressed; 2px outlines with a heavier
-  bottom edge instead of shadows; bold uppercase tracked button labels; thick rounded progress bars and medal
-  ranks; a left navigation rail with icon + label where the active item's icon sits in a raised yellow coin; mascot art as the
-  main imagery.
-- **Borrow only, from Discord:** headline scale (one heavy display face, big) and real product snippets used as
-  imagery (a Yikesheim feed post, a Longhouse panel) instead of abstract graphics.
-- **Role rules:** yellow = the primary action, the active nav item, progress fill, reached/defeated states and the
-  focus ring. Green = "on" and "online" only, always with the word. Lips are the darker shade of their own fill.
-- **Reject:** hairline-border-plus-soft-shadow cards, glassy dark SaaS chrome, pill-shaped everything, decorative
-  gradients, light mode (the brand is charcoal), one-word color or italic swaps in headlines.
+| File | What it holds | Who edits it |
+|---|---|---|
+| `design/tokens.json` | Every colour, size, space, radius and duration. The only place they change. | You, by hand |
+| `assets/css/tokens.css` | The same values as CSS variables. | `node tools/tokens.mjs` writes it |
+| `assets/css/brand.css` | Base styles shared with HQ: type, buttons, fields, rows, state words, tabs, overlays, steps, progress. | You, by hand, here only |
+| `assets/css/site.css` | Website-only layout: header, footer, bands, the hero, the camp scene, page parts. | You, by hand |
+| `assets/css/valheim.css` | Parts only the Valheim pages use. | You, by hand |
 
-| Decision | Source | Role kept | Why |
-|---|---|---|---|
-| Lilita One headlines | Duolingo's chunky rounded display; Discord's heavy hero type | display only, one weight, sentence case | reads like the games the guild plays and matches the brush logo and mascots |
-| Nunito for UI and body | Duolingo's rounded DIN | all running text, labels, buttons | rounded and friendly; 800 for labels gives the reference's punch |
-| Lip buttons that sink on press | Duolingo buttons | yellow = one primary per area; enamel = everything else | tactile feel promised by "BY Tactile"; transform only, so no layout shift |
-| Uppercase tracked button and nav labels | Duolingo buttons and rail | buttons and the Longhouse rail only | the reference's button voice; never on headings or body |
-| 2px outline + heavy bottom edge on cards | Duolingo cards | interactive containers only | depth without the AI-style soft shadow |
-| Left rail navigation in Longhouse | Duolingo app shell | 8 sections with Valheim icons; phones get scrolling tabs | faster switching and clearer "where am I" than thin top tabs |
-| Medal ranks, thick progress bars, trophy badges | Duolingo leaderboard and quests | Hall of Fame and Longhouse overview | world progress and the leaderboard read like a game |
-| Chunky rounded-square toggle with a lip | Duolingo settings toggle | green + "On"/"Off" word | state is visible without relying on color |
-
-
-
-**Status:** the home page shipped on 2026-10-04 (`daf068c`); `/preview/` is now a redirect stub kept for old links. Pages are
-generated from `src/pages/` by `node tools/build.mjs` (shared head, header, footer credit and scripts live in
-`src/partials/`; facts in `content/guild.json`); edit the sources, never the generated root pages. Words follow the
-`big-yikes-voice` skill.
-
-**Cache busting:** pages link `brand.css`, `site.js`, `season.js` and `progress.js` with `?v=…`. GitHub Pages lets browsers
-cache them for 10 minutes, so bump `assetVersion` in `src/site.json` and rebuild whenever one of those files changes;
-every generated page picks it up.
-
-**Checks before shipping:** `npx impeccable detect <url>` (desktop and `--viewport 390x844`) and an axe-core run
-(WCAG 2.1 AA) should both come back clean; they did on 2026-10-04 for every page and every Longhouse tab.
-
-## Identity
-
-- **Subject:** `<Big Yikes>`, a gaming community of about 400 people. WoW first (it started on Grobbulus, US),
-  plus the Yikesheim Valheim server.
-- **Audience:** guildmates and newcomers arriving from a Discord link, often on a phone.
-- **Brand art (use the real files, never redraw them):** in `assets/brand/`
-  - `logo-wordmark.png`: the brush "BIG YIKES!" logo from Figma, header and footer.
-  - `logo-head.png`: the same logo with the "GROBBULUS • US" line (Figma "Big Yikes Head txt"). Do not use: the guild has no realm any more (Dec 15, 2026), and no page names one.
-  - `lockup.png`: Bing (bigfoot) and Beti (yeti) above the logo, the mascot moment on the home page.
-  - `stickers/*.png`: real guild emoji, for the sticker wall.
-  - `web.svg`: spider-web corners from the Halloween banner. Halloween only (see Seasonal theming).
-  - `winter-top.svg` / `winter-bottom.svg`: icicles from a snowy eave plus snowflakes, and a snowdrift for the opposite
-    corner. Winter only (Dec 1 to Jan 6). Same faint white line art as the webs.
-  - `favicon-*.png`, `banner.jpg`: from the guild icon and banner.
-
-## Color (single dark theme)
-
-| Token | Value | Figma | Use |
-|---|---|---|---|
-| `--ground` | `#090908` | by-tactile-bg-canvas | page background |
-| `--ground-2` | `#10100E` | | alternate full-width band |
-| `--surface` / `--surface-2` | `#171715` / `#222220` | | dark enamel: secondary buttons, interactive containers; hover |
-| `--ink` | `#FBFBF6` | by-tactile-text-primary | text |
-| `--muted` | `#B4B4AB` | by-tactile-text-secondary | secondary text, labels |
-| `--line` | `#2E2E2A` | | 2px outlines and dividers |
-| `--line-strong` | `#66665E` | | control outlines and their lip |
-| `--yikes` / `--yikes-lip` | `#FDCD00` / `#B38F00` | brand yellow | primary action, active nav, progress, reached states, focus; the lip under yellow |
-
-v4.5 (2026-10-03): the canvas went from the guild icon's `#101110` charcoal to near-black, and the enamel lost
-its olive cast, because the old greys read washed out next to the yellow ("the blacks are very grey"). Neutrals
-stay a hair warm so they sit with the yellow; sticker and logo edges use pure `#000` so they still show on the canvas.
-
-v4.7 (2026-10-04): **no tinted fills.** No `color-mix` washes, translucent colour backgrounds or glow halos
-("I really dislike the tinted colors across the board"). A colour appears solid at full strength (yellow for
-earned, done and the primary action; green and red for status, always with dark text and a word) or not at all
-(neutral enamel). Completed things are solid yellow keys; badges are solid; notes are neutral enamel with a yellow
-coin icon.
-
-Yellow correction (2026-10-13): **`--yikes` is `#FDCD00`.** The design lock approved 2026-10-12 fixes the brand
-yellow at `#FDCD00`; the token table above, `brand.css`, `.21st/design.json`, the og pages and the hall page said
-`#FFCD00` until 2026-10-13, when they were corrected. `--yikes-lip` (`#B38F00`) and `--yikes-hover` (`#FFD633`)
-were not part of this correction.
-
-Yellow is a signal, not a decoration: never a background band, never body text. Green (`--online`) and red
-(`--danger`) are status colors and always sit next to a written label. The **in-game tooltip** (`--tip-*`)
-keeps Valheim's own colors because it imitates the game UI. WoW class colors appear only as role swatches.
-
-## Type
-
-- **Lilita One** (Google Fonts, one weight): `h1`, `h2`, panel titles, step medallions. Display 52/56, Title 26/30,
-  poster up to 84px for a hero. Never set a weight on it (the browser would fake-bold it).
-- **Nunito** (Google Fonts, 400 to 900): everything else. Body 17/26, lead 20/30, meta 14/20; labels and buttons 800.
-  Buttons and the Longhouse rail use uppercase with .06em tracking; nothing else is uppercase.
-- **JetBrains Mono**: only for things people copy or type (server address, install command, profile code).
-- Sentence case everywhere. No all-caps labels, no eyebrow labels above headings.
-
-## Layout
-
-- Desktop: content up to 1312px at a 1440px viewport with 64px gutters (`.wrap`). Mobile: 24px gutters.
-- Reading pages (Valheim guide, Hall of Fame) use a single 720px column (`.page`).
-- Home sections are full-width **stages** that alternate `--ground` and `--ground-2`; no card grids.
-- Below 960px the header switches to the Menu button; panels stack and, below 600px, actions fill the width.
-- Numbered markers only for real sequences (join steps). Cards only for interactive things (the server card).
-
-## Components (in brand.css)
-
-- `site-head` with `wordmark`, `site-nav` (selected page: `aria-current="page"`, a small raised yellow coin before
-  the label) and `menu-toggle`.
-- **Selected states (v4.6).** Tinted fill + coloured outline read as generic AI UI (user feedback), same as side
-  stripes, so neither is used. *Where you are* (navigation): the item's icon sits in a raised yellow coin (Longhouse
-  rail), or a small coin precedes a text label (site nav). *Which option is picked* (segmented controls, file tabs,
-  day chips): a lit key, solid near-white with dark text on its own lip. Completed/reached keep the progress kit's
-  raised gold coin + green check seal.
-- `btn`: yellow on a darker lip. **One per task area.** `btn ghost` / `btn secondary`: dark enamel with a 2px
-  outline and lip for every other action. Pressing sinks the button into its lip (transform only, no layout
-  shift); hover lightens the fill in 120ms. `btn small` is 44px tall.
-- `card` (2px outline, heavy bottom edge) + `status` + `field` (copy buttons via `data-copy`), `steps` (yellow
-  medallions), `key` (keycap with a lip, for game menu buttons),
-  `tooltip` (the Valheim item tooltip), `note`, `details` (FAQ rows), `footer`, `live` + `dot`, `season-deco`.
-
-## Seasonal theming
-
-Big Yikes themes for holidays (the guild icon and banner change too), so seasonal art is never part of the base design.
-`assets/js/season.js` sets `<html data-season>` from the date (Halloween: Oct 1 to Nov 1; winter: Dec 1 to Jan 6) and
-decorations only draw under `html[data-season="…"]` on sections marked `.season-deco`. To add a holiday: add its
-date range to `SEASONS`, its art to `assets/brand/`, and an `html[data-season="name"] .season-deco::before/::after` rule.
-Preview with `?season=halloween` or `?season=none`. Link previews (og images) stay season-neutral because Discord
-caches them.
-
-## Motion (GSAP 3.15)
-
-GSAP core, SplitText and ScrambleText load from jsDelivr, pinned to `3.15.0` with SRI hashes (copy the tags
-from the `<head>` of `valheim/index.html`). Behaviour is in `assets/js/site.js`.
-
-- **One intro per page:** the headline rises from a mask (SplitText), then the other `data-intro` elements
-  follow; the server address decodes (`data-scramble`). About 1.2s total.
-- **One reveal:** `data-reveal` pops in once when first seen. The home page's sticker wall slaps on once.
-- **Responses to actions:** the copy check pops, FAQ answers fade in when opened. UI state changes take 120ms.
-- Nothing loops, no scroll-jacking, no smooth-scroll.
-- **Reduced motion:** the head script hides `data-intro` only when motion is allowed. With reduced motion (or if
-  GSAP fails to load) nothing is hidden and state changes are instant. A 2.5s failsafe and a `try/finally`
-  always reveal the page. Windows' "Animation effects" off counts as reduced motion.
-- Headless Chrome reports reduced motion and won't render narrower than 500px. Test phone width with 390px
-  iframes, and the intro by overriding `matchMedia` and setting `requestAnimationFrame = null` in a copy.
+`node tools/tokens.mjs` also writes the copies HQ and the raid tool carry. `node tools/tokens.mjs --check` fails when
+any copy has drifted. Never edit a copy. If a value or a part is missing, add it here and regenerate.
 
 ## Rules
 
-- Targets at least 44px (buttons 48px by default). Visible focus ring (`:focus-visible`, yellow).
-- Never communicate status by color alone; every badge or dot carries words.
-- Icons: **Tabler** only (MIT), inlined as SVG with `class="icon"` and `aria-hidden="true"`. Get more from
-  `https://api.iconify.design/tabler/<name>.svg`. No emoji as icons; guild emoji appear only as stickers.
-- WoW icons: on WoW pages, anything the game already has a picture for (a boss, a spell, an item, a class, a role)
-  uses the game's own icon, not a drawn one. See "WoW icons" below. Tabler stays for plain controls (search, close,
-  arrows, check, play).
-- Link previews: every page gets `og:title`, `og:description` and a 1200x630 `og:image` built as HTML in
-  `tools/` and rendered with `pwsh tools/render.ps1`. Bump the file version when an image changes.
-  Keep `assets/img/og-yikesheim-v4.png`: the pinned Discord post uses it.
-- Copy: plain words, short sentences, name things the way the game names them ("Join IP", "Connect").
-- Never put passwords or keys in this repo. It's public.
+1. **One yellow action in view.** `--action` is for the main action, the focus ring and the current marker. Nothing
+   else is yellow. Second actions are `.btn.ghost`, third are `.btn.text`. The header's "Join the guild" button goes
+   quiet while the page's own main button (`data-main-cta`) is on screen.
+2. **Space and 1px lines do the grouping.** No card around a paragraph, a list or a single value. A surface
+   (`--surface`) is for a thing you act on as a unit: a dialog, an open editor, a selected person's detail.
+3. **No lips, coins, medals, keycaps, icon boxes, pills, tinted washes, glass, gradients, side stripes or glow.**
+   No uppercase labels. No small label above a heading.
+4. **State is a word.** Colour only repeats it. Use `.state.good|warn|bad|stale|off` or plain text. Danger colour is
+   for harm and failure, not for "needs you".
+5. **Type.** `--display` (Archivo at its widest, weight 800) for page titles, section titles and the one line that
+   matters most. Everything else is Source Sans 3. Sentence case. 16px minimum for anything read mid-raid, 15px for
+   dense tables, 14px only for meta. Mono only for values people copy. Fonts are served from `assets/fonts/`; the
+   site loads nothing from a font host.
+6. **Numbers** use tabular figures. A count sits in a sentence or beside its label. No big-number tiles.
+7. **Shape.** Controls 5px, overlays 10px, everything else square. 44px minimum target, 48px main button, 8px
+   between targets.
+8. **Space.** 4, 8, 12, 16, 24, 32, 48, 64, 96 (`--s1` to `--s9`). More space above a heading than below it.
+9. **Icons.** Tabler outline, 20px, inline SVG, inherits the text colour, only where it speeds scanning. The current
+   nav item is ink text with a 2px yellow underline. Never a filled block.
+10. **Game art** only for actual game things (a boss, a biome, an item). Never as navigation.
+11. **Phone.** One column. Priority columns stay, the rest goes into expandable detail. The menu and any work that
+    needs focus open in a bottom sheet (`dialog.sheet`). Nothing important sits under a sticky bar.
+12. **Motion.** 120ms for controls, 200ms for sheets and selection, 320ms for one reveal at most. In HQ, the raid
+    tool and every page that gives instructions, nothing loops. The home page is the exception: its scenes may play a
+    story, answer a click and keep a fire burning, and each one that keeps moving has a pause button. Reduced motion is
+    static. Every page reads and works if the motion scripts never load.
+13. **Feedback.** A copy button says what was copied. An error says what failed and what to do next. Never say
+    something was posted when it was only copied.
+14. **Focus** is always visible (2px yellow ring, 2px offset) and goes to the next useful thing after an action.
+
+Contrast, measured on `--ground`: ink 19.1, muted 9.5, action 13.2, success 10.8, warning 9.4, danger 7.9,
+stale 9.7, edge 4.6, disabled 5.7.
+
+## Voice
+
+The site exists to recruit. The tone is mostly serious, with a little playfulness: a guild that has raided together
+since 2019 talking plainly to someone deciding whether to join. The full guide is the `big-yikes-voice` skill.
+
+- Lead with what the guild does and what the reader does next. Facts over adjectives.
+- At most one light line per page, never in an error, a step or a button.
+- The main action is always "Join the guild".
+- Sentence case. No exclamation marks, no em dashes. "Guild" and "guildies".
+- The old house lines about wiping are retired. `python tools/voice-check.py --rules` fails a page that uses one.
+
+## Honest numbers
+
+Nothing on the site is invented. Each fact has one home:
+
+| Fact | Where it comes from |
+|---|---|
+| Founding year, raid nights and times, Discord invite, links | `content/guild.json` |
+| Raids cleared before, with the photos | `years` in `content/guild.json`, newest first, from the guild's own Discord announcements |
+| Bosses down in the current raid, best pulls, who was in the last raid | `node tools/logs.mjs` reads the guild's public Warcraft Logs page and writes the `raid…` facts. The page always says which night they are from. |
+| Open raid spots | `openings` in `content/guild.json`, or live from HQ's public feed when it carries `wow.needs` |
+| Members, who is online, the Valheim world | `https://hq.yikesgaming.com/public/stats.json`, read in the browser |
+
+When the live feed is down or old, the page says so in words and keeps working. The site never names a realm.
+
+## Pages
+
+A page is bands, top to bottom. `.band` is one section with a 1px rule above it. `.band-head` holds its title.
+`.split` puts the title on the left and the content on the right from 960px up. `.stack` is a plain vertical run.
+
+- **Home** (`src/pages/index.html`) recruits for WoW, in this order: the camp hero, progress up the mountain, the class
+  picker and open spots, the guild's years, the people and the other things they do, the four joining steps, and one
+  closing ask. Raid nights and times are said once, in the hero.
+- **Inner pages** start with `.page-hero` (title, one lead line, the main button) or `.page` for a reading page.
+- **Link rows** (`.links`) are how a page offers several places to go: each row says what it does, and a `.badge`
+  says where it leads when that is not this site ("Members", "In Discord", "On Wago").
+- **Tables** (`.nights`) stack into labelled rows on phones.
+
+The header is the wordmark, four links, and the join button. The footer repeats every link and carries the one
+credit line for game art. On phones the header shows the join button and a Menu button that opens a sheet; without
+scripts the Menu button jumps to the footer links.
+
+## The scenes
+
+`assets/scenes/` holds the only illustrations on the site. All of them show Bing and Beti. Zev approved these four on
+December 17, 2026; a new one needs its own OK. `assets/scenes/README.md` explains how they were made and how to replace them.
+
+- **The camp** (home hero): Bing roasting a marshmallow, Beti beside the fire. `camp-wide-*`, and `camp-phone-*` on phones.
+- **The climb** (home, raid progress): the mountain with a trail of one torch per boss. `climb-wide-*` and `climb-tall-*`.
+- **The lake** (Yikesheim band and Valheim page): the longship at dusk. `lake-wide-*` and `lake-phone-*`.
+- **The free seat** (home, closing ask): the camp with Beti's place on the log empty. `spot-wide-*` and `spot-phone-*`.
+
+**The camp moves** (`assets/js/camp.js`). Cut-out pieces sit over the still picture and play one gag: the marshmallow
+flares, Bing leans back, Beti shakes a claw. After it the fire keeps burning and throws an ember now and then. Bing and
+Beti are buttons, and a click pops one of the guild's emotes. It starts only when the fire is on screen, the tab is in
+front, GSAP and every piece have loaded within three seconds, and the visitor has not asked for reduced motion. In every
+other case the still picture is the whole hero. The picture itself never scales or pans.
+
+**The climb reads the page** (`assets/js/climb.js`). It draws one torch for each `<li data-state>` in the boss list, so
+the picture can never disagree with the words. The pair walk up the trail, a torch lights for each boss that is down, and
+the number in the title counts with them. It plays once. With reduced motion they are already standing where they got to.
+
+## Motion
+
+GSAP 3 core only, from jsDelivr with an integrity hash (`src/partials/gsap.html`). No plugins.
+
+- `[data-rise]` fades a block up 18px the first time it scrolls into view. Blocks already on screen at load are
+  never hidden first, so nothing flashes.
+- The camp and the climb above.
+- Things to press answer back: a class jumps when picked, an emote on the wall throws a few copies of itself.
+- `BYSite.ambient(scene)` adds the pause button to a scene that keeps moving. One press stops every scene on the page and
+  is remembered for the visit. A scene off screen or in a background tab stops by itself.
+- Controls use CSS transitions at `--t-control`. The sheet uses `--t-sheet`.
+- `window.BYSite.motionOK` is the one place that answers "may this page animate".
+
+## Seasonal theming
+
+Big Yikes themes for holidays, so seasonal art is never part of the base design. `assets/js/season.js` sets
+`<html data-season>` from the date (Halloween: Oct 1 to Nov 1; winter: Dec 1 to Jan 6) and decorations only draw
+under `html[data-season="…"]` on sections marked `.season-deco`. In v5 a decoration is thin line art in `--line`
+and `--muted`, never a colour change. Preview with `?season=halloween`, `?season=winter` or `?season=none`. Link
+previews stay season-neutral because Discord caches them.
 
 ## WoW icons
 
@@ -193,5 +161,16 @@ One source and one folder, so every WoW page shows the same art.
   beside words and never replace them, so they carry `alt=""`.
 - **Credit**: the art is Blizzard's. Any page that uses it says so and links Wowhead.
 
+
 ## Ship checks
-- `python tools/voice-check.py` (changed pages, or pass files): flags copy that drifts from the voice guide. Rules catch banned words, "clan", exclamation marks and generic buttons; Jev flags hype and vague claims (needs TYPESAFE_API_KEY). Exit 1 means something was flagged.
+
+Run all five before a commit. Each prints what it checked and exits non-zero on a problem.
+
+- `node tools/tokens.mjs --check`: every generated copy of the tokens and base styles matches `design/tokens.json`.
+- `node tools/build.mjs --check`: every root page matches its source in `src/pages/`.
+- `node tools/check.mjs`: every local link, anchor, asset, stylesheet `url()`, og image and WoW icon resolves; the
+  camp and climb pieces exist; every page has lang, viewport and canonical.
+- `python tools/voice-check.py --rules <pages>`: banned words, retired house lines, "clan", exclamation marks,
+  em dashes and generic buttons. `--rules` runs offline and sends nothing. Without it the script also asks Jev
+  about hype and vague claims, which needs the `TYPESAFE_API_KEY` setting.
+- Look at the page at 390px and 1440px, once with scripts off and once with reduced motion on.

@@ -7,33 +7,26 @@
 <title>Page not found · Big Yikes</title>
 <meta name="theme-color" content="#090908">
 <!--@include head-shared-->
-<style>
-  body { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; }
-  .lost { display: grid; place-items: center; text-align: center; padding-block: 48px 72px; }
-  .lost .wrap { display: grid; justify-items: center; }
-  .lost img.bing { width: 168px; height: auto; filter: drop-shadow(0 16px 24px rgb(0 0 0 / .6)); }
-  .lost h1 { margin-top: var(--gap-3); }
-  .lost .lede { margin-inline: auto; max-width: 40ch; }
-  .lost code { font-size: .85em; }
-  .cta-row { display: flex; flex-wrap: wrap; gap: 14px 16px; justify-content: center; margin-top: var(--gap-4); }
-  @media (max-width: 600px) { .cta-row .btn { flex: 1 1 100%; } }
-</style>
+<script src="/assets/js/site.js?v={{site.assetVersion}}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <!--@include header-->
-<main class="lost season-deco" id="main">
-  <div class="wrap">
-    <img class="bing" src="/assets/brand/stickers/bingoof.png" alt="Bing the bigfoot saying OOF" width="128" height="128">
-    <h1>This page wiped.</h1>
-    <p class="lede">There's nothing at <code id="path"></code>. It happens to the best raid groups. Run it back from one of these:</p>
-    <div class="cta-row">
-      <a class="btn" href="/">Back to Big Yikes</a>
-      <a class="btn ghost" href="/valheim/">Join Yikesheim</a>
-    </div>
+<main class="page" id="main">
+  <div class="lost">
+    <img src="/assets/brand/stickers/bingoof.png" alt="Bing the bigfoot saying OOF" width="128" height="128">
+    <h1>That page isn't here.</h1>
+    <p class="lead">Nothing lives at <code id="path">this address</code>. The link may be old, or the page moved. These are the places people usually want:</p>
   </div>
+  <ul class="rows links" style="margin-top:var(--s6)">
+    <li><a href="/"><span class="what"><b>Home</b><span>The guild, raid progress and who we're recruiting.</span></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+    <li><a href="/join/"><span class="what"><b>How to join</b><span>Four steps from the invite to your rank.</span></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+    <li><a href="/wow/"><span class="what"><b>WoW</b><span>Raid nights and raid resources.</span></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+    <li><a href="/valheim/"><span class="what"><b>Valheim</b><span>Get on Yikesheim, our server.</span></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+    <li><a href="{{guild.hq}}"><span class="what"><b>Member HQ</b><span>Assignments and guild tools, for members.</span></span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a></li>
+  </ul>
 </main>
+<!--@include footer-->
 <script>document.getElementById('path').textContent = location.pathname;</script>
-<script src="/assets/js/site.js?v={{site.assetVersion}}" defer></script>
 </body>
 </html>
