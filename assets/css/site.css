@@ -272,8 +272,9 @@ html[data-season="winter"] .season-deco::after { background: url("/assets/brand/
 
 /* ---- raid nights table and what a team brings */
 .nights { width: 100%; }
-.nights th[scope="row"] { color: var(--ink); font-size: 1.1875rem; font-weight: 700; padding-block: 14px; border-top: 1px solid var(--line); white-space: nowrap; }
+.nights th[scope="row"] { color: var(--ink); font-size: 1.1875rem; font-weight: 700; padding-block: 14px; border-top: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
 .nights td { padding-block: 14px; font-size: 1.0625rem; vertical-align: middle; }
+.nights td:nth-child(2) { white-space: nowrap; }
 .nights tbody tr:last-child > * { border-bottom: 1px solid var(--line); }
 .roles { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); margin: 0; padding: 0; list-style: none; font-weight: 600; }
 .roles li { display: inline-flex; align-items: center; gap: 10px; }
