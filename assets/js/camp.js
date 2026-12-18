@@ -11,10 +11,10 @@
   if (!('IntersectionObserver' in window)) return;
   var W = 2400, H = 1350, dir = '/assets/scenes/';
   var WAIT = 3000;          // the pieces have this long to arrive; a scene that starts late is worse than a still one
-  var SEAT = [1560, 1050];  // where Bing sits: he turns about this point, and so does the flame on his stick
+  var SEAT = [1578, 1046];  // where Bing sits: he turns about this point, and so does the flame on his stick
   // file, x, y, width, height, and the point it turns about (in its own box)
-  var BETI_L = ['camp-beti-l', 1690, 620, 240, 340, '88% 93%'], BETI_R = ['camp-beti-r', 2110, 620, 240, 340, '12% 93%'];
-  var BING = ['camp-bing', 1160, 545, 650, 625, '61.5% 80.8%'];
+  var BETI_L = ['camp-beti-l', 1690, 572, 240, 340, '88% 93%'], BETI_R = ['camp-beti-r', 2110, 572, 240, 340, '12% 93%'];
+  var BING = ['camp-bing', 1170, 486, 660, 730, '61.8% 76.7%'];
   // patch: the picture without the pieces that move. gag: the camp's opening. The emotes each of them throws when tapped.
   var SCENES = {
     camp: { patch: 'camp-patch', beti: true, gag: true, bing: ['bingoof', 'bingyikes', 'bingsurprised', 'bingwink'] },
@@ -34,7 +34,7 @@
     var stage = camp.querySelector('.camp-stage'), live = camp.querySelector('.camp-live');
     if (!stage || !live) return;
     var v = camp.getAttribute('data-camp') ? '?v=' + camp.getAttribute('data-camp') : '';
-    var pieces = [[cfg.patch, 1080, 430, 1300, 740, '50% 50%']].concat(cfg.beti ? [BETI_L, BETI_R] : [], [BING]);
+    var pieces = [[cfg.patch, 1080, 430, 1300, 790, '50% 50%']].concat(cfg.beti ? [BETI_L, BETI_R] : [], [BING]);
 
     function image(p) {
       var img = new Image();
@@ -109,7 +109,7 @@
       if (betiL) { gsap.set(betiL, { transformOrigin: BETI_L[5] }); gsap.set(betiR, { transformOrigin: BETI_R[5] }); }
       gsap.set(bing, { transformOrigin: BING[5] });
       gsap.set(movers, { willChange: 'transform' });
-      if (m) gsap.set(m, { svgOrigin: '1198 794' });
+      if (m) gsap.set(m, { svgOrigin: '1208 735' });
       var tl = gsap.timeline({ delay: 0.25, onComplete: idle });
 
       // the fire: three tongues, each on its own beat, kept low so the marshmallow is the thing to watch
@@ -145,8 +145,8 @@
         if (site.ambient) site.ambient(camp);
         var next = 0;
         setInterval(function () { if (document.hidden || camp.classList.contains('away') || (site.still && site.still())) return; ember(embers[next++ % embers.length]); }, 700);
-        poke('Poke Bing', 1380, 560, 420, 600, wince, cfg.bing);
-        if (betiL) poke('Poke Beti', 1810, 620, 440, 540, shake, ['beti', 'lfg', 'joinvc']);
+        poke('Poke Bing', 1390, 500, 420, 700, wince, cfg.bing);
+        if (betiL) poke('Poke Beti', 1810, 572, 440, 630, shake, ['beti', 'lfg', 'joinvc']);
       }
       function poke(name, x, y, w, h, act, emotes) {
         var b = document.createElement('button'), n = 0, busy = null;

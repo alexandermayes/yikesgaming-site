@@ -2,7 +2,7 @@
 
 The illustrations on yikesgaming.com. All of them show Bing and Beti, the guild's mascots.
 
-**Status: redrawn on December 17, 2026, and waiting for Zev's OK.** Zev approved the first versions of the camp, the
+**Status: redrawn on December 17, 2026, the seated poses redone on December 18 (legs out, soles toward us), and waiting for Zev's OK.** Zev approved the first versions of the camp, the
 climb, the lake and the free seat that day. The pictures in this folder are a more detailed redraw of the same four
 scenes, and the poses are new: Bing and Beti sit on the log, and Bing holds his stick, his staff and the oar in a closed
 fist. The redraw ships once Zev has OK'd it. Add the date here then. A new scene, or a new pose in one of these, needs
@@ -29,13 +29,18 @@ its own OK before it ships.
 
 `node tools/camp-scene.mjs <outdir>` draws the camp, the free seat and the lake as flat vector shapes and writes PNGs.
 `node tools/climb-scene.mjs <outdir>` does the same for the mountain and the two climbers. Both share the drawing parts
-in `tools/scene-kit.mjs`. Everything around the pair is a new drawing. Bing and Beti are not redrawn: their heads, hands, fur and feet
-are cut from the approved master drawing, and only the pose, the seat and the firelight are new. The master is
-private. The script reads it from the brand repo and never changes it.
+in `tools/scene-kit.mjs`. Everything around the pair is a new drawing. Bing and Beti are not redrawn: their heads, hands and fur
+are cut from the approved master drawing, and so are the climbers' feet. Only the pose, the legs and soles they sit with
+at the camp, Bing's upper arm, the seat and the firelight are new.
+The master is private. The script reads it from the brand repo and never changes it.
 
 Two things make the pair sit in the picture. Where one of them holds something, the script draws the figure, then the
 stick, staff or oar across the palm, then the same hand's fingers again on top, so the hand closes round it. To seat
-them, it draws the master's shins and feet first, moved up, and the body over them, cut along its own fur line.
+them, it cuts each body along its own fur line and sets it on the log. Their short legs stick straight out over the
+front of the log, so what shows of each leg is a stub of fur from under the belly and the sole of the foot, toes up.
+Bing's roasting arm is the master's forearm and fist turned about the elbow, with a drawn upper arm joining it to his
+shoulder. Those legs, the soles and that upper arm are the only parts of either mascot that are drawn here. They use
+the master's own three tones and ink weight.
 
 To draw only some of the pictures while you work, name them: `node tools/camp-scene.mjs out camp-wide,lake-wide`, or
 `node tools/climb-scene.mjs out walkers` (`wide` and `tall` are the two mountains). Set `BY_SCENE_CACHE` to a folder
@@ -57,10 +62,10 @@ pieces sit exactly on the still picture:
 
 | Piece | Left, top | Width x height |
 |---|---|---|
-| `camp-patch` (the trees, ground and fire with nobody in front) | 1080, 430 | 1300 x 740 |
-| `camp-beti-l` (Beti's left claw) | 1690, 620 | 240 x 340 |
-| `camp-beti-r` (Beti's right claw) | 2110, 620 | 240 x 340 |
-| `camp-bing` (Bing, the stick and the marshmallow) | 1160, 545 | 650 x 625 |
+| `camp-patch` (the trees, ground and fire with nobody in front) | 1080, 430 | 1300 x 790 |
+| `camp-beti-l` (Beti's left claw) | 1690, 572 | 240 x 340 |
+| `camp-beti-r` (Beti's right claw) | 2110, 572 | 240 x 340 |
+| `camp-bing` (Bing, the stick and the marshmallow) | 1170, 486 | 660 x 730 |
 | `camp-flames.svg` | whole canvas | groups `.fire` (`.f1 .f2 .f3`) and `.mallow` |
 
 The phone picture is the slice from x 1085 to x 2335.
@@ -68,7 +73,7 @@ The phone picture is the slice from x 1085 to x 2335.
 If you redraw the scene, render the pieces from the same run so they still line up, and check the last frame of the
 animation against the still. `node tools/check.mjs` fails if a piece is missing.
 
-The free seat is the same canvas with Beti gone. `spot-patch` sits where `camp-patch` does (1080, 430, 1300 x 740),
+The free seat is the same canvas with Beti gone. `spot-patch` sits where `camp-patch` does (1080, 430, 1300 x 790),
 and `camp.js` puts the camp's Bing and flames over it.
 
 ## The lake's moving pieces

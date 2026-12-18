@@ -1,6 +1,6 @@
 // Draws the Big Yikes scenes: the home camp and the Yikesheim lake. Original vector art, flat shapes, no gradients on objects.
 // Bing and Beti are posed here with Zev's OK (Dec 16, 2026): heads, hands, fur and feet come straight from the approved master,
-// and only the pose, the seat and the firelight are new. The master itself is never changed. It is private, so it is read from
+// and only the pose, the legs and soles they sit with, Bing's upper arm, the seat and the firelight are new. The master itself is never changed. It is private, so it is read from
 // the brand repo, not kept here. The logo, the icons and the wordmark still use the approved files as they are.
 //
 //   node tools/camp-scene.mjs <outdir>
@@ -21,7 +21,7 @@ const BETI = await part('1-75,113-138', 1), ARM_L = await part('76-94'), ARM_R =
 // Bing in pieces: the body and legs, the head and the pointing hand, the forearm, its fist, and the fist's fingers on their own.
 // The fingers are drawn again over whatever he holds, which is what puts it in his hand.
 const BING_BODY = await part('141-145,151-156,245-269'), BING_TOP = await part('157-220,234-244,271-273');
-const BING_ARM = await part('141,146-150'), BING_FIST = await part('221-233,270'), BING_GRIP = await part('224-232', null, [['224', EDGE]]);
+const BING_ARM = await part('146-150', null, [['146', EDGE]]), BING_FIST = await part('221-233,270'), BING_GRIP = await part('224-232', null, [['224', EDGE]]);
 const BING_ALL = await part('141-273');
 await done();
 const O = ink(13);
@@ -130,30 +130,59 @@ const HOT = ['#7A5A3A', '#E8A45A', '#3A2A1E'], COLD = ['#2F3A3C', '#B9763A', '#1
 }
 
 // --- the pair, sitting on the log ---------------------------------------
-// Nothing of them is redrawn. Each is cut along the hem of their own fur; the shins and feet from the master go underneath, moved
-// up, so the hem covers the knees and they read as sitting. K scale; BX, EX where each one's art starts; G the ground under their feet.
-const K = .86, G = 1138, BX = 1328, EX = 1430, DB = 80, DE = 86, OYB = G - K * (886 - DB), OYE = G - K * (888 - DE);
-const TH = -58, EL = [125, 612], SX = 50, SY = 8;   // the roasting arm: turned about the elbow, then tucked in behind his side
+// Heads, hands and fur are the master's. They sit with their short legs straight out over the front of the log, so what shows of each
+// leg is a stub of fur from under the belly and the sole of the foot, toes up. Those legs and soles are drawn here, in the master's
+// three tones and ink. The body is cut along the hem of its own fur. K scale; BX, EX where each one's art starts; OYB, OYE how high
+// each sits.
+const K = .86, BX = 1346, EX = 1430, OYB = 380, OYE = 400;
+let kn = 0;
+const BFUR = ['#4B2E18', '#C08247', '#FFB833'], EFUR = ['#8DA3A3', '#FFFFFF', '#FFB833'], ESKIN = ['#888968', '#CDC0AE', '#FFB833'];
+// One shape in the master's three tones: rim on the left, shade on the right and underneath. el draws the shape, c is its middle,
+// hw half its width, w the ink.
+const toned = (el, [cx, cy], hw, [dark, lit, rim], w) => { const id = 'tn' + kn++, off = 6.5 + Math.min(8.5, hw * .2), s = (hw - off) / hw;
+  return `<clipPath id="${id}">${el('')}</clipPath>${el(`fill="${dark}" ${ink(w)}`)}<g clip-path="url(#${id})">${el(`fill="${rim}"`)}${el(`fill="${dark}" transform="translate(${f(off)} ${f(off * .25)})"`)}${el(`fill="${lit}" transform="translate(${f(cx * (1 - s))} ${f(cy * .12 - 3)}) scale(${f(s)} .88)"`)}</g>${el(`fill="none" ${ink(w)}`)}`; };
+// A foot seen from underneath, toes up, big toe on the inside: x, y its middle, s its size, a its turn, m 1 for the foot on our left
+// and -1 for the one on our right. shank is the leg behind it, running back and up to the hip under the belly; it is drawn before the
+// body so the belly fur hangs over it, and what shows is its underside between the feet. sole is drawn after the body.
+const TOES = [[31, -51, 20, 22], [-6, -53, 16, 18], [-35, -44, 14, 16]];
+const solePath = m => `M${-2 * m} 68C${-24 * m} 68 ${-38 * m} 52 ${-40 * m} 30C${-42 * m} 14 ${-50 * m} 4 ${-50 * m} -12C${-50 * m} -26 ${-40 * m} -34 ${-26 * m} -34L${28 * m} -34C${42 * m} -34 ${50 * m} -24 ${49 * m} -10C${48 * m} 4 ${34 * m} 12 ${32 * m} 28C${30 * m} 50 ${20 * m} 68 ${-2 * m} 68Z`;
+const shankPath = (m, w = 54, len = 85) => { const d = [.54 * m, -.84], n = [.84 * m, .54], p0 = [17.6 * m, 4.2], q = (t, o) => `${f(p0[0] + d[0] * t + n[0] * o)} ${f(p0[1] + d[1] * t + n[1] * o)}`;
+  let s = `M${q(len, -w)}L${q(0, -w)}A${w} ${w} 0 0 ${m > 0 ? 0 : 1} ${q(0, w)}`;
+  for (const t of [8, 36]) s += `L${q(t + 2, w)}L${q(t, w + 16)}L${q(t + 24, w + 2)}`;   // fur along its underside, lying toward the foot
+  return s + `L${q(len, w)}Z`; };
+const place = (x, y, s, a, b) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">${b}</g>`;
+const shank = (x, y, s, a, m, [dark, lit, rim]) => { const id = 'sh' + kn++, d = shankPath(m), w = ink(13 / s);   // lit from the left: the leg on our right shows its lit side, the other its underside
+  return place(x, y, s, a, `<path d="${solePath(m)}" fill="#14100C" opacity=".45" transform="translate(13 9)"/><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${dark}" ${w}/><g clip-path="url(#${id})">`
+    + (m > 0 ? `<path d="${d}" fill="${lit}" transform="translate(-15 -10)"/>` : `<path d="${d}" fill="${rim}"/><path d="${d}" fill="${lit}" transform="translate(15 4)"/>`) + `</g><path d="${d}" fill="none" ${w}/>`); };
+const sole = (x, y, s, a, m, skin) => place(x, y, s, a, TOES.map(([cx, cy, rx, ry]) => toned(e => `<ellipse cx="${cx * m}" cy="${cy}" rx="${rx}" ry="${ry}" ${e}/>`, [cx * m, cy], rx, skin, 13 / s)).join('')
+  + toned(e => `<path d="${solePath(m)}" ${e}/>`, [0, 17], 50, skin, 13 / s) + `<path d="${m > 0 ? 'M42 8L14 3L37 21Z' : 'M50 4L22 1L45 19Z'}" fill="${skin[0]}"/>`);
+const TH = -58, EL = [125, 612], SX = 40, SY = 15;   // the roasting arm: turned about the elbow, which rests by his side
 const rot = `translate(${SX} ${SY}) rotate(${TH} ${EL[0]} ${EL[1]})`;
 const armPt = ([x, y]) => { const a = TH * Math.PI / 180, dx = x - EL[0], dy = y - EL[1]; return [EL[0] + dx * Math.cos(a) - dy * Math.sin(a) + SX, EL[1] + dx * Math.sin(a) + dy * Math.cos(a) + SY]; };
 const CLIPS = `<defs>
 <clipPath id="e-up"><path d="M300 100H1080V690H850L849 700.5L833 713L805 723L782 725L780 716.5L756 719.5L728 717L724 714C722 722 720 728 717 732C712 737 698 747 683 754C672 757 664 758 656 755C642 750 630 742 618 732C612 728 606 720 600 715L568 713L527 702L498 688L470 686H300Z"/></clipPath>
-<clipPath id="e-fl"><path d="M440 778H600V930H440Z"/></clipPath><clipPath id="e-fr"><path d="M690 786H900V930H690Z"/></clipPath>
 <clipPath id="b-up"><path d="M0 100H560V712H450L431 714L412.8 716.5L384.6 729.5L364 719.5L325.6 729L331 738L305 736.5L291 732.5L291 745L254 735.5L231 730L205 738.5L182 740.5L181 735.5L179.5 723.5L160 725.5L141 721L100 715H0Z"/></clipPath>
-<clipPath id="b-fl"><path d="M30 799H206V930H30Z"/></clipPath><clipPath id="b-fr"><path d="M384 810H500V930H384Z"/></clipPath>
-<clipPath id="b-arm"><path d="M30 505H190L192 520L189 590L177 622L151 648L140 662H30Z"/></clipPath><clipPath id="b-noarm"><path d="M193 0H1080V1080H0V662H140L151 648L177 622L189 590L192 520L193 470Z"/></clipPath>
+<clipPath id="b-noarm"><path d="M193 0H1080V1080H0V662H140L151 648L177 622L189 590L192 520L193 470Z"/></clipPath>
 <clipPath id="c-up"><path d="M0 0H1080V706H0Z"/></clipPath></defs>`;
 const at = (x, y, b) => `<g transform="translate(${f(x)} ${f(y)}) scale(${K})">${b}</g>`;
-const beti = at(EX, OYE, `<g transform="translate(0 ${-DE})">${img(BETI, 'e-fl')}${img(BETI, 'e-fr')}</g>${img(BETI, 'e-up')}<path d="M724 714C722 722 720 728 717 732C712 737 698 747 683 754C672 757 664 758 656 755C642 750 630 742 618 732C612 728 606 720 600 715" fill="none" ${O}/>`);
+const FE = [[524, 772, 1.15, -8, 1], [792, 774, 1.15, 8, -1]], FB = [[138, 770, 1.2, -8, 1], [446, 772, 1.2, 8, -1]];   // their feet
+const beti = at(EX, OYE, FE.map(v => shank(...v, EFUR)).join('') + img(BETI, 'e-up')
+  + `<path d="M724 714C722 722 720 728 717 732C712 737 698 747 683 754C672 757 664 758 656 755C642 750 630 742 618 732C612 728 606 720 600 715" fill="none" ${O}/>`
+  + FE.map(v => sole(...v, ESKIN)).join(''));
 const betiArms = { l: at(EX, OYE, img(ARM_L)), r: at(EX, OYE, img(ARM_R)) };
 // the stick runs across his palm, out past the little finger, with the marshmallow near the far end
 const S0 = [89, 592], S1 = [136, 208], MW = [132, 248];
 const MALLOW = `<path d="M-25 -27C-25 -37 25 -37 25 -27V27C25 37 -25 37 -25 27Z" fill="#F6EEDF" ${ink(11)}/>`;
 const stick = `<g transform="${rot}">${wood(S0, S1, 11, ['#A9682F', '#D9944A', '#6E411E'], 12)}<path d="M134 226L136 208" fill="none" stroke="#2A1A12" stroke-width="11" stroke-linecap="round"/>
 <g transform="translate(${MW[0]} ${MW[1]}) rotate(7)">${MALLOW}<path d="M-25 -27C-25 -37 25 -37 25 -27V-6L15 -14 6 -2 -5 -13 -14 0 -25 -10Z" fill="#2A1A12"/><path d="M-25 -10L-14 0 -5 -13 6 -2 15 -14 25 -6V4L15 -5 6 8 -5 -3 -14 10 -25 0Z" fill="#D9944A"/><path d="M-13 14v12" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M-25 -27C-25 -37 25 -37 25 -27V27C25 37 -25 37 -25 27Z" fill="none" ${ink(11)}/></g></g>`;
-const bing = at(BX, OYB, `<g transform="translate(35 ${-DB})">${img(BING_BODY, 'b-fl')}</g><g transform="translate(-40 ${-DB})">${img(BING_BODY, 'b-fr')}</g>
-<g transform="${rot}">${img(BING_ARM, 'b-arm')}<path d="M190 505L192 520L189 590L177 622L151 648L140 662" fill="none" ${O}/>${img(BING_FIST)}</g>
-<g clip-path="url(#b-up)">${img(BING_BODY, 'b-noarm')}</g><g clip-path="url(#b-up)">${img(BING_TOP)}</g>
+// His roasting arm: the master's forearm and fist turn about the elbow, and a drawn upper arm joins the elbow to the shoulder under his
+// mane. SIDE is the edge of his body where the master's arm used to cover it.
+const SIDE = 'M193 470L192 520L189 590L177 622L151 648L140 662', UP = 'M197 494C178 489 154 506 145 540C139 562 141 602 150 646H197Z';
+const upper = `<clipPath id="b-ua"><path d="${UP}"/></clipPath><path d="${UP}" fill="${BFUR[0]}"/><g clip-path="url(#b-ua)"><path d="${UP}" fill="${BFUR[2]}"/><path d="${UP}" fill="${BFUR[1]}" transform="translate(7 3)"/><path d="${UP}" fill="${BFUR[0]}" transform="translate(19 9)"/></g><path d="${UP}" fill="none" ${O}/>`;
+const bing = at(BX, OYB, `${FB.map(v => shank(...v, BFUR)).join('')}
+${upper}<g clip-path="url(#b-up)">${img(BING_BODY, 'b-noarm')}</g><path d="${SIDE}" fill="none" ${O}/><g clip-path="url(#b-up)">${img(BING_TOP)}</g>
+${FB.map(v => sole(...v, BFUR)).join('')}
+<g transform="${rot}">${img(BING_ARM)}${img(BING_FIST)}</g>
 ${stick}<g transform="${rot}">${img(BING_GRIP)}</g>`);
 const TIP = (([x, y]) => [BX + K * x, OYB + K * y])(armPt([134, 222]));   // where the marshmallow burns, in scene units
 const MFLAME = `<g transform="translate(${f(TIP[0])} ${f(TIP[1])}) scale(${K})"><path d="M-36 8C-56 -22 -38 -48 -38 -78C-26 -66 -20 -56 -18 -44C-14 -74 6 -90 0 -128C28 -104 36 -80 30 -54C38 -62 42 -72 42 -84C60 -56 58 -18 34 8C14 -4 -16 -4 -36 8Z" fill="#E4561B" ${O}/><path d="M-24 0C-36 -18 -26 -36 -26 -52C-16 -42 -12 -34 -10 -24C-8 -46 6 -56 4 -80C20 -60 22 -42 16 -26C24 -30 28 -38 30 -46C38 -26 36 -10 24 0C10 -8 -10 -8 -24 0Z" fill="#FFC24A"/></g>`;
@@ -169,7 +198,12 @@ log += `<g ${ink(7)}><ellipse cx="1772" cy="1104" rx="19" ry="13" fill="#2B190D"
 log += `<path d="${lump([[1930, 1036], [1962, 1024], [2010, 1026], [2030, 1040], [1990, 1050], [1946, 1048]], .9)}" fill="#3E5B3A"/><path d="${lump([[1950, 1034], [1976, 1028], [2000, 1032], [1978, 1040]], .9)}" fill="#5C7F4C"/><path d="${lump([[2150, 1030], [2186, 1020], [2230, 1024], [2238, 1038], [2190, 1046]], .9)}" fill="#3E5B3A"/>`;
 log += `<path d="M${LX0} 1024L${LX1} 1014Q${LX1 + 30} 1074 ${LX1} 1134L${LX0} 1142Z" fill="none" ${O}/>`;
 log += `<g ${ink(11)}><ellipse cx="${LX0}" cy="1083" rx="27" ry="60" fill="#D79A5B"/><ellipse cx="${LX0 + 2}" cy="1084" rx="17" ry="40" fill="none" stroke="#8A5528" stroke-width="5"/><ellipse cx="${LX0 + 3}" cy="1085" rx="8" ry="20" fill="none" stroke="#8A5528" stroke-width="4"/><path d="M${LX0 + 4} 1085l14 -30" fill="none" stroke="#5F3719" stroke-width="4"/></g><path d="M${LX0 - 17} 1050a27 60 0 0 0 0 66" fill="none" stroke="#FFD58C" stroke-width="5" stroke-linecap="round"/>`;
-fr += CLIPS + log;
+const sx = (o, x) => f(o + K * x), sy = (o, y) => f(o + K * y);
+// the shade on the ground under each foot is drawn with its owner, so the free seat has none where Beti would be
+const under = (o, oy, feet) => feet.map(([x, y, w]) => `<ellipse cx="${sx(o, x)}" cy="${sy(oy, y)}" rx="${f(K * w)}" ry="${f(K * w * .2)}" fill="#14100C" opacity=".55"/>`).join('');
+const SHADE_B = under(BX, OYB, [[150, 874, 70], [464, 876, 70]]), SHADE_E = under(EX, OYE, [[530, 872, 66], [804, 874, 66]]);
+const LUP = -14;   // the log sits this much higher than its numbers say, so its top meets the hem of their fur
+fr += CLIPS + `<g transform="translate(0 ${LUP})">${log}</g>` + '@@SHADE@@';
 // the free half of the log: a mug left for whoever sits down, and a second stick ready
 const WAITING = `<g ${ink(9)}><path d="M1996 1000c30 -6 38 34 4 40" fill="none" stroke-width="20"/><path d="M1996 1000c30 -6 38 34 4 40" fill="none" stroke="#8C979A" stroke-width="7"/><path d="M1934 982l7 68c10 11 46 11 56 -2l6 -68Z" fill="#7F8A8D"/><path d="M1934 982l7 68c6 5 12 7 20 8l-7 -76Z" fill="#E8EEEE" stroke="none"/><ellipse cx="1968" cy="982" rx="35" ry="11" fill="#3A2415"/></g>
 <path d="M1958 960c-12 -18 12 -28 0 -50M1980 956c-10 -14 10 -24 2 -40" fill="none" stroke="#DCE9EC" stroke-width="6" stroke-linecap="round" opacity=".5"/>
@@ -196,8 +230,8 @@ fr += '</g>';
 
 // grass and stones: dark tufts over feet and along the front edge, so things sit in the ground
 reseed(57);
-for (const [x, y, s] of [[1560, 1158, .8], [1630, 1162, .8], [1790, 1152, .9], [1980, 1150, .9], [2110, 1150, 1]]) fr += tuft(x, y, s, '#2B1D12') + tuft(x + 14, y + 10, s * .9, '#17110C');
-for (const [x, y, s] of [[1010, 1146, 1], [1052, 1160, .8], [1372, 1168, .9], [956, 1108, .8]]) fr += tuft(x, y, s, '#5A3A1C') + tuft(x + 12, y + 8, s * .8, '#2B1D12');
+for (const [x, y, s] of [[1566, 1172, .7], [1752, 1168, .7], [1800, 1180, .7], [1968, 1184, .8], [2014, 1176, .7], [2208, 1186, .8]]) fr += tuft(x, y, s, '#2B1D12') + tuft(x + 14, y + 10, s * .9, '#17110C');
+for (const [x, y, s] of [[1010, 1146, 1], [1052, 1160, .8], [1336, 1180, .9], [956, 1108, .8]]) fr += tuft(x, y, s, '#5A3A1C') + tuft(x + 12, y + 8, s * .8, '#2B1D12');
 fr += stone(1010, 1188, 40, 22, ['#2A3032', '#6B4A2C', '#15191A'], 1) + stone(520, 1212, 54, 28, ['#141B1E', '#22323A', '#0B0F11'], 1) + stone(1700, 1236, 46, 22, ['#1B2022', '#3A3024', '#0E1112'], -1);
 for (let i = 0; i < 120; i++) { const x = rr(-20, W + 20), y = rr(1215, 1330); if (y < 1250 && x > 820 && x < 1160) continue; fr += tuft(x, y, rr(.9, 1.7), y > 1270 ? '#0B0E0D' : '#131C19'); }
 for (let i = 0; i < 40; i++) { const x = rr(-20, 1000), y = rr(960, 1100); if (x > 830) continue; fr += tuft(x, y, rr(.5, .9), '#132226'); }
@@ -206,10 +240,10 @@ fr += `<rect y="1210" width="${W}" height="${H - 1210}" fill="url(#foot)"/>`;
 fr = fr.replace('@@POOL@@', POOL);
 const FLAME = globalThis.FLAME, FRONT = globalThis.FRONT;
 // The closing scene: the same camp with the other half of the log free.
-const spot = fr.replace('@@FLAME@@', FLAME).replace('@@BETI@@', WAITING).replace('@@ARMS@@', '').replace('@@BING@@', bing + MFLAME);
+const spot = fr.replace('@@SHADE@@', SHADE_B).replace('@@FLAME@@', FLAME).replace('@@BETI@@', WAITING).replace('@@ARMS@@', '').replace('@@BING@@', bing + MFLAME);
 // ...and the same scene with no flames and no Bing, so camp.js can lay the moving fire and Bing over it.
-const spotBase = fr.replace('@@FLAME@@', '').replace(FRONT, '').replace('@@BETI@@', WAITING).replace('@@ARMS@@', '').replace('@@BING@@', '');
-fr = fr.replace('@@BETI@@', beti);
+const spotBase = fr.replace('@@SHADE@@', SHADE_B).replace('@@FLAME@@', '').replace(FRONT, '').replace('@@BETI@@', WAITING).replace('@@ARMS@@', '').replace('@@BING@@', '');
+fr = fr.replace('@@SHADE@@', SHADE_B + SHADE_E).replace('@@BETI@@', beti);
 const full = fr.replace('@@FLAME@@', FLAME).replace('@@ARMS@@', betiArms.l + betiArms.r).replace('@@BING@@', bing + MFLAME);
 const base = fr.replace('@@FLAME@@', '').replace(FRONT, '').replace('@@ARMS@@', '').replace('@@BING@@', '');
 
@@ -336,7 +370,7 @@ lake += `<rect width="${W}" height="${LH}" fill="url(#left)"/>`;
 
 // --- render -------------------------------------------------------------
 // The boxes the home page moves (assets/js/camp.js has the same numbers): the patch, Beti's two arms, Bing with his stick.
-const PATCH = [1080, 430, 1300, 740], BOX_L = [1690, 620, 240, 340], BOX_R = [2110, 620, 240, 340], BOX_BING = [1160, 545, 650, 625];
+const PATCH = [1080, 430, 1300, 790], BOX_L = [1690, 572, 240, 340], BOX_R = [2110, 572, 240, 340], BOX_BING = [1170, 486, 660, 730];
 const camp = [[back, H], [full, H]];
 await snap(out, 'camp-wide', camp, [0, 0, 2400, 1350]);
 await snap(out, 'spot-wide', [[back, H], [spot, H]], [0, 0, 2400, 1350]);
