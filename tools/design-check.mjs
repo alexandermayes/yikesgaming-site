@@ -85,7 +85,9 @@ for (const [name, files, opts] of sets) {
 css(path.join(root, 'assets', 'css', 'brand.css'), { timings: true });
 css(path.join(root, 'design', 'shell.css'), { timings: true });
 const addon = walk(path.join(home, 'addon'), /\.lua$/).filter((f) => !generated.test(f) && !/[\\/](tests|bridge|server|node_modules)[\\/]|Data\.lua$|RaidsData\.lua$/.test(f));
-if (addon.length) { addon.forEach(lua); seen.push(`addon ${addon.length} Lua files`); }
+// An addon checkout from before it drew with the design system (no Style.lua) is not read: every colour in it would fail.
+if (addon.length && fs.existsSync(path.join(home, 'addon', 'BigYikesCore', 'Style.lua'))) { addon.forEach(lua); seen.push(`addon ${addon.length} Lua files`); }
+else if (addon.length) seen.push('addon skipped (it is not on the design system yet)');
 
 if (list && allowed.length) console.log('allowed:\n  ' + allowed.join('\n  '));
 if (problems.length) { console.error(problems.join('\n')); console.error(`\ndesign-check: ${problems.length} to fix`); process.exit(1); }

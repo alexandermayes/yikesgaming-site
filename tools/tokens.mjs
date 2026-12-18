@@ -86,7 +86,8 @@ for (const [what, from, name] of [['base styles', 'assets/css/brand.css', 'brand
 }
 add(path.join(hq, 'longhouse/static/logo-wordmark-small.webp'), read('assets/brand/logo-wordmark-small.webp'), path.join(hq, 'longhouse/static'));
 add(path.join(raid, 'src/web/public/brand/logo-wordmark-small.webp'), read('assets/brand/logo-wordmark-small.webp'), path.join(raid, 'src/web/public/brand'));
-add(path.join(addon, 'BigYikesCore/Tokens.lua'), stamp('tokens', lua(), ['--', '']), path.join(addon, 'BigYikesCore'));
+// The addon takes its copy once it draws with the design system (it has Style.lua). An older checkout is left alone.
+add(path.join(addon, 'BigYikesCore/Tokens.lua'), stamp('tokens', lua(), ['--', '']), path.join(addon, 'BigYikesCore/Style.lua'));
 for (const f of FONTS) {
   add(path.join(hq, 'longhouse/static/fonts', f), read('assets/fonts', f), path.join(hq, 'longhouse/static'));
   add(path.join(raid, 'src/web/public/fonts', f), read('assets/fonts', f), path.join(raid, 'src/web/public'));
