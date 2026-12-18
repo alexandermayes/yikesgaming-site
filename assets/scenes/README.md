@@ -40,7 +40,8 @@ them, it cuts each body along its own fur line and sets it on the log. Their sho
 front of the log, so what shows of each leg is a stub of fur from under the belly and the sole of the foot, toes up.
 Bing's roasting arm is the master's forearm and fist turned about the elbow, with a drawn upper arm joining it to his
 shoulder. Those legs, the soles and that upper arm are the only parts of either mascot that are drawn here. They use
-the master's own three tones and ink weight.
+the master's own three tones and ink weight. The one other addition is the edge of the body that the raised or turned arms used to
+cover: Bing's side, and a few units of ink, rim light and fur under Beti's arms.
 
 To draw only some of the pictures while you work, name them: `node tools/camp-scene.mjs out camp-wide,lake-wide`, or
 `node tools/climb-scene.mjs out walkers` (`wide` and `tall` are the two mountains). Set `BY_SCENE_CACHE` to a folder
@@ -67,6 +68,10 @@ pieces sit exactly on the still picture:
 | `camp-beti-r` (Beti's right claw) | 2110, 572 | 240 x 340 |
 | `camp-bing` (Bing, the stick and the marshmallow) | 1170, 486 | 660 x 730 |
 | `camp-flames.svg` | whole canvas | groups `.fire` (`.f1 .f2 .f3`) and `.mallow` |
+
+The fire is laid over the whole picture, so `.fire` also holds what stands in front of the fire ring in the still: the sawn
+end of the log and three tufts of grass. Beti's body carries on a little way under each arm (`SHOULDERS` in the script),
+so no gap opens when the claws swing.
 
 The phone picture is the slice from x 1085 to x 2335.
 

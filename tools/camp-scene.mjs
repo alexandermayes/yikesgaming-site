@@ -166,7 +166,11 @@ const CLIPS = `<defs>
 <clipPath id="c-up"><path d="M0 0H1080V706H0Z"/></clipPath></defs>`;
 const at = (x, y, b) => `<g transform="translate(${f(x)} ${f(y)}) scale(${K})">${b}</g>`;
 const FE = [[524, 772, 1.15, -8, 1], [792, 774, 1.15, 8, -1]], FB = [[138, 770, 1.2, -8, 1], [446, 772, 1.2, 8, -1]];   // their feet
-const beti = at(EX, OYE, FE.map(v => shank(...v, EFUR)).join('') + img(BETI, 'e-up')
+// Under each raised arm the master's body just stops. The arms swing at the camp, so the ink, the rim light and the shaded fur carry on
+// a little way under them. At rest the arms cover all of it.
+const SHOULDERS = `<path d="M488 423L470 413V432L488 438.8Z" fill="${EFUR[2]}"/><path d="M883 420L913 421V458L937.5 522.7L914 536L905 532L899 524Z" fill="${EFUR[0]}"/>
+<path d="M497 407.2L494 405.7L470 394.5V414.5L494 427.2L497 428.8ZM876 407.2L879 405.7L903 394.5V414.5L879 427.2L876 428.8Z"/>`;
+const beti = at(EX, OYE, FE.map(v => shank(...v, EFUR)).join('') + img(BETI, 'e-up') + SHOULDERS
   + `<path d="M724 714C722 722 720 728 717 732C712 737 698 747 683 754C672 757 664 758 656 755C642 750 630 742 618 732C612 728 606 720 600 715" fill="none" ${O}/>`
   + FE.map(v => sole(...v, ESKIN)).join(''));
 const betiArms = { l: at(EX, OYE, img(ARM_L)), r: at(EX, OYE, img(ARM_R)) };
@@ -197,12 +201,15 @@ for (let i = 0; i < 26; i++) { const x = rr(LX0 + 36, LX1 - 180), w = rr(40, 170
 log += `<g ${ink(7)}><ellipse cx="1772" cy="1104" rx="19" ry="13" fill="#2B190D"/><ellipse cx="1772" cy="1104" rx="7" ry="5" fill="#5F3719" stroke-width="4"/><ellipse cx="1584" cy="1102" rx="12" ry="8" fill="#2B190D"/></g>`;
 log += `<path d="${lump([[1930, 1036], [1962, 1024], [2010, 1026], [2030, 1040], [1990, 1050], [1946, 1048]], .9)}" fill="#3E5B3A"/><path d="${lump([[1950, 1034], [1976, 1028], [2000, 1032], [1978, 1040]], .9)}" fill="#5C7F4C"/><path d="${lump([[2150, 1030], [2186, 1020], [2230, 1024], [2238, 1038], [2190, 1046]], .9)}" fill="#3E5B3A"/>`;
 log += `<path d="M${LX0} 1024L${LX1} 1014Q${LX1 + 30} 1074 ${LX1} 1134L${LX0} 1142Z" fill="none" ${O}/>`;
-log += `<g ${ink(11)}><ellipse cx="${LX0}" cy="1083" rx="27" ry="60" fill="#D79A5B"/><ellipse cx="${LX0 + 2}" cy="1084" rx="17" ry="40" fill="none" stroke="#8A5528" stroke-width="5"/><ellipse cx="${LX0 + 3}" cy="1085" rx="8" ry="20" fill="none" stroke="#8A5528" stroke-width="4"/><path d="M${LX0 + 4} 1085l14 -30" fill="none" stroke="#5F3719" stroke-width="4"/></g><path d="M${LX0 - 17} 1050a27 60 0 0 0 0 66" fill="none" stroke="#FFD58C" stroke-width="5" stroke-linecap="round"/>`;
+const SAWN = `<g ${ink(11)}><ellipse cx="${LX0}" cy="1083" rx="27" ry="60" fill="#D79A5B"/><ellipse cx="${LX0 + 2}" cy="1084" rx="17" ry="40" fill="none" stroke="#8A5528" stroke-width="5"/><ellipse cx="${LX0 + 3}" cy="1085" rx="8" ry="20" fill="none" stroke="#8A5528" stroke-width="4"/><path d="M${LX0 + 4} 1085l14 -30" fill="none" stroke="#5F3719" stroke-width="4"/></g><path d="M${LX0 - 17} 1050a27 60 0 0 0 0 66" fill="none" stroke="#FFD58C" stroke-width="5" stroke-linecap="round"/>`;
+log += SAWN;
 const sx = (o, x) => f(o + K * x), sy = (o, y) => f(o + K * y);
 // the shade on the ground under each foot is drawn with its owner, so the free seat has none where Beti would be
 const under = (o, oy, feet) => feet.map(([x, y, w]) => `<ellipse cx="${sx(o, x)}" cy="${sy(oy, y)}" rx="${f(K * w)}" ry="${f(K * w * .2)}" fill="#14100C" opacity=".55"/>`).join('');
 const SHADE_B = under(BX, OYB, [[150, 874, 70], [464, 876, 70]]), SHADE_E = under(EX, OYE, [[530, 872, 66], [804, 874, 66]]);
 const LUP = -14;   // the log sits this much higher than its numbers say, so its top meets the hem of their fur
+// The fire ring lies behind the near end of the log. camp.js lays the moving fire over the whole picture, so that end goes with it.
+const LOG_END = `<g transform="translate(0 ${LUP})"><path d="M${LX0} 1090H${LX0 + 45}V1141.6L${LX0} 1142Z" fill="#432816"/><path d="M${LX0} 1142L${LX0 + 45} 1141.6" fill="none" stroke="${INK}" stroke-width="13"/>${SAWN}</g>`;
 fr += CLIPS + `<g transform="translate(0 ${LUP})">${log}</g>` + '@@SHADE@@';
 // the free half of the log: a mug left for whoever sits down, and a second stick ready
 const WAITING = `<g ${ink(9)}><path d="M1996 1000c30 -6 38 34 4 40" fill="none" stroke-width="20"/><path d="M1996 1000c30 -6 38 34 4 40" fill="none" stroke="#8C979A" stroke-width="7"/><path d="M1934 982l7 68c10 11 46 11 56 -2l6 -68Z" fill="#7F8A8D"/><path d="M1934 982l7 68c6 5 12 7 20 8l-7 -76Z" fill="#E8EEEE" stroke="none"/><ellipse cx="1968" cy="982" rx="35" ry="11" fill="#3A2415"/></g>
@@ -231,7 +238,8 @@ fr += '</g>';
 // grass and stones: dark tufts over feet and along the front edge, so things sit in the ground
 reseed(57);
 for (const [x, y, s] of [[1566, 1172, .7], [1752, 1168, .7], [1800, 1180, .7], [1968, 1184, .8], [2014, 1176, .7], [2208, 1186, .8]]) fr += tuft(x, y, s, '#2B1D12') + tuft(x + 14, y + 10, s * .9, '#17110C');
-for (const [x, y, s] of [[1010, 1146, 1], [1052, 1160, .8], [1336, 1180, .9], [956, 1108, .8]]) fr += tuft(x, y, s, '#5A3A1C') + tuft(x + 12, y + 8, s * .8, '#2B1D12');
+let GRASS = '';   // the tufts in front of the fire ring; they go with the moving fire as well
+for (const [x, y, s] of [[1010, 1146, 1], [1052, 1160, .8], [1336, 1180, .9], [956, 1108, .8]]) { const t = tuft(x, y, s, '#5A3A1C') + tuft(x + 12, y + 8, s * .8, '#2B1D12'); fr += t; if (y > 1140) GRASS += t; }
 fr += stone(1010, 1188, 40, 22, ['#2A3032', '#6B4A2C', '#15191A'], 1) + stone(520, 1212, 54, 28, ['#141B1E', '#22323A', '#0B0F11'], 1) + stone(1700, 1236, 46, 22, ['#1B2022', '#3A3024', '#0E1112'], -1);
 for (let i = 0; i < 120; i++) { const x = rr(-20, W + 20), y = rr(1215, 1330); if (y < 1250 && x > 820 && x < 1160) continue; fr += tuft(x, y, rr(.9, 1.7), y > 1270 ? '#0B0E0D' : '#131C19'); }
 for (let i = 0; i < 40; i++) { const x = rr(-20, 1000), y = rr(960, 1100); if (x > 830) continue; fr += tuft(x, y, rr(.5, .9), '#132226'); }
@@ -382,7 +390,7 @@ await snap(out, 'camp-patch', [[back, H], [base, H]], PATCH);   // starts above 
 await snap(out, 'camp-beti-l', [[betiArms.l, H]], BOX_L, true);
 await snap(out, 'camp-beti-r', [[betiArms.r, H]], BOX_R, true);
 await snap(out, 'camp-bing', [[CLIPS + bing, H]], BOX_BING, true);
-if (!want.length || want.includes('camp-flames')) fs.writeFileSync(path.join(out, 'camp-flames.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1350"><g class="fire">${FLAME}${FRONT}</g><g class="mallow">${MFLAME}</g></svg>`);
+if (!want.length || want.includes('camp-flames')) fs.writeFileSync(path.join(out, 'camp-flames.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1350"><g class="fire">${FLAME}${FRONT}${LOG_END}${GRASS}</g><g class="mallow">${MFLAME}</g></svg>`);
 await snap(out, 'lake-wide', [[lake, LH]], [0, 0, 2400, 1000]);
 await snap(out, 'lake-phone', [[lake, LH]], [1400, 0, 1000, 1000]);
 // The free seat moves like the camp: a patch without the flames or Bing, then camp-bing and camp-flames on top (they line up here too).
