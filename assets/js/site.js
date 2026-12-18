@@ -1,7 +1,7 @@
 // Site behaviour, every page: the phone menu, the header's Join button, copy buttons, the photo reel, and small
 // reveals when GSAP loaded and the visitor allows motion. Every page reads and works without this file.
-// Motion rules are in DESIGN.md: parts rise once as they come into view, controls answer in 120ms, and only the fires keep
-// moving, with a button that stops them.
+// Motion rules are in DESIGN.md: parts rise and photos open once as they come into view, controls answer in 120ms, and only the
+// home page's scenes keep moving, with a button that stops them.
 (function () {
   var root = document.documentElement;
   root.classList.add('js');
@@ -25,6 +25,26 @@
     window.addEventListener('beforeprint', function () { gsap.set(waiting, { clearProps: 'opacity,transform' }); });
   }
   if (motionOK) { try { rise(); } catch (e) { gsap.set('[data-rise]', { clearProps: 'all' }); } }
+
+  // ---- photos marked data-wipe open from the left once, the first time each is seen, also when the reel is dragged to them.
+  // A photo already on screen at load is left alone. The observer watches the photo's parent: a photo clipped to nothing never
+  // counts as on screen. A <picture> around the photo has no box of its own here, so the one above it is watched.
+  function wipe() {
+    var els = Array.prototype.slice.call(document.querySelectorAll('[data-wipe]'));
+    if (!els.length || !('IntersectionObserver' in window)) return;
+    var vw = window.innerWidth, vh = window.innerHeight, waiting = [];
+    els.forEach(function (el) { var r = el.getBoundingClientRect(); if (el.parentElement && (r.left > vw * 0.9 || r.top > vh * 0.9)) { waiting.push(el); gsap.set(el, { clipPath: 'inset(0 100% 0 0)' }); } });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        gsap.to(e.target.querySelectorAll('[data-wipe]'), { clipPath: 'inset(0 0% 0 0)', duration: 0.32, ease: 'power2.out', clearProps: 'clipPath' });
+      });
+    }, { threshold: 0.25 });
+    waiting.forEach(function (el) { var p = el.parentElement; io.observe(p.tagName === 'PICTURE' && p.parentElement ? p.parentElement : p); });
+    window.addEventListener('beforeprint', function () { gsap.set(waiting, { clearProps: 'clipPath' }); });
+  }
+  if (motionOK) { try { wipe(); } catch (e) { gsap.set('[data-wipe]', { clearProps: 'clipPath' }); } }
 
   // ---- a number counts up to its value the first time it is set. Without motion it is just written.
   function count(el, value) {
@@ -115,6 +135,34 @@
         gsap.to(lis, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)', stagger: 0.04, clearProps: 'opacity,scale,transform' });
       }, { threshold: 0.3 });
       landing.observe(wall);
+    }
+  }
+
+  // ---- the photo nobody has taken yet: Bing and Beti hop for the camera when the frame comes into view, and again when tapped
+  var frame = document.querySelector('.next-photo');
+  if (frame && motionOK) {
+    var posers = [];
+    var hop = function (img, at) { gsap.fromTo(img, { y: 0 }, { keyframes: [{ y: -18, duration: 0.16, ease: 'power2.out' }, { y: 0, duration: 0.34, ease: 'bounce.out' }], delay: at, clearProps: 'transform', overwrite: true }); };
+    [['Poke Beti', ['beti', 'lfg']], ['Poke Bing', ['bingsmile', 'bingwink']]].forEach(function (d, i) {
+      var img = frame.querySelectorAll('img')[i];
+      if (!img) return;
+      var b = document.createElement('button'), n = 0;
+      b.type = 'button'; b.setAttribute('aria-label', d[0]);
+      img.parentNode.insertBefore(b, img); b.appendChild(img);
+      b.addEventListener('click', function () {
+        var r = b.getBoundingClientRect();
+        pop(r.left + r.width / 2, Math.max(60, r.top + 10), d[1][n++ % d[1].length], (Math.random() - 0.5) * 50);
+        hop(img, 0);
+      });
+      posers.push(img);
+    });
+    if ('IntersectionObserver' in window) {
+      var cheese = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return;
+        cheese.disconnect();
+        posers.forEach(function (img, i) { hop(img, 0.15 + i * 0.12); });
+      }, { threshold: 0.6 });
+      cheese.observe(frame);
     }
   }
 

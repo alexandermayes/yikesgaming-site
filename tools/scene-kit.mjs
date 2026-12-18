@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const home = path.resolve(here, '..');
+const home = process.env.BY_HOME || path.resolve(here, '..');   // the big-yikes folder; set BY_HOME when running from a worktree
 export const MASCOTS = path.join(home, 'brand/brand/big-yikes/assets/source/mascots-full.svg');
 let seed = 7; export const reseed = n => { seed = n; };
 export const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

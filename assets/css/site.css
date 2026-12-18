@@ -4,6 +4,16 @@
 :root { --head-h: 64px; --gutter: clamp(20px, 4.5vw, 64px); }
 html { scroll-padding-top: calc(var(--head-h) + 16px); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* Going from page to page on this site: the header stays where it is and the page under it fades over, the new one rising a little.
+   Browsers without cross-page view transitions just load the page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .site-head { view-transition-name: site-head; }
+  ::view-transition-old(root) { animation: var(--t-sheet) var(--ease) both page-out; }
+  ::view-transition-new(root) { animation: var(--t-reveal) var(--ease) both page-in; }
+}
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
 body { min-height: 100dvh; display: flex; flex-direction: column; }
 main { flex: 1; }
 /* No single word left alone on a last line, where the browser can help. */
@@ -180,7 +190,9 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 /* The photo nobody has taken yet: the pair stand at one side, and the rest of the frame is free. */
 .next-photo { display: flex; align-items: end; gap: var(--s2); width: calc(var(--photo-h) * 2.2); height: var(--photo-h); padding: 0 var(--s5); border: 2px dashed var(--edge); overflow: hidden; }
 .next-photo img { height: 78%; width: auto; }
-@media (max-width: 700px) { .next-photo { width: 80vw; padding: 0 var(--s3); } .next-photo img { height: 70%; } }
+.next-photo button { display: block; height: 78%; padding: 0; border: 0; border-radius: var(--r-control); background: none; cursor: pointer; }
+.next-photo button img { height: 100%; }
+@media (max-width: 700px) { .next-photo { width: 80vw; padding: 0 var(--s3); } .next-photo img, .next-photo button { height: 70%; } .next-photo button img { height: 100%; } }
 .reel.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 
 /* ---- what else the guild does */
@@ -197,7 +209,13 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 .moments-head h3 { font: 800 var(--fs-app)/1.15 var(--display); letter-spacing: -.03em; }
 .moments { row-gap: var(--s6); }
 .lake { position: relative; overflow: hidden; max-width: 2400px; margin-inline: auto; margin-top: var(--s7); }
-.lake picture, .lake img { display: block; width: 100%; }
+.lake picture, .lake > picture img { display: block; width: 100%; }
+/* lake.js lays the longship over the picture, in the drawing's own units, and rocks it. Only Bing and Beti take a tap. */
+.lake-live { position: absolute; visibility: hidden; pointer-events: none; }
+.lake-live.on { visibility: visible; }
+.lake-live > *, .lake-live .hull, .lake-live .hull > img { position: absolute; max-width: none; }
+.lake-live .hull, .lake-live .hull > img { inset: 0; width: 100%; height: 100%; }
+.lake-live .poke { pointer-events: auto; }
 /* Past the picture's full width its sides fade into the page, like the camp, so no hard edge shows. The fade is on
    the band, not the picture: a mask on the picture alone would paint it over the words that sit on it. */
 @media (min-width: 2401px) {
@@ -206,13 +224,16 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
   .lake .lake-copy .inner { max-width: 26rem; }
 }
 /* On a phone the lake is a strip, so the WoW sections above it stay the bigger part of the page. */
-@media (max-width: 700px) { .lake img { height: 250px; object-fit: cover; object-position: 50% 58%; } }
+@media (max-width: 700px) {
+  .lake > picture img { height: 250px; object-fit: cover; object-position: 50% 58%; }
+  .lake > .motion { top: calc(250px - var(--tap) - var(--s4)); bottom: auto; }   /* on the picture, not beside the copy below it */
+}
 .lake-copy { padding-block: var(--s6); }
 .lake-copy .inner { display: grid; gap: var(--s4); max-width: 34rem; }
 .lake-copy .inner > * { margin: 0; }
 @media (min-width: 1024px) {
-  .lake-copy { position: absolute; inset: 0; display: flex; align-items: center; padding-block: 0; }
-  .lake-copy .inner { max-width: min(42%, 32rem); }
+  .lake-copy { position: absolute; inset: 0; display: flex; align-items: center; padding-block: 0; pointer-events: none; }
+  .lake-copy .inner { max-width: min(42%, 32rem); pointer-events: auto; }
 }
 /* The guild's own emotes. With the script each one is a button: tap it and it goes off. */
 .stickers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); margin: 0; padding: 0; list-style: none; }
@@ -227,16 +248,17 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 /* ---- the free seat by the fire: the closing invitation */
 .seat { position: relative; display: grid; border-top: 1px solid var(--line); }
 .seat > * { min-width: 0; }
-.seat img { display: block; width: 100%; max-width: 2400px; height: auto; margin-inline: auto; }
+/* The picture sits on the same stage as the camp (see .camp-stage), so camp.js can light its fire and let Bing be poked. */
+.seat-scene { position: relative; overflow: hidden; width: 100%; max-width: 2400px; margin-inline: auto; aspect-ratio: 1250 / 1350; }
 .seat-copy { order: -1; padding-block: var(--s8) var(--s5); }
 .seat-copy .inner { display: grid; gap: var(--s5); justify-items: start; max-width: 36rem; }
 .seat-copy h2 { font-size: var(--fs-h1); line-height: 1; }
-@media (min-width: 701px) { .seat img { aspect-ratio: 2400 / 1180; object-fit: cover; object-position: 50% 100%; } }
+@media (min-width: 701px) { .seat-scene { aspect-ratio: 2400 / 1180; } }
 @media (min-width: 1200px) {
   .seat-copy { position: absolute; z-index: 2; inset: 0 0 auto; padding-block: clamp(40px, 7vw, 150px) 0; pointer-events: none; }
   .seat-copy .inner { pointer-events: auto; max-width: min(46%, 36rem); } .seat-copy h2 { font-size: min(var(--fs-h1), 4.4vw); }
 }
-@media (min-width: 2401px) { .seat img { mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); } }
+@media (min-width: 2401px) { .seat-scene { mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); } }
 
 /* ---- closing invitation */
 .closer .wrap { display: grid; gap: var(--s6) var(--s8); align-items: center; }
@@ -302,3 +324,5 @@ html[data-season="winter"] .season-deco::after { background: url("/assets/brand/
 @media (max-width: 520px) { .page .steps .btn { width: 100%; } }
 .lost { display: grid; gap: var(--s5); justify-items: start; }
 .lost img { width: 120px; }
+@media (prefers-reduced-motion: no-preference) { .lost img { animation: oof var(--t-reveal) cubic-bezier(.3, 1.6, .5, 1) 150ms both; transform-origin: 50% 100%; } }
+@keyframes oof { from { opacity: 0; transform: translateY(-28px) rotate(-10deg); } 55% { opacity: 1; transform: translateY(0) scale(1.08, .9); } to { transform: none; } }
