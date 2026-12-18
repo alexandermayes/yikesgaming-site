@@ -2,9 +2,11 @@
 
 The illustrations on yikesgaming.com. All of them show Bing and Beti, the guild's mascots.
 
-**Status: approved by Zev on December 17, 2026** for the public site: the camp, the climb, the lake and the free seat,
-as they are in this folder. A new scene, or a new pose in one of these, needs its own OK before it ships. Add the date
-here when it has one.
+**Status: redrawn on December 17, 2026, and waiting for Zev's OK.** Zev approved the first versions of the camp, the
+climb, the lake and the free seat that day. The pictures in this folder are a more detailed redraw of the same four
+scenes, and the poses are new: Bing and Beti sit on the log, and Bing holds his stick, his staff and the oar in a closed
+fist. The redraw ships once Zev has OK'd it. Add the date here then. A new scene, or a new pose in one of these, needs
+its own OK before it ships.
 
 ## What is here
 
@@ -31,13 +33,22 @@ in `tools/scene-kit.mjs`. Everything around the pair is a new drawing. Bing and 
 are cut from the approved master drawing, and only the pose, the seat and the firelight are new. The master is
 private. The script reads it from the brand repo and never changes it.
 
+Two things make the pair sit in the picture. Where one of them holds something, the script draws the figure, then the
+stick, staff or oar across the palm, then the same hand's fingers again on top, so the hand closes round it. To seat
+them, it draws the master's shins and feet first, moved up, and the body over them, cut along its own fur line.
+
+To draw only some of the pictures while you work, name them: `node tools/camp-scene.mjs out camp-wide,lake-wide`, or
+`node tools/climb-scene.mjs out walkers` (`wide` and `tall` are the two mountains). Set `BY_SCENE_CACHE` to a folder
+and the script keeps the cut-out mascot parts there between runs, which takes a run from minutes to seconds. That
+folder holds pieces of the private master, so keep it outside this repo.
+
 Run from a worktree, set `BY_HOME` to the big-yikes home folder so the scripts can find the brand repo and
 Playwright, for example `BY_HOME=C:/Users/you/code/big-yikes node tools/camp-scene.mjs out`.
 
 No image generator was used.
 
-The PNGs were then encoded with Pillow: AVIF at quality 58, WebP at quality 84, the cut-out pieces as WebP at
-quality 86.
+`python tools/scene-encode.py <outdir> assets/scenes` then encodes the PNGs with Pillow: AVIF at quality 58, WebP at
+quality 84, the cut-out pieces as WebP at quality 86.
 
 ## The camp's moving pieces
 
@@ -46,10 +57,10 @@ pieces sit exactly on the still picture:
 
 | Piece | Left, top | Width x height |
 |---|---|---|
-| `camp-patch` (the trees, ground and fire with nobody in front) | 1080, 440 | 1300 x 710 |
-| `camp-beti-l` (Beti's left claw) | 1680, 590 | 240 x 340 |
-| `camp-beti-r` (Beti's right claw) | 2110, 590 | 240 x 340 |
-| `camp-bing` (Bing, the stick and the marshmallow) | 1250, 520 | 560 x 620 |
+| `camp-patch` (the trees, ground and fire with nobody in front) | 1080, 430 | 1300 x 740 |
+| `camp-beti-l` (Beti's left claw) | 1690, 620 | 240 x 340 |
+| `camp-beti-r` (Beti's right claw) | 2110, 620 | 240 x 340 |
+| `camp-bing` (Bing, the stick and the marshmallow) | 1160, 545 | 650 x 625 |
 | `camp-flames.svg` | whole canvas | groups `.fire` (`.f1 .f2 .f3`) and `.mallow` |
 
 The phone picture is the slice from x 1085 to x 2335.
@@ -57,12 +68,12 @@ The phone picture is the slice from x 1085 to x 2335.
 If you redraw the scene, render the pieces from the same run so they still line up, and check the last frame of the
 animation against the still. `node tools/check.mjs` fails if a piece is missing.
 
-The free seat is the same canvas with Beti gone. `spot-patch` sits where `camp-patch` does (1080, 440, 1300 x 710),
+The free seat is the same canvas with Beti gone. `spot-patch` sits where `camp-patch` does (1080, 430, 1300 x 740),
 and `camp.js` puts the camp's Bing and flames over it.
 
 ## The lake's moving pieces
 
-The lake is drawn on a 2400 x 1000 canvas. All three pieces cover the same box, left 1240, top 80, 1160 x 790:
+The lake is drawn on a 2400 x 1000 canvas. All three pieces cover the same box, left 1240, top 30, 1160 x 840:
 
 | Piece | What it holds |
 |---|---|

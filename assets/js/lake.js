@@ -10,7 +10,7 @@
   var img = lake.querySelector('picture img'), live = lake.querySelector('.lake-live');
   if (!img || !live) return;
   var W = 2400, H = 1000, dir = '/assets/scenes/', v = lake.getAttribute('data-lake') ? '?v=' + lake.getAttribute('data-lake') : '';
-  var BOX = [1240, 80, 1160, 790];             // where all three pieces sit
+  var BOX = [1240, 30, 1160, 840];             // where all three pieces sit
   var KEEL = [1912, 812];                      // the middle of the hull at the waterline: the ship rocks about this point
   var SAIL = 140, SAIL_PHONE = 60;             // how far the ship sails toward the hall while the lake scrolls past
   var small = window.matchMedia('(max-width: 700px)'), root = document.documentElement;
@@ -78,7 +78,7 @@
 
     // Tap Bing or Beti: an emote, and the ship lurches and settles.
     function wobble() { gsap.fromTo(tip, { rotation: 0 }, { keyframes: [{ rotation: -2.4, duration: 0.14, ease: 'power2.out' }, { rotation: 1.6, duration: 0.3, ease: 'sine.inOut' }, { rotation: -0.8, duration: 0.3, ease: 'sine.inOut' }, { rotation: 0, duration: 0.4, ease: 'sine.out' }], overwrite: true }); }
-    [['Poke Bing', 1690, 300, 190, 390, ['bingsmile', 'bingwink', 'bingyikes']], ['Poke Beti', 1930, 290, 220, 400, ['beti', 'lfg', 'joinvc']]].forEach(function (d) {
+    [['Poke Bing', 1650, 330, 250, 350, ['bingsmile', 'bingwink', 'bingyikes']], ['Poke Beti', 1900, 380, 340, 300, ['beti', 'lfg', 'joinvc']]].forEach(function (d) {
       var b = document.createElement('button'), n = 0;
       b.type = 'button'; b.className = 'poke'; b.setAttribute('aria-label', d[0]);
       b.style.left = pct(d[1] - BOX[0], BOX[2]); b.style.top = pct(d[2] - BOX[1], BOX[3]); b.style.width = pct(d[3], BOX[2]); b.style.height = pct(d[4], BOX[3]);
