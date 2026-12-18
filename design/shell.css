@@ -1,0 +1,81 @@
+/* The menu and page area Big Yikes HQ and the raid tool share, so nothing moves when you go from one to the other.
+   The website doesn't load this. Load order: tokens, brand, shell, then the app's own file. Tokens only, no raw colours.
+   Wide screens: a menu down the left side, which folds to icons. Under 900px: one 56px row whose button opens the menu. */
+
+/* ---- page area */
+.app { --pad: var(--s6); --pad-top: var(--s6); min-height: 100vh; min-height: 100dvh; }
+.content { min-width: 0; }
+.view { min-width: 0; padding: var(--pad-top) var(--pad) var(--s9); }
+.view:focus { outline: none; }
+.view > * { max-width: 1280px; }
+@media (min-width: 900px) { .app { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); align-items: start; } }
+@media (max-width: 899.98px) { .app { --pad: var(--s4); --pad-top: var(--s4); } }
+
+/* ---- the menu */
+.rail { position: sticky; top: 0; z-index: 20; display: flex; flex-direction: column; gap: var(--s5); height: 100vh; height: 100dvh; padding: var(--s5) var(--s4); border-right: 1px solid var(--line); background: var(--ground); overflow-y: auto; scrollbar-width: thin; }
+.rail-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.rail-brand { display: inline-flex; align-items: center; gap: var(--s3); justify-self: start; min-height: var(--tap); padding-inline: var(--s1); color: var(--ink); text-decoration: none; }
+.wordmark { width: auto; height: 36px; }
+.product { font: 800 var(--fs-overlay)/1 var(--display); letter-spacing: -.035em; }
+.where, .rail-top .rail-find { display: none; }
+.rail-menu { display: flex; flex-direction: column; gap: var(--s5); flex: 1 0 auto; }
+.tabs { display: grid; gap: var(--s4); }
+.nav-group { display: grid; }
+.nav-head { margin: 0 0 var(--s1); padding-inline: var(--s2); color: var(--muted); font-size: var(--fs-meta); font-weight: 600; }
+.tabs a { display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding-inline: var(--s2); border-radius: var(--r-control); color: var(--muted); font-size: 1rem; font-weight: 600; text-decoration: none; transition: color var(--t-control); }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current] { color: var(--ink); font-weight: 700; }
+.tabs a[aria-current] > .label { text-decoration-line: underline; text-decoration-color: var(--action); text-decoration-thickness: 2px; text-underline-offset: 7px; }
+.rail-foot { margin-top: auto; display: grid; gap: var(--s1); padding-top: var(--s3); border-top: 1px solid var(--line); }
+.rail-search { display: flex; margin-bottom: var(--s1); align-items: center; gap: var(--s3); width: 100%; min-height: var(--tap); padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--r-control); background: none; color: var(--muted); font-weight: 600; text-align: left; cursor: pointer; transition: color var(--t-control), border-color var(--t-control); }
+.rail-search:hover { color: var(--ink); border-color: var(--edge); }
+.rail-search .label { flex: 1; }
+.rail-search .keys { font-size: var(--fs-meta); font-variant-numeric: tabular-nums; }
+.rail-out { display: inline-flex; align-items: center; justify-self: start; min-height: var(--tap); padding-inline: var(--s2); color: var(--muted); font-size: var(--fs-meta); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--edge); text-underline-offset: .2em; }
+.rail-out:hover { color: var(--ink); text-decoration-color: var(--action); }
+.rail-me { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.rail-me .btn { flex: none; }
+.me { display: inline-flex; align-items: center; gap: var(--s2); min-width: 0; padding-left: var(--s2); font-weight: 600; overflow-wrap: anywhere; }
+.me img { width: 24px; height: 24px; border-radius: 50%; }
+
+/* ---- folded: icons only, for anyone who wants the room (html[data-menu="small"], wide screens). The choice is kept on this
+   browser under one key, so it holds between the two apps. Every name stays in the page for screen readers and shows beside its
+   icon on hover and focus. A short window scrolls the menu instead, which hides those names. */
+.rail-size { margin-right: calc(-1 * var(--s1)); color: var(--muted); }
+.rail-size:hover { color: var(--ink); }
+html:not([data-menu="small"]) .rail-size .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ti.small-icon { display: none; }
+@media (min-width: 900px) {
+  html[data-menu="small"] { --rail-w: var(--rail-w-small); }  /* a 44px target, 12px each side, the line */
+  [data-menu="small"] .rail { gap: var(--s4); padding-inline: var(--s3); overflow: hidden auto; }
+  [data-menu="small"] .rail-top { grid-template-columns: var(--tap); }
+  [data-menu="small"] .rail-brand { justify-content: center; padding: 0; }
+  [data-menu="small"] .wordmark { width: var(--tap); height: auto; }
+  [data-menu="small"] .rail :is(.product, .keys, .me), [data-menu="small"] .rail > .rail-menu .nav-head { display: none; }
+  [data-menu="small"] .rail > .rail-menu .ti.small-icon { display: inline-grid; }
+  [data-menu="small"] :is(.rail-top, .rail > .rail-menu) :is(.rail-size, .tabs a, .rail-foot a, .rail-foot button) { position: relative; display: flex; align-items: center; justify-content: center; width: var(--tap); min-height: var(--tap); margin: 0; padding: 0; border: 0; color: var(--muted); }
+  [data-menu="small"] :is(.rail-top, .rail > .rail-menu) :is(.rail-size, .tabs a, .rail-foot a, .rail-foot button):is(:hover, :focus-visible, [aria-current]) { color: var(--ink); }
+  [data-menu="small"] .rail > .rail-menu .tabs a[aria-current]::after { content: ""; position: absolute; inset: auto var(--s3) 5px; height: 2px; background: var(--action); }
+  [data-menu="small"] :is(.rail-top, .rail > .rail-menu) :is(a, button) > .label { position: absolute; left: calc(100% + var(--s4)); top: 50%; transform: translateY(-50%); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--r-control); background: var(--surface-2); color: var(--ink); font: 600 var(--fs-table)/1.2 var(--body); text-decoration: none; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--t-control); }
+  [data-menu="small"] :is(.rail-top, .rail > .rail-menu) :is(a, button):is(:hover, :focus-visible) > .label { opacity: 1; }
+}
+@media (min-width: 900px) and (min-height: 620px) { [data-menu="small"] .rail { overflow: visible; } }
+
+/* ---- the menu's sheet on a phone: <dialog class="sheet nav-sheet">. .sheet-head is any sheet's title row with its close button. */
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin: calc(-1 * var(--s2)) 0 var(--s3); }
+.sheet-title { font: 800 var(--fs-h3)/1.2 var(--display); letter-spacing: -.035em; }
+.nav-sheet .tabs a { min-height: 48px; }
+.nav-sheet .rail-foot { margin-top: 0; }
+
+@media (max-width: 899.98px) {
+  .rail { position: static; display: block; height: auto; padding: env(safe-area-inset-top) var(--s4) 0; border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
+  .rail-top { display: flex; align-items: center; gap: var(--s3); height: var(--bar-h); }
+  .wordmark { height: 28px; }
+  .rail-top .product, .rail-top .rail-size, .rail-search { display: none; }
+  .rail-top .rail-find { display: inline-flex; margin-left: auto; margin-right: calc(-1 * var(--s2)); }
+  .rail > .rail-menu { display: none; }
+  /* One control names where you are and opens the menu. */
+  .where { display: flex; align-items: center; gap: var(--s2); min-width: 0; min-height: var(--tap); padding: 0 var(--s1); border: 0; background: none; color: var(--ink); font: 800 1.125rem/1.1 var(--display); letter-spacing: -.035em; text-align: left; cursor: pointer; }
+  .where-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .where .ti { color: var(--muted); }
+}

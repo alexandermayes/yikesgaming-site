@@ -182,6 +182,15 @@
       "alt": "The raid on the steps of Naxxramas, with a 15 of 15 Naxxramas banner under them."
     },
     {
+      "when": "April 2025",
+      "title": "Dragon Soul",
+      "text": "Cataclysm Classic.",
+      "file": "dragon-soul",
+      "w": "1920",
+      "h": "540",
+      "alt": "The raid in the Maelstrom after Deathwing, with Thrall and the Dragon Aspects standing in front of them."
+    },
+    {
       "when": "January 2024",
       "title": "Icecrown Citadel, the Lich King on Heroic",
       "text": "Wrath of the Lich King Classic, 25 players.",
@@ -218,24 +227,36 @@
       "alt": "The raid gathered around Prophet Velen in Sunwell Plateau after the last boss."
     },
     {
+      "when": "December 2020",
+      "title": "Naxxramas",
+      "text": "WoW Classic, 40 players.",
+      "file": "naxx-2020",
+      "w": "1920",
+      "h": "540",
+      "alt": "The raid crowded in front of Kel'Thuzad's empty throne in Naxxramas."
+    },
+    {
       "when": "2019",
       "title": "Big Yikes starts",
       "text": "WoW Classic.",
       "file": ""
     }
   ],
-  "_years": "The guild's history, newest first. Most clears are from Zev's own #announcements posts at the time (list and links: brand repo, website/guild-evidence.json and research/v2-media.md). Trial of the Crusader and Icecrown Citadel come from the game's own dated screenshots instead: the raid at Anub'arak's body on June 22, 2023, and on the Frozen Throne on January 2, 2024, most of them wearing the Light of Dawn title, which only the 25-player Heroic Lich King gives. Months are when the guild celebrated, not first-kill dates. No realm names. file is assets/gallery/<file>-960.jpg and -1920.jpg, or empty. Throne, Naxxramas and Ulduar are screenshots Zev posted. Sunwell, Trial of the Crusader and Icecrown Citadel are from the Screenshots folder on the PC with the game on it (WoWScrnShot_062322_221640, _062223_231056 and _010224_213105). The Sunwell one is a wider shot from the same night as the one Zev posted, with one character name blurred because it does not belong on a recruiting page. That folder starts in July 2020, so 2019 has no photo.",
+  "_years": "The guild's history, newest first. Most clears are from Zev's own #announcements posts at the time (list and links: brand repo, website/guild-evidence.json and research/v2-media.md). Trial of the Crusader and Icecrown Citadel come from the game's own dated screenshots instead: the raid at Anub'arak's body on June 22, 2023, and on the Frozen Throne on January 2, 2024, most of them wearing the Light of Dawn title, which only the 25-player Heroic Lich King gives. Months are when the guild celebrated, not first-kill dates. No realm names. file is assets/gallery/<file>-960.jpg and -1920.jpg, or empty. Throne, Naxxramas and Ulduar are screenshots Zev posted. Sunwell, Trial of the Crusader, Icecrown Citadel, Dragon Soul and Naxxramas 2020 are from the Screenshots folder on the PC with the game on it (WoWScrnShot_062322_221640, _062223_231056, _010224_213105, _040825_212302 and _121720_215204). The Sunwell one is a wider shot from the same night as the one Zev posted. Dragon Soul is the raid in the Maelstrom with Thrall and the Aspects on April 8, 2025, several of them with Savior of Azeroth or Destroyer's End, the titles for Deathwing (warcraft.wiki.gg). Naxxramas 2020 is the raid at Kel'Thuzad's throne on December 17, 2020, two hours after a shot of Sapphiron's lair; Classic Naxxramas is a 40-player raid. Character names that do not belong on a recruiting page are blurred: one in Sunwell, one in Dragon Soul and two in Naxxramas 2020 (one of them also on a pet). That folder starts in July 2020, so 2019 has no photo.",
   "meetups": [],
   "_meetups": "Photos from real-life meetups, newest first, once the people in them have said yes: [{\"file\":\"meetup-2026\",\"w\":\"1600\",\"h\":\"1067\",\"alt\":\"...\",\"caption\":\"...\",\"when\":\"...\"}]. Same files as years. The home page shows them when the list has items. That the guild meets up in real life is from its own published welcome post.",
   "moments": [
     {"wide": true, "file": "gnomes", "w": "1920", "h": "540", "when": "August 2020", "caption": "A few dozen gnomes in Stormwind, nearly all with Zev in their names.", "alt": "A crowd of gnome characters at the gate of Stormwind, many in the same black tabard, with name tags like Zevinold, Mczev and Birthdayzev."},
     {"half": true, "file": "gnome-boat", "w": "1920", "h": "1080", "when": "August 2020", "caption": "The same gnomes later that night, on a boat.", "alt": "Gnome characters crowded onto a long wooden boat on a dark lake at night."},
+    {"half": true, "file": "raid-pose", "w": "1920", "h": "1080", "when": "August 2020", "caption": "The raid posed for a picture in front of a giant dead bug.", "alt": "The raid gathered on a mossy mound in a dark green cavern, with a huge winged insect lying on its back behind them."},
+    {"wide": true, "file": "aq-tanks", "w": "1920", "h": "540", "when": "August 2020", "caption": "The raid lined up on Qiraji battle tanks in the Temple of Ahn'Qiraj.", "alt": "A long line of guild members across a dark purple stone hall, most of them on blue, green and yellow insect-like battle tanks, with Big Yikes under each name."},
+    {"half": true, "file": "bench", "w": "1920", "h": "1080", "when": "January 2024", "caption": "Two guildies on a bench at three in the morning.", "alt": "A gnome and a death knight sitting side by side on a golden bench in front of a fountain, under yellow trees."},
     {"half": true, "file": "frostbrood", "w": "1920", "h": "1080", "when": "March 2024", "caption": "The raid on the drakes from Glory of the Icecrown Raider, 25 player.", "alt": "Rows of undead drakes with blue glowing ribs hovering over a stone balcony on a snowy night, a guild member on each."},
     {"half": true, "file": "fire-hawks", "w": "1920", "h": "1080", "when": "February 2025", "caption": "Fire hawks from Glory of the Firelands Raider. Most of the raid also has the Firelord title, from heroic Ragnaros.", "alt": "The raid packed onto a ledge of red rock on purple fire hawks, with Firelord in front of most of the names."},
     {"half": true, "file": "skyscreamers", "w": "1920", "h": "1080", "when": "May 2026", "caption": "Armored Skyscreamers from Glory of the Thundering Raider.", "alt": "The raid flying in formation on blue armored pterrordax mounts between two golden pillars."},
     {"wide": true, "file": "forever-cave", "w": "1920", "h": "800", "when": "November 2026", "caption": "A few of us on WoW Forever, where most of the guild plays now.", "alt": "Five guild members' characters in a cave, two of them sitting on the ground, with their pets beside them."}
   ],
-  "_moments": "Group photos for the home page's More about the guild band, oldest first. wide spans both columns, half takes one. All are from the Screenshots folder on the PC with the game on it: WoWScrnShot_080420_183504 and _080420_225533 (Classic, August 4, 2020), _030724_220900 (March 7, 2024), _021825_202831 (February 18, 2025), _051226_221704 (May 12, 2026) and, in the Forever folder, _111026_205959 (November 10, 2026). The captions say only what the pictures show. The mounts are the rewards for those Glory achievements (Icebound Frostbrood Vanquisher for the 25-player one, Corrupted Fire Hawk, Armored Skyscreamer), and Firelord is the title for Heroic: Ragnaros, all per warcraft.wiki.gg. Most of the gnome names have Zev in them; why is not recorded, so the caption does not guess. Two character names are blurred because they do not belong on a recruiting page, one in the gnome line-up and one in the fire hawks. The cave shot is cropped and brightened a little. Zev approved them on December 17, 2026.",
+  "_moments": "Group photos for the home page's More about the guild band, oldest first by month. wide spans both columns, half takes one, and halves go in pairs. All but one are from the Screenshots folder on the PC with the game on it: WoWScrnShot_080420_183504 and _080420_225533 (Classic, August 4, 2020), _082420_231928 (August 24, 2020), _010624_031910 (January 6, 2024, 3:19 in the morning), _030724_220900 (March 7, 2024), _021825_202831 (February 18, 2025), _051226_221704 (May 12, 2026) and, in the Forever folder, _111026_205959 (November 10, 2026). The raid posing by the dead bug was posted in the guild Discord's #screenshots on August 2, 2020 as big_yikes_1.png. It is 1300 pixels wide, cropped to 16:9 and scaled up. Where it was taken is not recorded, so the caption does not name a place. The captions say only what the pictures show. The mounts are the rewards for those Glory achievements (Icebound Frostbrood Vanquisher for the 25-player one, Corrupted Fire Hawk, Armored Skyscreamer), and Firelord is the title for Heroic: Ragnaros, all per warcraft.wiki.gg. The battle tanks place the line-up in the Temple of Ahn'Qiraj: the blue, green and red ones can only be summoned there (warcraft.wiki.gg, Blue Qiraji Resonating Crystal). The same line-up is in the guild Discord's #screenshots, posted that night. Most of the gnome names have Zev in them; why is not recorded, so the caption does not guess. Three character names are blurred because they do not belong on a recruiting page, one each in the gnome line-up, the battle tanks and the fire hawks. The battle tanks shot is cropped. The cave shot is cropped and brightened a little. Zev approved them on December 17, 2026, and the bench, the battle tanks and the raid posing by the dead bug on December 18, 2026.",
   "raidSizeThen": "20",
   "raidTanks": "2",
   "raidHealers": "4",

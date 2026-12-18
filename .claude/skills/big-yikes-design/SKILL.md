@@ -1,20 +1,23 @@
 ---
 name: big-yikes-design
-description: Build or change any page on yikesgaming.com (the Big Yikes guild site) in the guild's design system, v5. Use for new pages, new sections, link-preview images, or restyling.
+description: Build or change any page on yikesgaming.com (the Big Yikes guild site), or any screen in HQ, the raid tool or the guild's addons, in the guild's design system, v5. Use for new pages, new sections, link-preview images, or restyling.
 ---
 
 # Big Yikes design system
 
 Before writing any HTML or CSS in this repo:
 
-1. Read `DESIGN.md` (the rules) and skim `assets/css/brand.css` and `assets/css/site.css` (what already exists).
+1. Read `DESIGN.md` (the rules), open `design/parts.html` (every shared part, drawn) and skim `assets/css/brand.css`
+   and `assets/css/site.css` (what already exists).
 2. Start a new page from `src/pages/wow/index.html` (a page with a hero and sections) or `src/pages/join/index.html`
    (a reading page). Keep the `<!--@include head-shared-->`, `<!--@include header-->` and `<!--@include footer-->`
    lines, write the page's own title, description and og tags, and run `node tools/build.mjs`.
 3. Facts come from `content/guild.json` as `{{guild.key}}`. Lists use `<!--@each guild.key-->…{{item.field}}…<!--@end-->`.
    A block that should only appear when a fact exists goes in `<!--@if guild.key-->…<!--@end-->`.
-4. Reuse what is there. A part used on one page goes in that page's stylesheet section in `site.css`. A part HQ
-   will also use goes in `brand.css`, then run `node tools/tokens.mjs` so HQ's copy follows.
+4. Reuse what is there. A part used on one page goes in that page's stylesheet section in `site.css`. A part HQ or
+   the raid tool will also use goes in `brand.css` and gets drawn in `design/parts.html`. Then run
+   `node tools/tokens.mjs` so the copies in HQ, the raid tool and the addon follow.
+5. For a window in the game, read "In the game" in `DESIGN.md`. Colours come from `BigYikesUI`, never a hex value.
 
 Hard rules:
 
@@ -40,4 +43,4 @@ Hard rules:
 - 44px targets, visible focus, state as a word, and a layout that works at 320px wide.
 - The repo is public: never commit passwords, keys, tokens, member details or private raid strategy.
 
-Before committing, run the five checks at the end of DESIGN.md.
+Before committing, run the checks at the end of DESIGN.md.

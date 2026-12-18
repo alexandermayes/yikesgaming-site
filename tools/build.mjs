@@ -22,13 +22,17 @@ const guild = JSON.parse(fs.readFileSync(path.join(root, 'content', 'guild.json'
 const site = JSON.parse(fs.readFileSync(path.join(src, 'site.json'), 'utf8'));
 const check = process.argv.includes('--check');
 
+// Pages are written with plain \n line endings. On Windows, git checks the sources out with \r\n, and a page built
+// from them would carry \r\n into the next commit, so every file is read through this.
+function read(file) { return fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'); }
+
 const pages = walk(path.join(src, 'pages')).filter((f) => f.endsWith('.html'));
 const partials = new Map();
 function partial(name) {
   if (!partials.has(name)) {
     const file = path.join(src, 'partials', name + '.html');
     if (!fs.existsSync(file)) throw new Error(`unknown partial "${name}" (${file})`);
-    partials.set(name, fs.readFileSync(file, 'utf8').replace(/\n$/, ''));
+    partials.set(name, read(file).replace(/\n$/, ''));
   }
   return partials.get(name);
 }
@@ -76,9 +80,9 @@ for (const file of pages) {
   const out = path.join(root, rel);
   const pagePath = '/' + rel.replace(/\\/g, '/').replace(/index\.html$/, '');
   const vars = { guild, site, page: { path: pagePath } };
-  const html = markCurrent(render(fs.readFileSync(file, 'utf8'), vars), pagePath);
+  const html = markCurrent(render(read(file), vars), pagePath);
   if (check) {
-    const current = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : null;
+    const current = fs.existsSync(out) ? read(out) : null;
     if (current !== html) { drift++; console.error(`drift: ${rel} differs from its source (run node tools/build.mjs)`); }
   } else {
     fs.mkdirSync(path.dirname(out), { recursive: true });

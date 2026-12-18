@@ -28,7 +28,7 @@
 
   // ---- photos marked data-wipe open from the left once, the first time each is seen, also when the reel is dragged to them.
   // A photo already on screen at load is left alone. The observer watches the photo's parent: a photo clipped to nothing never
-  // counts as on screen.
+  // counts as on screen. A <picture> around the photo has no box of its own here, so the one above it is watched.
   function wipe() {
     var els = Array.prototype.slice.call(document.querySelectorAll('[data-wipe]'));
     if (!els.length || !('IntersectionObserver' in window)) return;
@@ -41,7 +41,7 @@
         gsap.to(e.target.querySelectorAll('[data-wipe]'), { clipPath: 'inset(0 0% 0 0)', duration: 0.32, ease: 'power2.out', clearProps: 'clipPath' });
       });
     }, { threshold: 0.25 });
-    waiting.forEach(function (el) { io.observe(el.parentElement); });
+    waiting.forEach(function (el) { var p = el.parentElement; io.observe(p.tagName === 'PICTURE' && p.parentElement ? p.parentElement : p); });
     window.addEventListener('beforeprint', function () { gsap.set(waiting, { clearProps: 'clipPath' }); });
   }
   if (motionOK) { try { wipe(); } catch (e) { gsap.set('[data-wipe]', { clearProps: 'clipPath' }); } }

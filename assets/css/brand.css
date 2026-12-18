@@ -1,5 +1,5 @@
-/* Big Yikes base styles v5: type, controls, rows, feedback. The website and HQ share this file.
-   Values live in tokens.css. Read DESIGN.md before adding a part.
+/* Big Yikes base styles v5: type, controls, rows, feedback. The website, HQ and the raid tool all load this file.
+   Values live in tokens.css. Read DESIGN.md before adding a part, and design/parts.html to see every part drawn.
    Main rule: one yellow action in view. Everything else is ink on the canvas, split by space and 1px lines. */
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -58,20 +58,26 @@ code { padding: .1em .35em; border-radius: 3px; background: var(--surface-2); ov
 .btn.text { padding-inline: 8px; background: transparent; color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: .25em; }
 .btn.text:hover { text-decoration-color: var(--action); }
 .btn.danger { background: var(--danger-fill); color: var(--on-danger); }
-.btn.danger:hover { background: #D04545; }
+.btn.danger:hover { background: var(--danger-hover); }
 .btn[disabled], .btn[aria-disabled="true"] { background: var(--disabled-fill); border-color: transparent; color: var(--disabled); cursor: not-allowed; }
 .btn[aria-busy="true"] { cursor: progress; }
+/* For the two seconds after a press worked ("Copied"). Something that stays finished is not a button: use .done. */
 .btn.is-done { background: var(--ink); border-color: var(--ink); color: var(--on-action); }
+/* An icon on its own, with a name for screen readers. */
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--r-control); background: none; color: var(--ink); cursor: pointer; }
+.icon-btn:hover { background: var(--surface-2); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
 
 /* ---- fields */
 label, .label { font-weight: 600; }
 .hint { color: var(--muted); font-size: var(--fs-meta); }
 input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea {
-  width: 100%; min-height: var(--tap); padding: 9px 12px; border: 1px solid var(--edge); border-radius: var(--r-control); background: var(--ground); color: var(--ink); font-size: 1rem;
+  width: 100%; min-width: 0; min-height: var(--tap); padding: 9px 12px; border: 1px solid var(--edge); border-radius: var(--r-control); background: var(--ground); color: var(--ink); font-size: 1rem; font-weight: 400; line-height: 1.4;
+  transition: border-color var(--t-control);
 }
+input:hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled) { border-color: var(--muted); }
 textarea { min-height: 112px; line-height: 1.45; resize: vertical; }
-select { appearance: none; padding-right: 36px; background: var(--ground) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B4B4AB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 10px center / 18px no-repeat; }
+select { appearance: none; padding-right: 36px; text-overflow: ellipsis; cursor: pointer; background: var(--ground) var(--icon-chevron) right 10px center / 18px no-repeat; }
 ::placeholder { color: var(--muted); opacity: 1; }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; border-radius: var(--r-control); }
 input:disabled, select:disabled, textarea:disabled { border-color: var(--line); color: var(--disabled); cursor: not-allowed; }
@@ -83,6 +89,14 @@ input[type="checkbox"].switch { appearance: none; position: relative; width: 44p
 input[type="checkbox"].switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform var(--t-control), background-color var(--t-control); }
 input[type="checkbox"].switch:checked { background: var(--ink); border-color: var(--ink); }
 input[type="checkbox"].switch:checked::after { transform: translateX(18px); background: var(--ground); }
+/* The switch with its words: <label class="sw"><input type="checkbox" role="switch" class="switch"> Name <span class="sw-word" aria-hidden="true"></span></label>.
+   The word says the state, so it never rides on the track alone. Put your own word in the span when On and Off don't fit ("Yes", "No"). */
+.sw { display: inline-flex; align-items: center; gap: var(--s3); min-height: var(--tap); font-weight: 400; cursor: pointer; }
+.sw-word { min-width: 2em; color: var(--muted); font-weight: 600; }
+.sw-word:empty::after { content: "Off"; }
+input.switch:checked ~ .sw-word { color: var(--ink); }
+input.switch:checked ~ .sw-word:empty::after { content: "On"; }
+input.switch:disabled, input.switch:disabled ~ * { opacity: .55; cursor: not-allowed; }
 
 /* ---- rows: the default way to show a list */
 .rows { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
@@ -100,7 +114,20 @@ input[type="checkbox"].switch:checked::after { transform: translateX(18px); back
 .live { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
 .badge { color: var(--muted); font-size: var(--fs-meta); font-weight: 600; white-space: nowrap; }
 .badge.good { color: var(--success); } .badge.bad { color: var(--danger); } .badge.hot { color: var(--ink); }
+/* A finished state where a button was: a check and the word, no fill. */
+.done { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); color: var(--success); font-weight: 700; }
+.btn.done, .btn.done[disabled] { padding-inline: 4px; background: transparent; border-color: transparent; color: var(--success); cursor: default; }
 .note { padding: 14px 16px; border: 1px solid var(--edge); border-radius: var(--r-control); }
+/* Nothing here yet: one line, what happens next, at most one quiet button. A sticker of the pair is allowed here and nowhere else in the apps. */
+.empty { padding-block: var(--s4); }
+.empty:has(> img) { display: flex; align-items: flex-start; gap: var(--s4); }
+.empty img { flex: none; width: 56px; height: 56px; }
+.empty b { display: block; font-weight: 600; }
+.empty p { margin-top: var(--s1); color: var(--muted); }
+.empty .btn { margin-top: var(--s3); }
+/* The question before something is lost, in place of the button that opened it. It names what goes. */
+.confirm { display: grid; gap: var(--s3); width: 100%; margin-block: var(--s2); padding: var(--s4); border: 1px solid var(--edge); border-radius: var(--r-control); background: var(--surface); }
+.confirm p { font-weight: 600; }
 
 /* ---- disclosure */
 details { border-top: 1px solid var(--line); }
@@ -116,18 +143,22 @@ details > div { padding-bottom: var(--s5); }
 .tabs-line { display: flex; gap: var(--s5); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .tabs-line > * { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .tabs-line > :hover { color: var(--ink); }
-.tabs-line > [aria-current], .tabs-line > [aria-selected="true"] { color: var(--ink); border-color: var(--action); }
+.tabs-line > [aria-current], .tabs-line > [aria-selected="true"], .tabs-line > [aria-pressed="true"] { color: var(--ink); border-color: var(--action); }
 
 /* ---- overlays */
 dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: var(--s5); border: 1px solid var(--edge); border-radius: var(--r-overlay); background: var(--surface); color: var(--ink); box-shadow: var(--overlay-shadow); overflow: auto; overscroll-behavior: contain; }
 dialog::backdrop { background: var(--backdrop); }
-dialog h2 { font-size: var(--fs-app); margin-bottom: var(--s3); }
+dialog h2 { font-size: var(--fs-overlay); line-height: 1.2; margin-bottom: var(--s3); }
 dialog .actions { margin-top: var(--s5); justify-content: flex-end; }
 @media (max-width: 640px) {
   dialog.sheet { width: 100%; max-width: none; max-height: 88dvh; margin: auto 0 0; border-width: 1px 0 0; border-radius: var(--r-overlay) var(--r-overlay) 0 0; padding: var(--s5) 20px max(20px, env(safe-area-inset-bottom)); }
   dialog .actions { flex-direction: column-reverse; } dialog .actions .btn { width: 100%; }
 }
 .toast { position: fixed; z-index: 70; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: var(--s4); width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px; border: 1px solid var(--edge); border-radius: var(--r-overlay); background: var(--surface-2); font-weight: 600; box-shadow: var(--overlay-shadow); }
+/* Several at once (the raid tool keeps at most three): the host sits where one would, and they stack in it. */
+.toast-host { position: fixed; z-index: 70; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: var(--s2); width: max-content; max-width: calc(100vw - 32px); }
+.toast-host > .toast { position: static; transform: none; width: auto; max-width: none; }
+.toast.bad { border-color: var(--danger); }
 
 /* ---- values people copy */
 .copyline { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s2) var(--s4); padding: var(--s4) 0; border-top: 1px solid var(--line); }
@@ -147,7 +178,7 @@ dialog .actions { margin-top: var(--s5); justify-content: flex-end; }
 .meter-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; font-weight: 600; }
 .meter-top span { color: var(--muted); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; } .meter-top span b { color: var(--ink); font-size: 1rem; }
 .bar { position: relative; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.bar > span { position: absolute; inset: 0; border-radius: 3px; background: var(--ink); transform-origin: left; transform: scaleX(0); transition: transform 320ms var(--ease); }
+.bar > span { position: absolute; inset: 0; border-radius: 3px; background: var(--ink); transform-origin: left; transform: scaleX(0); transition: transform var(--t-reveal) var(--ease); }
 .journey { list-style: none; margin: 0; padding: 4px 0 12px; display: flex; overflow-x: auto; scrollbar-width: thin; }
 .node { position: relative; flex: 1 0 92px; display: grid; justify-items: start; align-content: start; gap: 4px; padding: 22px 12px 0 0; }
 .node::before { content: ""; position: absolute; top: 5px; left: 0; right: 0; height: 2px; background: var(--line); }
@@ -162,12 +193,6 @@ dialog .actions { margin-top: var(--s5); justify-content: flex-end; }
 .trophy { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
 .trophy .vi { width: 40px; height: 40px; grid-row: span 2; } .trophy b { align-self: end; line-height: 1.2; } .trophy small { align-self: start; }
 .trophy.locked b, .node.locked b { color: var(--muted); }
-
-/* ---- the in-game item tooltip. Valheim's own look, on the Valheim page only. */
-.tooltip { max-width: 440px; padding: 16px 18px; border: 1px solid #3A3E45; border-radius: 6px; background: #14161A; color: #F4F1EA; line-height: 1.45; }
-.tooltip .t-title { font-weight: 700; font-size: 1.1875rem; } .tooltip .t-sub { color: #8FB7FF; font-size: var(--fs-meta); margin-bottom: 10px; }
-.tooltip ul { list-style: none; margin: 0; padding: 0; } .tooltip li { display: flex; align-items: center; gap: 10px; min-height: 30px; color: #5BE37F; } .tooltip li .vi { width: 24px; height: 24px; flex: none; }
-.tooltip .t-flavor { margin-top: 10px; color: #C9B98A; font-size: var(--fs-meta); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
 @media (forced-colors: active) { .btn, .note, dialog { border-color: ButtonText; } .tabs-line > [aria-current] { border-color: Highlight; } }
