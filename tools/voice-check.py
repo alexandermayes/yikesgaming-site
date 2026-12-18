@@ -3,6 +3,10 @@
 
     python tools/voice-check.py                 # pages changed since the last commit
     python tools/voice-check.py index.html bot/terms.html
+    python tools/voice-check.py --rules ../hq/longhouse ../raid/src/web ../addon/BigYikesCore    # the tools' own source
+
+A folder or a source file (.js .ts .tsx .mjs .cjs .lua .py .cs) is read for the words inside its strings, so HQ, the
+raid tool, the bot and the addons get the same check as the pages. Tests, vendored code and generated files are skipped.
 
 Two passes over the visible text of each page:
   1. Rules (instant, offline): the guide's banned words, the habits that make copy read as AI-written, "clan" (we're a
@@ -78,6 +82,76 @@ def clipped(line: str) -> bool:
     return False
 
 
+SOURCE = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".lua", ".py", ".cs"}
+SKIP_DIRS = {"node_modules", "vendor", "tests", "test", "fixtures", "dist", "build", "__pycache__", ".git", "migrations", "sources", "layouts"}
+CODE = re.compile(r"^[\w./:#\[\]=,>~+*()|^$\\-]+$|stroke-|viewBox|\b(?:SELECT|UPDATE|INSERT|DELETE FROM|PRAGMA|CREATE TABLE)\b|^\s*[MmLl]\d|\(\?[:<!=]|\bfunction\b|=>|\$\w+:|\breturn\b|\bconst\b|!==?|\]\)")
+
+
+def strings_in(text: str, ext: str) -> list[str]:
+    """Every string literal in a source file, comments left out. Template and f-string holes become a blank."""
+    out, i, n = [], 0, len(text)
+    line_comment = "--" if ext == ".lua" else "#" if ext == ".py" else "//"
+
+    def quoted(i: int, q: str) -> tuple[str, int]:
+        buf, depth = [], 0
+        while i < n:
+            c = text[i]
+            if c == "\\" and i + 1 < n:
+                buf.append({"n": "\n", "t": " "}.get(text[i + 1], text[i + 1])); i += 2; continue
+            if q == "`" and text.startswith("${", i):
+                depth, j = 1, i + 2
+                while j < n and depth:
+                    if text[j] in "'\"`":                       # a string inside the hole is read on its own
+                        inner, j = quoted(j + 1, text[j]); out.append(inner); continue
+                    depth += (text[j] == "{") - (text[j] == "}"); j += 1
+                buf.append(" \u2026 "); i = j; continue
+            if text.startswith(q, i):
+                return "".join(buf), i + len(q)
+            if c == "\n" and len(q) == 1 and q != "`":
+                return "".join(buf), i
+            buf.append(c); i += 1
+        return "".join(buf), i
+
+    while i < n:
+        if text.startswith(line_comment, i) and not (ext == ".lua" and text.startswith("--[[", i)):
+            i = text.find("\n", i) if "\n" in text[i:] else n; continue
+        if ext == ".lua" and text.startswith("--[[", i):
+            i = (text.find("]]", i) + 2) or n; continue
+        if ext not in (".lua", ".py") and text.startswith("/*", i):
+            i = (text.find("*/", i) + 2) or n; continue
+        if ext == ".py" and (text.startswith('"""', i) or text.startswith("'''", i)):
+            body, i = quoted(i + 3, text[i:i + 3])
+            if "<" in body and ">" in body:                       # a page kept in a triple-quoted string; docstrings are not copy
+                out.append(body)
+            continue
+        if ext == ".lua" and text.startswith("[[", i):
+            body, i = quoted(i + 2, "]]"); out.append(body); continue
+        if text[i] in "'\"" or (text[i] == "`" and ext not in (".lua", ".py", ".cs")):
+            body, i = quoted(i + 1, text[i]); out.append(body); continue
+        i += 1
+    return out
+
+
+def source_lines(text: str, ext: str) -> list[str]:
+    """The lines a person could read: strings with a few words in them. Markup inside a string is read as a page."""
+    seen, out = set(), []
+    for s in strings_in(text, ext):
+        s = re.sub(r"\|c[0-9a-fA-F]{8}|\|r|\|T[^|]*\|t|%[-0-9.]*[sdif]|\{[a-zA-Z_.\[\]'\" ]{1,40}\}", " \u2026 ", s)   # WoW colour codes, format slots, f-string holes
+        if ext == ".py":
+            s = re.sub(r"\{[^{}]*\}", " \u2026 ", s)                                             # any other f-string hole
+        parts = visible_lines(s) if re.search(r"<[a-zA-Z/][^>]*>", s) else [re.sub(r"\s+", " ", s).strip()]
+        for line in parts:
+            if line in seen or len(line.split()) < 3 or not re.search(r"[a-z]{3,} [a-z]", line) or CODE.search(line):
+                continue
+            seen.add(line)
+            out.append(line)
+    return out
+
+
+def source_files(folder: Path) -> list[Path]:
+    return sorted(p for p in folder.rglob("*") if p.suffix in SOURCE | {".html"} and p.is_file() and not SKIP_DIRS & set(p.relative_to(folder).parts))
+
+
 def heading_stops(markup: str) -> list[str]:
     """Headings and buttons that end in a full stop. Wait for the tag, because the plain text can't tell them apart."""
     out = []
@@ -139,8 +213,12 @@ def changed_pages() -> list[Path]:
 
 
 def main() -> int:
+    # A Windows console can't print an emoji from a flagged line; show a ? instead of stopping.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
     rules_only = "--rules" in sys.argv
     pages = [Path(a) for a in sys.argv[1:] if a != "--rules"] or changed_pages()
+    pages = [f for p in pages for f in (source_files(p) if p.is_dir() else [p])]
     if not pages:
         print("No changed pages. Pass files to check, e.g. python tools/voice-check.py index.html")
         return 0
@@ -149,9 +227,10 @@ def main() -> int:
     for page in pages:
         page = page if page.is_absolute() else ROOT / page
         markup = page.read_text(encoding="utf-8", errors="replace")
-        lines = visible_lines(markup)
+        source = page.suffix in SOURCE
+        lines = source_lines(markup, page.suffix) if source else visible_lines(markup)
         flags = {i: rule_flags(l) for i, l in enumerate(lines)}
-        for text in heading_stops(markup):
+        for text in [] if source else heading_stops(markup):
             lines.append(text)
             flags[len(lines) - 1] = ["full stop on a heading or button"]
         if key and not rules_only:
@@ -162,6 +241,8 @@ def main() -> int:
                 print(f"  (Jev skipped for {page.name}: {e})")
         hits = [(lines[i], f) for i, f in flags.items() if f]
         name = page.relative_to(ROOT) if page.is_relative_to(ROOT) else page.name
+        if source and not hits:
+            continue                                              # a folder has many files with nothing to say
         print(f"{name}: {len(lines)} lines, {len(hits)} flagged" + (" (rules only)" if rules_only else "" if key else " (rules only; no TypeSafe key)"))
         for line, f in hits:
             print(f"  - {line[:110]}\n      {'; '.join(f)}")

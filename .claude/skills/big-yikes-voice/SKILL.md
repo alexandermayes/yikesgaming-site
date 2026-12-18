@@ -32,6 +32,31 @@ button, a step, an error or anything about someone's access.
 picture. No storybook lines, no baby talk, no cheering for small things, no "adventure". If a line would fit in a
 children's book, cut it.
 
+## The website and the tools
+
+The same person is talking in both places, at a different moment.
+
+| | yikesgaming.com | HQ, the raid tool, the bot, the addons |
+| --- | --- | --- |
+| Who's reading | Someone deciding whether to join | A guildie or an officer who's already in, doing something |
+| What they need | When we raid, how far we are, what happens after they press the button | What this screen is, what state it's in, what the button does |
+| How much to say | Enough to answer the question they came with | The fewest words that still make a normal sentence |
+| The guild itself | Described, with numbers from the logs | Never described. They're in it. |
+| A light line | Once on a page, if it's true | Almost never: an empty state at most, and not in the addon mid-raid |
+
+In the tools:
+
+- A button and the message after it use the same verb. "Mark bumped" gives "Marked bumped", and "Add to the schedule" gives
+  "Added to the schedule".
+- The same thing has the same name on every screen of a tool, and in the other tools too. A wait is "in 1 minute" on
+  the control, in the confirm and in the message.
+- A message that follows a setting says when it takes effect: "Saved. It applies on the next restart."
+- A screen doesn't say "I". HQ, the raid tool and the addon call themselves by name or leave themselves out: "HQ can't
+  log that", never "That isn't something I can log". The bot is the one exception. In a Discord reply it's talking to
+  one person, so "I'll try to DM it to them" is fine there.
+- In game, a raider is reading mid-pull. Their job comes first, then where, then when.
+- Officers know the game and Discord. Don't explain a role, a channel or a raid to them.
+
 ## Say it, then check it
 
 1. **Who's reading, and what do they need here?** A recruit deciding whether to join, a guildie finding their job
@@ -133,7 +158,9 @@ says what's in the picture.
 - Read the page out loud from top to bottom, headings and buttons included. Anything you wouldn't say to a person in
   the Discord gets rewritten.
 - Cover the pictures. The words still have to make sense.
-- Run `python tools/voice-check.py --rules <pages>`. It works offline and catches the habits above.
+- Run `python tools/voice-check.py --rules <pages>`. It works offline and catches the habits above. Give it a
+  folder from one of the tools (`../hq/longhouse`, `../raid/src/web`, `../addon/BigYikesCore`, `../bot/src`) and it
+  reads the words inside the code's strings the same way.
 
 This guide takes its editing steps from the [humanizer](https://github.com/blader/humanizer) skill (MIT) and from UX
 writing practice: purposeful, concise, conversational, clear. Where they disagree with how Zev writes, Zev wins.
