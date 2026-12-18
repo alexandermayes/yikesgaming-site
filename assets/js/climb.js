@@ -74,10 +74,18 @@
       var lit = el('g', {}, t);
       el('circle', { cy: -104, r: 120, fill: 'url(#torch-glow)' }, lit);
       el('path', { d: 'M-7 4L-5 -72H5L7 4Z', fill: '#7A4622', stroke: '#050505', 'stroke-width': 6, 'stroke-linejoin': 'round' }, t);
+      el('path', { d: 'M-1.5 -62V-8', fill: 'none', stroke: '#B9773A', 'stroke-width': 3, 'stroke-linecap': 'round' }, t);
+      el('path', { d: 'M-6 -46H6M-6.5 -40H6.5', fill: 'none', stroke: '#050505', 'stroke-width': 3 }, t);
+      // stones heaped at its foot, and cold coals that show until it is lit
+      el('path', { d: 'M-21 7C-22 -3 -10 -8 -3 -2C3 -10 20 -7 21 7Z', fill: '#2C4A57', stroke: '#050505', 'stroke-width': 5, 'stroke-linejoin': 'round' }, t);
+      el('path', { d: 'M-14 1C-12 -3 -8 -4 -5 -2', fill: 'none', stroke: '#6E98A0', 'stroke-width': 3, 'stroke-linecap': 'round' }, t);
+      el('path', { d: 'M-13 -82C-11 -92 -2 -93 0 -86C4 -94 12 -91 13 -82Z', fill: '#1A2226', stroke: '#050505', 'stroke-width': 5, 'stroke-linejoin': 'round' }, t);
       var fire = el('g', { transform: 'translate(0 -84)' }, t), f = el('g', {}, fire);
       el('path', { 'class': 'flick', d: 'M-17 6C-30 -10 -24 -26 -26 -42C-18 -36 -14 -30 -13 -22C-12 -42 2 -52 -4 -76C14 -66 24 -50 18 -30C24 -34 26 -42 25 -50C38 -34 34 -10 19 6Z', fill: '#E4561B', stroke: '#050505', 'stroke-width': 6, 'stroke-linejoin': 'round' }, f);
       el('path', { 'class': 'flick', d: 'M-10 5C-18 -6 -14 -14 -14 -24C-8 -20 -6 -14 -5 -10C-4 -24 4 -30 2 -44C12 -34 14 -24 9 -12C13 -14 15 -18 16 -22C21 -10 18 0 10 5Z', fill: '#FFCF5E' }, f);
+      el('path', { d: 'M-5 4C-9 -2 -7 -7 -7 -12C-3 -9 -1 -6 0 -3C2 -8 5 -12 4 -18C9 -12 9 -3 5 4Z', fill: '#FFF1C2' }, f);
       el('path', { d: 'M-18 -84H18L12 -64H-12Z', fill: '#3A4748', stroke: '#050505', 'stroke-width': 6, 'stroke-linejoin': 'round' }, t);
+      el('path', { d: 'M-12 -78H10', fill: 'none', stroke: '#8C979A', 'stroke-width': 3, 'stroke-linecap': 'round' }, t);
       torches[i] = { at: at[i], post: t, show: [lit, f] };
       if (!down[i]) torches[i].show.forEach(function (e) { e.setAttribute('visibility', 'hidden'); });
     });
