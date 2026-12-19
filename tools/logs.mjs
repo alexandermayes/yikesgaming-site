@@ -31,15 +31,17 @@ const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and 
 const spaced = s => s.replace(/([a-z])([A-Z])/g, '$1 $2');
 
 const base = await ask(`query($g:Int!,$z:Int!){ worldData { zone(id:$z) { name encounters { id name } } } gameData { classes { name specs { name } } } guildData { guild(id:$g) { name } } }`, { g: GUILD, z: ZONE });
+// Every guild log, not only the ones filed under this raid: Warcraft Logs files a whole night under one raid, so a night with
+// Onyxia and Hyjal in it can be filed under Onyxia's Lair. Pulls are kept by boss below. HQ's raidfacts.py reads the same way.
 const reports = [];
 for (let page = 1, more = true; more && page < 20; page++) {
-  const r = (await ask(`query($g:Int!,$z:Int!,$p:Int!){ reportData { reports(guildID:$g, zoneID:$z, limit:25, page:$p) { has_more_pages data { code startTime fights { id encounterID kill startTime bossPercentage } } } } }`, { g: GUILD, z: ZONE, p: page })).reportData.reports;
+  const r = (await ask(`query($g:Int!,$p:Int!){ reportData { reports(guildID:$g, limit:25, page:$p) { has_more_pages data { code startTime fights { id encounterID kill startTime bossPercentage } } } } }`, { g: GUILD, p: page })).reportData.reports;
   reports.push(...r.data); more = r.has_more_pages;
 }
-const { zone } = base.worldData, pulls = new Map();
+const { zone } = base.worldData, pulls = new Map(), ours = new Set(zone.encounters.map(e => e.id));
 let newest = null;
 for (const r of reports) for (const x of r.fights || []) {
-  if (!x.encounterID) continue;
+  if (!ours.has(x.encounterID)) continue;      // trash, and bosses from another raid on the same night
   const at = r.startTime + x.startTime, b = pulls.get(x.encounterID) || { best: 100 };
   if (x.kill) b.down = Math.min(b.down ?? Infinity, at); else b.best = Math.min(b.best, x.bossPercentage ?? 100);
   pulls.set(x.encounterID, b);
@@ -51,7 +53,8 @@ const bosses = zone.encounters.map((e, i) => {
   const b = pulls.get(e.id);
   return { n: String(i + 1), name: e.name, state: b?.down ? 'Down' : b ? 'In progress' : 'Not yet', note: b?.down ? day(b.down) : b ? `Best pull, ${Math.max(1, Math.round(b.best))}% left` : '' };
 });
-const close = zone.encounters.filter(e => pulls.get(e.id) && !pulls.get(e.id).down).sort((a, b) => pulls.get(a.id).best - pulls.get(b.id).best)[0];
+// A pull that ends at 100% isn't close to anything, so that boss is never named as the closest kill.
+const close = zone.encounters.filter(e => pulls.get(e.id) && !pulls.get(e.id).down && Math.round(pulls.get(e.id).best) < 100).sort((a, b) => pulls.get(a.id).best - pulls.get(b.id).best)[0];
 
 // Specs in the newest kill, by class. Counts only: the names in the answer are dropped here.
 const d = await ask('query($c:String!,$f:[Int]){ reportData { report(code:$c) { playerDetails(fightIDs:$f) } } }', { c: newest.code, f: [newest.fight] });
