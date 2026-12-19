@@ -18,6 +18,7 @@
 //                 page does, and building twice gives the same files.
 //   llms.txt      the guild's facts as plain text, from src/llms.txt (same placeholders as a page; {{page.updated}} is
 //                 the day the home page last changed).
+//   <key>.txt     the IndexNow key from src/site.json. Bing reads it to confirm tools/indexnow.mjs speaks for this site.
 // Never edit the generated root pages by hand: the mod-pin workflow fails when they drift from their sources.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -121,6 +122,7 @@ const listed = Object.keys(lastmod).sort();
 emit('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + listed.map((p) => `  <url><loc>${origin}${p}</loc><lastmod>${lastmod[p].date}</lastmod></url>\n`).join('') + '</urlset>\n');
 emit('llms.txt', render(read(path.join(src, 'llms.txt')), { guild, site, page: { path: '/llms.txt', updated: lastmod['/'].date } }, 0, String));
+emit(site.indexNowKey + '.txt', site.indexNowKey);
 emit('src/lastmod.json', JSON.stringify(Object.fromEntries(listed.map((p) => [p, lastmod[p]])), null, 2) + '\n');
 
 if (check) {

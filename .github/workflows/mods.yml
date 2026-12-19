@@ -48,6 +48,11 @@ jobs:
           git commit -m "Yikesheim mods: ${{ steps.bump.outputs.changed }}"
           git pull --rebase origin main
           git push
+      # A push made by a workflow doesn't start other workflows, so the IndexNow ping is run here.
+      - name: Tell search engines which pages changed
+        if: steps.bump.outputs.changed != ''
+        shell: pwsh
+        run: node tools/indexnow.mjs --wait --since HEAD~1
       # GitHub switches off a public repo's scheduled workflows after 60 days without activity. The bot only commits
       # when a mod pin changes, so a quiet stretch would silently stop these checks; re-enabling the workflow each run
       # keeps the schedule alive (it is a no-op while already enabled).

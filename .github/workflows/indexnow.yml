@@ -1,0 +1,31 @@
+# Tells Bing and the other IndexNow search engines which pages changed. sitemap.xml only changes when a page does
+# (tools/build.mjs), so a push that touches it is a push that changed a page. The script waits for GitHub Pages to
+# publish before it sends anything. Run it by hand from the Actions tab to send every page.
+name: IndexNow
+on:
+  push:
+    branches: [main]
+    paths: [sitemap.xml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: indexnow
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tell search engines which pages changed
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            node tools/indexnow.mjs --wait --since "$BEFORE"
+          else
+            node tools/indexnow.mjs --wait
+          fi
