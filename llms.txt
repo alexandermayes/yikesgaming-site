@@ -1,0 +1,68 @@
+# Big Yikes
+
+> Big Yikes is a Horde raiding guild on WoW Forever, a version of World of Warcraft, and we're recruiting. We've raided together since 2019 and run two teams of 20 on Tuesday, Thursday and Sunday, 7 to 11pm PST.
+
+The site's build writes this file from the same facts the pages show, and it last changed on 2026-12-18. Raid progress comes from our public logs on December 15. The home page shows newer numbers when it has them.
+
+## The guild
+
+- Game: WoW Forever, where both raid teams play. Some of us still play Classic MoP, which has its own ranks and channels in the same Discord.
+- Faction: Horde
+- Raid nights: Tuesday, Thursday and Sunday, 7 to 11pm PST
+- Raid teams: two teams of 20
+- Raiding now: Hyjal Summit, 4 of 13 bosses down
+- Started: 2019, in WoW Classic
+- Discord: https://discord.gg/bigyikes, with ~400 guildies
+- Logs: https://forever.warcraftlogs.com/guild/id/841572
+- Recruiting: yes. Signups change every week, so join the Discord and ask an officer what's open for your class.
+- Other things we do: a Valheim server called Yikesheim, and real-life meetups.
+
+## How to join
+
+1. Join the Discord at https://discord.gg/bigyikes.
+2. Answer the join questions. Discord asks which games you play before it lets you in.
+3. Press Finish setup in #get-perms. Choose WoW Forever, Classic MoP, both or Friends, then add your main's class and name.
+4. An officer approves you. You get your guild rank and the guild channels, and the bot DMs you when it's done.
+
+If you're here for a PUG, you don't need a rank, so skip the form and say in Welcome which run you're here for. If you're here to hang out or play other games, choose Friends in step 3.
+
+## Hyjal Summit progress
+
+- Bandalar, Summit Guardian: Down (December 15)
+- Old Gloomlurker: Down (December 15)
+- Gharalis the Abyssal: Down (December 15)
+- Kathris the Haunted: In progress (Best pull, 17% left)
+- Ancient of Decay: Down (December 15)
+- Time-Lost Battalion: In progress (Best pull, 51% left)
+- Sylvestris Dusksong: Not yet
+- Anara Chillwind: Not yet
+- Elder Minderel: Not yet
+- Tracker Stillwind: Not yet
+- Council of Thorns: Not yet
+- Nythus the Dreambound: Not yet
+- The Wild King: Not yet
+
+## What we've cleared since 2019
+
+- February 2026: Throne of Thunder, 13 of 13 Heroic. Mists of Pandaria Classic, 25 players.
+- October 2025: Naxxramas, 15 of 15 in one night. Classic Anniversary, 40 players.
+- April 2025: Dragon Soul. Cataclysm Classic.
+- January 2024: Icecrown Citadel, the Lich King on Heroic. Wrath of the Lich King Classic, 25 players.
+- June 2023: Trial of the Crusader. Wrath of the Lich King Classic.
+- March 2023: Ulduar. Wrath of the Lich King Classic.
+- 2022: Black Temple, Hyjal and Sunwell. The Burning Crusade Classic.
+- December 2020: Naxxramas. WoW Classic, 40 players.
+- 2019: Big Yikes starts. WoW Classic.
+
+## Pages
+
+- [Home](https://yikesgaming.com/): raid progress, the specs in our last raid, what we've cleared and group photos
+- [WoW](https://yikesgaming.com/wow/): raid nights, what each team brings, raid resources and guild ranks
+- [How to join](https://yikesgaming.com/join/): the four steps from the Discord invite to a guild rank
+- [Yikesheim](https://yikesgaming.com/valheim/): how to get on our Valheim server. It runs Valheim Plus for up to 20 players, and you need the Steam version on PC and a new character. The password is pinned in #valheim on Discord.
+- [Yikesheim Hall of Fame](https://yikesgaming.com/valheim/hall/): who's online, world progress and most time played
+
+## Optional
+
+- [Big Yikes Bot](https://yikesgaming.com/bot/): what our Discord bot does, with its [terms](https://yikesgaming.com/bot/terms.html) and [privacy policy](https://yikesgaming.com/bot/privacy.html)
+- [Member HQ](https://hq.yikesgaming.com/): raid assignments for guildies. It needs a Discord sign-in.

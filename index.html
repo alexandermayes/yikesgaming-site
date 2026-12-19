@@ -20,9 +20,38 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Bing and Beti by a campfire. Big Yikes: raiding together since 2019.">
 <meta name="twitter:card" content="summary_large_image">
+<!-- What search engines and AI assistants read about the guild. Same facts as the page, from content/guild.json.
+     The name here is what Google shows as the site's name; the logo is the square guild icon. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://yikesgaming.com/#website",
+      "url": "https://yikesgaming.com/",
+      "name": "Big Yikes",
+      "alternateName": "yikesgaming.com",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://yikesgaming.com/#guild" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://yikesgaming.com/#guild",
+      "name": "Big Yikes",
+      "url": "https://yikesgaming.com/",
+      "logo": "https://yikesgaming.com/assets/img/apple-touch-icon.png",
+      "image": "https://yikesgaming.com/assets/img/og-home-v5.png",
+      "description": "Big Yikes is a Horde raiding guild on WoW Forever, a version of World of Warcraft. We've raided together since 2019 and run two teams of 20 on Tuesday, Thursday and Sunday, 7 to 11pm PST.",
+      "foundingDate": "2019",
+      "sameAs": ["https://discord.gg/bigyikes", "https://forever.warcraftlogs.com/guild/id/841572"]
+    }
+  ]
+}
+</script>
 <link rel="preload" as="image" href="/assets/scenes/camp-phone-1050.avif" type="image/avif" media="(max-width: 700px)" fetchpriority="high">
 <link rel="preload" as="image" imagesrcset="/assets/scenes/camp-wide-1600.avif 1600w, /assets/scenes/camp-wide-2400.avif 2400w" imagesizes="100vw" type="image/avif" media="(min-width: 701px)" fetchpriority="high">
-<link rel="icon" href="/assets/brand/favicon-64.png" type="image/png">
+<link rel="icon" href="/assets/brand/favicon-96.png" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/archivo-wide-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>

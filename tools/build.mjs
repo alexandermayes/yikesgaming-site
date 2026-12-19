@@ -11,9 +11,17 @@
 //                          is kept only when that item has the key. <!--@if guild.key--> and <!--@unless guild.key--> work on facts.
 //   {{page.path}}          this page's URL path, such as /valheim/
 // The header partial's nav gets aria-current="page" on the link whose href equals the page path.
+//
+// The build also writes two files for search engines and AI assistants:
+//   sitemap.xml   every page that isn't noindex, each with the date it last changed. src/lastmod.json remembers a
+//                 fingerprint of each built page and the day that fingerprint changed, so a date only moves when the
+//                 page does, and building twice gives the same files.
+//   llms.txt      the guild's facts as plain text, from src/llms.txt (same placeholders as a page; {{page.updated}} is
+//                 the day the home page last changed).
 // Never edit the generated root pages by hand: the mod-pin workflow fails when they drift from their sources.
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -37,16 +45,17 @@ function partial(name) {
   return partials.get(name);
 }
 
-function render(text, vars, depth = 0) {
+// escape: how a list item's value is written. Pages get HTML escaping; llms.txt is plain text and gets the value as is.
+function render(text, vars, depth = 0, escape = esc) {
   if (depth > 10) throw new Error('include nesting too deep');
-  text = text.replace(/<!--@include ([a-z0-9-]+)-->/g, (_, name) => render(partial(name), vars, depth + 1));
+  text = text.replace(/<!--@include ([a-z0-9-]+)-->/g, (_, name) => render(partial(name), vars, depth + 1, escape));
   const has = (scope, key) => { const v = vars[scope][key]; return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== '' && v !== false; };
   text = text.replace(/<!--@each (guild|site)\.([A-Za-z0-9_]+)-->([\s\S]*?)<!--@end-->/g, (m, scope, key, body) => {
     const list = vars[scope][key];
     if (!Array.isArray(list)) throw new Error(`${scope}.${key} is not a list`);
     return list.map((item) => body.replace(/<!--@item\.([A-Za-z0-9_]+)-->([\s\S]*?)<!--@\/item-->/g, (mm, f, part) => (item[f] ? part : '')).replace(/\{\{item\.([A-Za-z0-9_]+)\}\}/g, (mm, f) => {
       if (item[f] === undefined) throw new Error(`no ${f} on an item of ${scope}.${key}`);
-      return esc(item[f]);
+      return escape(item[f]);
     })).join('');
   });
   text = text.replace(/<!--@(if|unless) (guild|site)\.([A-Za-z0-9_]+)-->([\s\S]*?)<!--@end-->/g, (m, kind, scope, key, body) => (has(scope, key) === (kind === 'if') ? body : ''));
@@ -74,25 +83,49 @@ function markCurrent(html, pagePath) {
   return html.slice(0, navStart) + nav.replace(`<a href="${parent}">`, `<a href="${parent}" aria-current="true">`) + html.slice(navEnd);
 }
 
+const origin = 'https://yikesgaming.com';
+const stateFile = path.join(src, 'lastmod.json');
+const before = fs.existsSync(stateFile) ? JSON.parse(read(stateFile)) : {};
+// The day in Pacific time, the guild's clock, as YYYY-MM-DD (the en-CA date format).
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
+const lastmod = {};   // page path -> { hash, date }, for the pages search engines may list
+
 let drift = 0;
-for (const file of pages) {
-  const rel = path.relative(path.join(src, 'pages'), file);
+function emit(rel, text) {
   const out = path.join(root, rel);
-  const pagePath = '/' + rel.replace(/\\/g, '/').replace(/index\.html$/, '');
-  const vars = { guild, site, page: { path: pagePath } };
-  const html = markCurrent(render(read(file), vars), pagePath);
   if (check) {
     const current = fs.existsSync(out) ? read(out) : null;
-    if (current !== html) { drift++; console.error(`drift: ${rel} differs from its source (run node tools/build.mjs)`); }
+    if (current !== text) { drift++; console.error(`drift: ${rel} differs from its source (run node tools/build.mjs)`); }
   } else {
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    fs.writeFileSync(out, html);
+    fs.writeFileSync(out, text);
     console.log(`wrote ${rel}`);
   }
 }
+
+for (const file of pages) {
+  const rel = path.relative(path.join(src, 'pages'), file);
+  const pagePath = '/' + rel.replace(/\\/g, '/').replace(/index\.html$/, '');
+  const vars = { guild, site, page: { path: pagePath } };
+  const html = markCurrent(render(read(file), vars), pagePath);
+  emit(rel, html);
+  if (/name="robots" content="[^"]*noindex/.test(html)) continue;
+  const hash = crypto.createHash('sha256').update(html).digest('hex').slice(0, 16);
+  const was = before[pagePath];
+  if (was && was.hash === hash) lastmod[pagePath] = was;
+  else if (check) { drift++; console.error(`drift: ${rel} changed since its sitemap date was set (run node tools/build.mjs)`); lastmod[pagePath] = was || { hash, date: today }; }
+  else lastmod[pagePath] = { hash, date: today };
+}
+
+const listed = Object.keys(lastmod).sort();
+emit('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+  + listed.map((p) => `  <url><loc>${origin}${p}</loc><lastmod>${lastmod[p].date}</lastmod></url>\n`).join('') + '</urlset>\n');
+emit('llms.txt', render(read(path.join(src, 'llms.txt')), { guild, site, page: { path: '/llms.txt', updated: lastmod['/'].date } }, 0, String));
+emit('src/lastmod.json', JSON.stringify(Object.fromEntries(listed.map((p) => [p, lastmod[p]])), null, 2) + '\n');
+
 if (check) {
   if (drift) process.exit(1);
-  console.log(`check: ${pages.length} pages match their sources`);
+  console.log(`check: ${pages.length} pages, sitemap.xml and llms.txt match their sources`);
 }
 
 function walk(dir) {

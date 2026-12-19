@@ -1,0 +1,34 @@
+{
+  "/": {
+    "hash": "62a0c57ff9db05b3",
+    "date": "2026-12-18"
+  },
+  "/bot/": {
+    "hash": "e1b750409e76353e",
+    "date": "2026-12-18"
+  },
+  "/bot/privacy.html": {
+    "hash": "df8ad7fb36bc5bad",
+    "date": "2026-12-18"
+  },
+  "/bot/terms.html": {
+    "hash": "677b177a10cedcf2",
+    "date": "2026-12-18"
+  },
+  "/join/": {
+    "hash": "4b4304c24ce3609b",
+    "date": "2026-12-18"
+  },
+  "/valheim/": {
+    "hash": "3909744ad3ec8cc0",
+    "date": "2026-12-18"
+  },
+  "/valheim/hall/": {
+    "hash": "9552ec9ad6d052f9",
+    "date": "2026-12-18"
+  },
+  "/wow/": {
+    "hash": "5a1465ee869e261b",
+    "date": "2026-12-18"
+  }
+}
