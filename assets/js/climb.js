@@ -104,12 +104,34 @@
       w.body.setAttribute('transform', 'translate(0 ' + -hop + ') rotate(' + lean + ')');
     }
     var gap = S.size * 0.92;
+    // Beti follows Bing by a distance measured along the trail. Round a switchback that can put her straight below him, one drawn
+    // over the other, so where they stop she drops back until there is clear ground between them and she isn't hiding a torch.
+    function apart(v) {
+      var p = path.point(v), usual = gap * scale(p.y), best = 0, most = -1;
+      for (var g = usual; g < usual * 3.5; g += 6) {
+        var l = v - g, q = path.point(Math.max(0, l)), kq = scale(q.y), tall = S.size * Math.max(scale(p.y), kq);
+        var dx = (q.x + Math.min(0, l) - p.x) / (tall * 0.72), dy = (q.y - p.y) / tall, room = dx * dx + dy * dy;
+        if (at.some(function (a) {
+          var t = path.point(a), kt = scale(t.y);
+          return Math.abs(t.x - q.x) < S.size * kq * 0.28 + 25 * kt && t.y - 184 * kt < q.y && t.y > q.y - S.size * kq * 0.7;
+        })) continue;
+        if (room >= 1) return g - usual;
+        if (room > most) { most = room; best = g - usual; }
+      }
+      return best;
+    }
+    var extra = apart(goal), ease = Math.max(360, extra * 2.2);
     function walk(v, moving) {
       var step = v / 46, k = moving ? 1 : 0;
+      // She falls back to that distance over the last stretch, slowly enough that she never walks backwards.
+      var t = Math.max(0, Math.min(1, 1 - (goal - v) / ease)), back = v - gap * scale(path.point(v).y) - extra * t * t * (3 - 2 * t);
+      // Whoever is lower on the mountain is nearer, so they are drawn in front.
+      var front = path.point(Math.max(0, back)).y > path.point(v).y ? beti : bing;
+      if (svg.lastChild !== front.g) svg.appendChild(front.g);
       // Bing is drawn facing left, so he turns round wherever the trail runs right. Beti faces you.
       bing.art.setAttribute('transform', path.point(v + 12).x >= path.point(v - 12).x ? 'scale(-1 1)' : 'scale(1 1)');
       put(bing, v, k * Math.abs(Math.sin(step * Math.PI)) * 18, k * Math.sin(step * Math.PI) * 4);
-      put(beti, v - gap * scale(path.point(v).y), k * Math.abs(Math.sin((step + 0.5) * Math.PI)) * 18, k * Math.sin((step + 0.5) * Math.PI) * 4);
+      put(beti, back, k * Math.abs(Math.sin((step + 0.5) * Math.PI)) * 18, k * Math.sin((step + 0.5) * Math.PI) * 4);
       steps.forEach(function (s) { s.el.setAttribute('visibility', s.l < v - 40 ? 'visible' : 'hidden'); });
     }
     function hop(w) { tween(w.body, lift, [0, [34, 0.16, 'power2.out'], [0, 0.26, 'bounce.out']]); }
