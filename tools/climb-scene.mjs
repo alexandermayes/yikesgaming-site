@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { INK, R, rr, f, P, openMaster, img, pine, tent, tuft, stone, lump, cloud, stars, ink, wood, along, shot, browser, reseed, MASCOTS } from './scene-kit.mjs';
+import { pack, strap, lantern, staff, flag, pole, GRIP_CLIPS } from './pair.mjs';
 
 const out = path.resolve(process.argv[2] || 'scene-out');
 fs.mkdirSync(out, { recursive: true });
@@ -113,38 +114,9 @@ const BING_GRIP = await part('224-232', null, [['224', EDGE]]);          // the 
 const BETI = await part('1-138', 1);
 await done();
 const O = `stroke="${INK}" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"`, o = w => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-// Bing: a pack with a bedroll, a strap over his shoulder, and a staff with a lantern that he holds in his raised fist.
-const pack = `<g ${O}>
-<path d="M440 404C470 384 592 386 612 406C640 446 646 612 624 674C612 702 470 708 440 686Z" fill="#6A5A33"/>
-<path d="M598 400C640 446 646 612 624 674C618 690 604 698 584 703C606 640 612 484 598 400Z" fill="#4E4226" stroke="none"/>
-<path d="M516 548C556 536 598 538 618 548L614 644C582 656 540 656 520 646Z" fill="#7C6A3C"/><path d="M516 548C556 536 598 538 618 548L616 580C584 592 546 590 518 580Z" fill="#94804A" stroke-width="9"/>
-<path d="M436 402C470 378 594 380 616 404C624 432 622 456 614 474C572 456 482 456 440 472Z" fill="#7C6A3C"/>
-<path d="M440 420C480 400 580 400 612 416" fill="none" stroke="#A8935A" stroke-width="7"/>
-<path d="M548 432L568 434L566 524L546 522Z" fill="#3B2A18" stroke-width="9"/><path d="M542 498H572V520H542Z" fill="#D9A93A" stroke-width="8"/>
-<path d="M444 330H588C614 330 626 346 626 364C626 382 614 398 588 398H444Z" fill="#3B7D96"/>
-<path d="M452 344H580" fill="none" stroke="#63A4B8" stroke-width="8"/>
-<path d="M486 330V398M534 330V398" fill="none" stroke="${INK}" stroke-width="20"/><path d="M486 334V394M534 334V394" fill="none" stroke="#8A5528" stroke-width="8"/>
-<ellipse cx="596" cy="364" rx="27" ry="34" fill="#83AEA8"/><path d="M596 346C608 348 612 362 606 374C600 384 586 382 584 370C583 362 590 356 597 360" fill="none" stroke-width="7"/>
-<g transform="translate(-20 0)"><path d="M628 568C640 566 648 574 648 586" fill="none" stroke-width="7"/><path d="M620 586H654L650 636C642 644 630 644 624 636Z" fill="#9AA5A6" stroke-width="9"/><path d="M620 586H632L634 640C630 640 626 638 624 636Z" fill="#DCE4E4" stroke="none"/><path d="M654 598C668 598 668 622 652 622" fill="none" stroke-width="8"/></g>
-</g>`;
-const strap = `<path d="M500 398C478 404 452 430 414 470L436 484C462 446 486 424 512 412Z" fill="#8A7440" ${o(10)}/><path d="M480 414C462 428 444 446 428 466" fill="none" stroke="#B9A468" stroke-width="5" stroke-linecap="round"/>`;
-const S1 = [130, 292], S2 = [40, 896];     // the staff: its top beside his head, its foot by his toes. It runs through the fist at about 101, 495.
-const lantern = `<defs><radialGradient id="w-glow"><stop offset="0" stop-color="#FFB347" stop-opacity=".5"/><stop offset=".45" stop-color="#FFB347" stop-opacity=".2"/><stop offset="1" stop-color="#FFB347" stop-opacity="0"/></radialGradient></defs><g ${o(9)}><path d="M${S1[0] - 2} ${S1[1] + 14}C${S1[0] - 30} ${S1[1] - 10} ${S1[0] - 52} ${S1[1] + 4} ${S1[0] - 50} ${S1[1] + 30}" fill="none" stroke-width="16"/><path d="M${S1[0] - 2} ${S1[1] + 14}C${S1[0] - 30} ${S1[1] - 10} ${S1[0] - 52} ${S1[1] + 4} ${S1[0] - 50} ${S1[1] + 30}" fill="none" stroke="#4A5557" stroke-width="6"/>
-<g transform="translate(${S1[0] - 50} ${S1[1] + 30})"><circle cy="46" r="92" fill="url(#w-glow)" stroke="none"/><path d="M-6 0h12v10h-12Z" fill="#4A5557"/><path d="M-22 12L0 2L22 12L18 22H-18Z" fill="#3A4748"/><path d="M-18 22H18L21 66H-21Z" fill="#FFD27A"/><path d="M-6 30C-10 44 0 46 0 58C8 50 8 40 4 32C2 38 -2 38 -6 30Z" fill="#F27B2C" stroke="none"/><path d="M-21 66H21L16 78H-16Z" fill="#3A4748"/><path d="M-18 22L-21 66M18 22L21 66M0 22V30" fill="none" stroke-width="6"/></g></g>`;
-const staff = wood(S1, S2) + `<path d="M${S1[0] - 9} ${S1[1] + 22}l20 3" fill="none" ${o(6)}/>`
-  + [0.5, 0.53, 0.56].map(t => { const [x, y] = along(S1, S2, t); return `<path d="M${f(x - 10)} ${f(y - 2)}l20 3" fill="none" stroke="#3B2A18" stroke-width="6" stroke-linecap="round"/>`; }).join('')
-  + (() => { const [x, y] = along(S1, S2, .965); return `<path d="M${f(x)} ${f(y)}L${S2[0]} ${S2[1]}" fill="none" stroke="${INK}" stroke-width="31" stroke-linecap="round"/><path d="M${f(x)} ${f(y)}L${S2[0]} ${S2[1]}" fill="none" stroke="#8C979A" stroke-width="17" stroke-linecap="round"/>`; })();
 const bing = pack + img(BING) + strap + img(BING_HEAD) + img(BING_POINT) + lantern + staff + img(BING_GRIP);
 
-// Beti: the guild flag on a pole that lies across her right palm, under her fingers and her thumb.
-const P1 = [909, 26], P2 = [901, 900];
-const flag = `<g ${O}><path d="M${P1[0] + 6} 38C968 20 1010 62 1082 40L1050 96L1088 146C1016 172 970 126 ${P1[0] + 6} 152Z" fill="#FDCD00"/>
-<path d="M${P1[0] + 6} 112C970 92 1012 132 1062 112L1088 146C1016 172 970 126 ${P1[0] + 6} 152Z" fill="#E8A51E" stroke="none"/><path d="M${P1[0] + 12} 52C964 38 1000 66 1050 58" fill="none" stroke="#FFE680" stroke-width="7"/>
-<path d="M${P1[0] + 6} 38C968 20 1010 62 1082 40L1050 96L1088 146C1016 172 970 126 ${P1[0] + 6} 152Z" fill="none"/>
-<path d="M${P1[0] - 10} 50l24 -4M${P1[0] - 10} 142l24 -4" fill="none" stroke-width="9"/></g>`;
-const pole = wood(P1, P2, 15) + `<circle cx="${P1[0]}" cy="${P1[1] - 6}" r="13" fill="#D9A93A" ${o(9)}/>`;
-const CLIPS = `<defs><clipPath id="w-fingers"><path d="M876 200H938V286L920 292L900 297L876 300Z"/></clipPath><clipPath id="w-thumb"><path d="M820 300L850 318L884 334L904 350L922 374L926 392L906 391L892 386L878 378L820 360Z"/></clipPath></defs>`;
-const beti = CLIPS + img(BETI) + flag + pole + img(BETI, 'w-fingers') + img(BETI, 'w-thumb') + `<path d="M876 374C888 382 902 388 918 387" fill="none" ${o(8)}/>`;
+const beti = GRIP_CLIPS + img(BETI) + flag + pole + img(BETI, 'w-fingers') + img(BETI, 'w-thumb') + `<path d="M876 374C888 382 902 388 918 387" fill="none" ${o(8)}/>`;
 await shot(out, 'climb-bing', [[`<g transform="translate(40 0)">${bing}</g>`, 1080]], [0, 80, 700, 880], true, 1, 1180);
 await shot(out, 'climb-beti', [[beti, 1080]], [330, 0, 770, 960], true, 1, 1180);
 }

@@ -29,6 +29,9 @@
 <link rel="stylesheet" href="/assets/css/valheim.css?v={{site.assetVersion}}">
 <!--@include gsap-->
 <script src="/assets/js/site.js?v={{site.assetVersion}}" defer></script>
+<script src="/assets/js/puppet.js?v={{site.assetVersion}}" defer></script>
+<script src="/assets/js/mascots.js?v={{site.assetVersion}}" defer></script>
+<script src="/assets/js/lake.js?v={{site.assetVersion}}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -44,6 +47,7 @@
           <p class="vh-live" id="vh-live"><span>Runs around the clock</span></p>
         </div>
       </div>
+      <div class="lake-pic" data-lake="{{site.assetVersion}}">
       <picture>
         <source media="(max-width: 700px)" type="image/avif" srcset="/assets/scenes/lake-phone-1000.avif" width="1000" height="1000">
         <source media="(max-width: 700px)" type="image/webp" srcset="/assets/scenes/lake-phone-1000.webp" width="1000" height="1000">
@@ -51,6 +55,8 @@
         <source type="image/webp" srcset="/assets/scenes/lake-wide-1600.webp 1600w, /assets/scenes/lake-wide-2400.webp 2400w" sizes="100vw">
         <img src="/assets/scenes/lake-wide-1600.webp" alt="Bing and Beti sail a longship across a lake at night, toward a longhouse on the far shore." width="2400" height="1000" fetchpriority="high" decoding="async">
       </picture>
+      <div class="lake-live"></div>
+      </div>
     </div>
     <div class="wrap vh-get">
       <div class="copyline">

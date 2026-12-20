@@ -2,7 +2,8 @@
 // the trail, lit when the boss is down, and Bing and Beti walk from camp to where the raid is now. The first time, when the picture
 // comes into view, the torches light and the number counts up as they pass. After a rest they set out from camp again, and from then
 // on the torches stay lit and the number stays put, so the picture never says less than the list. It all stops when you pause the
-// scenes or scroll away. If GSAP never loads, everything is simply in place. The stops come from tools/climb-scene.mjs (climb-points.json), in the drawing's own units.
+// scenes or scroll away. The two are the puppets from mascots.js, over the drawing; until those load, or without WebGL, they are the
+// still cut-outs. If GSAP never loads, everything is simply in place. The stops come from tools/climb-scene.mjs (climb-points.json), in the drawing's own units.
 (function () {
   var box = document.querySelector('[data-climb]'), rows = Array.prototype.slice.call(document.querySelectorAll('#bosses li'));
   if (!box || !rows.length) return;
@@ -11,8 +12,10 @@
     wide: { w: 2400, h: 1300, size: 270, peak: 262, ground: 1120, stops: [[330, 1128], [560, 1092], [790, 1112], [1020, 1050], [1250, 984], [1470, 1020], [1690, 938], [1880, 838], [1710, 752], [1530, 672], [1655, 572], [1790, 470], [1712, 318]] },
     tall: { w: 1000, h: 1300, size: 235, peak: 286, ground: 1150, stops: [[130, 1176], [350, 1150], [590, 1164], [830, 1098], [640, 1010], [420, 956], [215, 884], [400, 800], [610, 742], [770, 660], [610, 574], [486, 476], [560, 340]] }
   };
-  // The walkers: picture size, and where their feet are in it.
-  var BING = { src: 'climb-bing.webp', w: 700, h: 880, x: 330, y: 838 }, BETI = { src: 'climb-beti.webp', w: 770, h: 960, x: 335, y: 872 };
+  // The walkers: their still's size and where the feet are in it, and the point between the feet in the puppet's own units. Both are
+  // drawn at one scale, TALL units to the walker's height, so Beti is always the shorter one.
+  var TALL = 900, BING = { who: 'bing', src: 'climb-bing.webp', w: 700, h: 880, x: 330, y: 838, foot: [290, 900] }, BETI = { who: 'beti', src: 'climb-beti.webp', w: 770, h: 960, x: 335, y: 872, foot: [665, 884] };
+  var cast = window.BYMascots, pups = null, layer = null, U = 1;
   var down, last, total, counter = document.querySelector('[data-climb-count]');
   function read() {
     rows = Array.prototype.slice.call(document.querySelectorAll('#bosses li'));
@@ -20,7 +23,6 @@
   }
   read();
   var small = window.matchMedia('(max-width: 700px)'), played = false, now = null, root = document.documentElement;
-  var REST = 6;   // seconds they stand where the raid is before they set out again
 
   function el(name, attrs, parent) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
   // Parts are moved by their transform attribute, about their own foot, so nothing depends on how a browser measures a nested group.
@@ -53,6 +55,7 @@
 
   function build() {
     if (now) { if (now.tl) now.tl.kill(); if (now.rest) now.rest.kill(); now.svg.remove(); }
+    if (pups) [pups.bing, pups.beti].forEach(function (m) { m.p.stride = 0; });
     var S = small.matches ? SCENES.tall : SCENES.wide, n = rows.length;
     var svg = el('svg', { viewBox: '0 0 ' + S.w + ' ' + S.h, 'class': 'climb-live', 'aria-hidden': 'true', focusable: 'false' }, box);
     var glow = el('radialGradient', { id: 'torch-glow' }, el('defs', {}, svg));
@@ -92,19 +95,44 @@
       if (!down[i]) torches[i].show.forEach(function (e) { e.setAttribute('visibility', 'hidden'); });
     });
     function walker(w) {
-      var g = el('g', { 'class': 'walker' }, svg), k = S.size / w.h;
+      var g = el('g', { 'class': 'walker' }, svg), k = S.size / TALL;
       el('ellipse', { cx: 0, cy: 0, rx: 74, ry: 13, fill: '#050505', opacity: 0.42 }, g);
       var body = el('g', {}, g);
       var art = el('g', {}, body);
-      el('image', { href: '/assets/scenes/' + w.src, width: w.w * k, height: w.h * k, x: -w.x * k, y: -w.y * k }, art);
-      return { g: g, body: body, art: art };
+      var img = el('image', { href: '/assets/scenes/' + w.src, width: w.w * k, height: w.h * k, x: -w.x * k, y: -w.y * k }, art);
+      return { who: w.who, foot: w.foot, g: g, body: body, art: art, img: img, len: 0, way: 1, dir: 1 };
     }
     var beti = walker(BETI), bing = walker(BING);
     function put(w, len, hop, lean) {
       var off = Math.min(0, len), p = path.point(Math.max(0, len)), k = scale(p.y);
       w.g.setAttribute('transform', 'translate(' + (p.x + off) + ' ' + p.y + ') scale(' + k + ')');
       w.body.setAttribute('transform', 'translate(0 ' + -hop + ') rotate(' + lean + ')');
+      var m = pups && pups[w.who], ahead = path.point(Math.max(0, len) + 12);
+      var far = len - w.len; w.len = len; w.x = p.x + off; w.y = p.y; w.k = k;
+      w.way = ahead.x >= path.point(Math.max(0, len) - 12).x ? 1 : -1;
+      if (!m) return;
+      if (walking && far > 0 && far < 200) {   // feet keep time with the ground they cover, and they lean the way they are going
+        m.p.step += far / (S.size * 0.34 * k);
+        m.p.lean += ((w === bing ? -5 : 4 * w.way) - m.p.lean) * 0.12;
+        if (w === beti) m.p.lx += (w.way * 0.8 - m.p.lx) * 0.1;
+      }
+      dress(w, m);
     }
+    // Put the puppet's canvas on its spot: feet on the trail, and Bing turned the way he is walking.
+    function dress(w, m) {
+      var ks = S.size / TALL * U, fx = (w.foot[0] - m.box[0]) * ks, fy = (w.foot[1] - m.box[1]) * ks;
+      m.canvas.style.width = m.box[2] * ks + 'px'; m.canvas.style.transformOrigin = fx + 'px ' + fy + 'px';
+      m.canvas.style.transform = 'translate(' + (w.x * U - fx) + 'px,' + (w.y * U - fy) + 'px) scale(' + w.k * w.dir + ',' + w.k + ')';
+    }
+    function face(dir) {   // Bing is drawn facing left. Turning round takes him a moment.
+      if (bing.to === dir) return;
+      bing.to = dir; if (bing.turn) bing.turn.kill();
+      var m = pups && pups.bing; if (m) m.flip = dir;
+      if (!m || !walking) { bing.dir = dir; if (m) dress(bing, m); return; }
+      bing.turn = gsap.to(bing, { dir: dir, duration: 0.16, ease: 'sine.inOut', onUpdate: function () { dress(bing, m); } });
+    }
+    var walking = false;
+    function stride(on) { walking = on; if (pups) ['bing', 'beti'].forEach(function (n) { gsap.to(pups[n].p, { stride: on ? 1.5 : 0, duration: on ? 0.2 : 0.25, overwrite: 'auto' }); }); }
     var gap = S.size * 0.92;
     // Beti follows Bing by a distance measured along the trail. Round a switchback that can put her straight below him, one drawn
     // over the other, so where they stop she drops back until there is clear ground between them and she isn't hiding a torch.
@@ -122,7 +150,7 @@
       }
       return best;
     }
-    var time = Math.min(4.2, 1.2 + 0.5 * (last + 1)), extra = apart(goal), ease = Math.max(360, extra * 2.2);
+    var time = Math.min(8, 2.2 + 0.72 * (last + 1)), extra = apart(goal), ease = Math.max(360, extra * 2.2);
     function walk(v, moving) {
       var step = v / 46, k = moving ? 1 : 0;
       // She falls back to that distance over the last stretch, slowly enough that she never walks backwards.
@@ -130,13 +158,16 @@
       // Whoever is lower on the mountain is nearer, so they are drawn in front.
       var front = path.point(Math.max(0, back)).y > path.point(v).y ? beti : bing;
       if (svg.lastChild !== front.g) svg.appendChild(front.g);
+      if (pups) { pups.bing.canvas.style.zIndex = front === bing ? 2 : 1; pups.beti.canvas.style.zIndex = front === bing ? 1 : 2; }
       // Bing is drawn facing left, so he turns round wherever the trail runs right. Beti faces you.
-      bing.art.setAttribute('transform', path.point(v + 12).x >= path.point(v - 12).x ? 'scale(-1 1)' : 'scale(1 1)');
+      var right = path.point(v + 12).x >= path.point(v - 12).x;
+      bing.art.setAttribute('transform', right ? 'scale(-1 1)' : 'scale(1 1)');
+      face(right ? -1 : 1);
       put(bing, v, k * Math.abs(Math.sin(step * Math.PI)) * 18, k * Math.sin(step * Math.PI) * 4);
       put(beti, back, k * Math.abs(Math.sin((step + 0.5) * Math.PI)) * 18, k * Math.sin((step + 0.5) * Math.PI) * 4);
       steps.forEach(function (s) { s.el.setAttribute('visibility', s.l < v - 40 ? 'visible' : 'hidden'); });
     }
-    function hop(w) { tween(w.body, lift, [0, [34, 0.16, 'power2.out'], [0, 0.26, 'bounce.out']]); }
+    function hop(w) { if (pups) { pups[w.who].hop(w === beti ? 60 : 40); return; } tween(w.body, lift, [0, [34, 0.16, 'power2.out'], [0, 0.26, 'bounce.out']]); }
     // Every torch that should be lit is, and the number is the real one.
     var told = true;
     function tell() {
@@ -144,7 +175,23 @@
       torches.forEach(function (t, i) { if (down[i]) t.show.forEach(function (e) { e.setAttribute('visibility', 'visible'); }); });
       if (counter) counter.textContent = total;
     }
-    function settle() { walk(goal, false); tell(); }
+    function settle() { stride(false); walk(goal, false); tell(); }
+    // They get there: she is thrilled, he needs a minute. Then they talk about the next one for a while.
+    var torch = last + 1 < n ? path.point(at[last + 1]) : null;
+    function up(m) { var w = m === pups.bing ? bing : beti; m.look(torch ? (torch.x < w.x ? -1 : 1) * (w === bing && bing.dir < 0 ? -1 : 1) * 0.9 : 0, torch ? -0.8 : -0.3); }
+    function arrive(tl) {
+      var b = pups.bing, e = pups.beti;
+      tl.call(function () { e.look(0, 0); e.cheer(); b.settle(); }, null, 0)
+        .call(function () { b.home(); b.face('relieved'); b.sigh(); }, null, 0.3)
+        .call(function () { e.arms(1); e.face('grin'); e.settle(); }, null, 2);
+    }
+    var CHAT = [
+      function (tl) { tl.call(function () { up(pups.beti); pups.beti.face('wow'); }, null, 0).call(function () { pups.beti.face('grin'); pups.beti.talk('that one next'); }, null, 0.9).call(function () { up(pups.bing); pups.bing.face('panic'); pups.bing.shiver(0.8); }, null, 1.7).call(function () { pups.bing.home(); pups.bing.face('uneasy'); pups.bing.no(); }, null, 2.9); },
+      function (tl) { tl.call(function () { pups.bing.home(); pups.bing.talk('are we there yet'); }, null, 0).call(function () { pups.beti.look(0, 0); pups.beti.laugh(6); }, null, 1.4).call(function () { pups.bing.face('annoyed'); }, null, 2.4); },
+      function (tl) { tl.call(function () { pups.beti.look(0, 0); pups.beti.dance(); }, null, 0).call(function () { pups.bing.face('sideeye'); }, null, 0.6).call(function () { pups.bing.face('happy'); pups.bing.nod(3); }, null, 1.9); },
+      function (tl) { tl.call(function () { pups.bing.face('wince'); pups.bing.shiver(1.2); }, null, 0).call(function () { pups.beti.look(0, 0); pups.beti.face('soft'); pups.beti.nod(1); }, null, 0.9).call(function () { pups.bing.face('sulk'); }, null, 1.8); }
+    ], said = Math.floor(Math.random() * CHAT.length);
+    function off() { stride(true); if (pups) { pups.bing.express('uneasy'); pups.beti.express('grin'); pups.beti.arms(0.1); } }
     function play() {
       var o = { v: 0 }, n = 0, done = {};
       told = false;
@@ -152,7 +199,7 @@
       if (counter) counter.textContent = 0;
       walk(0, false);
       var tl = gsap.timeline({ onComplete: function () { settle(); queue(); } });
-      tl.to(o, { v: goal, duration: time, ease: 'sine.inOut', onUpdate: function () {
+      tl.call(off, null, 0.2).to(o, { v: goal, duration: time, ease: 'sine.inOut', onUpdate: function () {
         walk(o.v, true);
         torches.forEach(function (t, i) {
           if (told || !down[i] || done[i] || o.v < t.at) return;
@@ -163,36 +210,53 @@
           if (counter) counter.textContent = n;
         });
       } }, 0.2);
-      tl.call(hop, [bing], '>').call(hop, [beti], '>0.12');
+      if (!pups) tl.call(hop, [bing], '>').call(hop, [beti], '>0.12');
       now.tl = tl;
       sync();
     }
     // The walk again: they fade out where they stand, set out from camp, and each lit torch jumps as they pass it.
     function again() {
-      var o = { v: 0 }, done = {}, who = [bing.g, beti.g, prints];
+      var o = { v: 0 }, done = {}, who = [bing.g, beti.g, prints].concat(pups ? [pups.bing.canvas, pups.beti.canvas] : []);
       var tl = gsap.timeline({ onComplete: function () { settle(); queue(); } });
       tl.to(who, { opacity: 0, duration: 0.3 }).call(function () { walk(0, false); }).to(who, { opacity: 1, duration: 0.3 });
-      tl.to(o, { v: goal, duration: time, ease: 'sine.inOut', onUpdate: function () {
+      tl.call(off).to(o, { v: goal, duration: time, ease: 'sine.inOut', onUpdate: function () {
         walk(o.v, true);
         torches.forEach(function (t, i) {
           if (!down[i] || done[i] || o.v < t.at) return;
           done[i] = true; tween(t.show[1], size, [1, [1.35, 0.14, 'power2.out'], [1, 0.4]]);
         });
       } });
-      tl.call(hop, [bing], '>').call(hop, [beti], '>0.12');
+      if (!pups) tl.call(hop, [bing], '>').call(hop, [beti], '>0.12');
       now.tl = tl;
       sync();
     }
-    function queue() { if (goal > 0) { now.rest = gsap.delayedCall(REST, again); sync(); } }
+    // Their rest, then they set out again. With nothing killed yet they just stand at camp and chat.
+    function queue() {
+      var tl = gsap.timeline({ onComplete: goal > 0 ? again : queue });
+      if (pups) {
+        var at = 0;
+        if (goal > 0) { arrive(tl); at = 3.2; }
+        for (var i = 0; i < 2; i++) { var one = gsap.timeline(); CHAT[said++ % CHAT.length](one); tl.add(one, at); at += 5.2; }
+        tl.call(function () { pups.bing.calm(); pups.beti.calm(); }, null, at - 0.8).to({}, { duration: 1 });
+      } else tl.to({}, { duration: 6 });
+      now.rest = tl; sync();
+    }
+    // The puppets have arrived, or the drawing was rebuilt around them: they take over from the stills.
+    function wear() {
+      [bing, beti].forEach(function (w) { w.img.setAttribute('opacity', 0); dress(w, pups[w.who]); });
+      pups.bing.flip = bing.to; stride(walking); if (walking) pups.beti.express('grin');
+    }
     [[bing, 'bingsmile'], [beti, 'beti']].forEach(function (w) {
       w[0].g.addEventListener('click', function () {
         if (!moves || !site.pop) return;
         var r = w[0].g.getBoundingClientRect(); site.pop(r.left + r.width / 2, r.top, w[1]);
-        if (!now.tl || !now.tl.isActive()) hop(w[0]);
+        if (walking) return;
+        hop(w[0]); if (pups) { pups[w[0].who].look(0, 0); pups[w[0].who].face(w[0] === bing ? 'shock' : 'laugh', true); }
       });
     });
-    now = { svg: svg, play: play, settle: settle, tell: tell, queue: queue, torches: torches, tl: null, rest: null };
-    settle();
+    now = { svg: svg, play: play, settle: settle, tell: tell, queue: queue, wear: wear, dress: function () { dress(bing, pups.bing); dress(beti, pups.beti); }, torches: torches, tl: null, rest: null };
+    U = box.clientWidth / S.w || 1;
+    settle(); if (pups) wear();
     if (played) queue();
   }
 
@@ -219,6 +283,20 @@
   document.addEventListener('by:bosses', function () { read(); build(); point(); });
   if (!moves || !('IntersectionObserver' in window)) return;
   if (site.ambient) site.ambient(box);
+  // The puppets load when the mountain is near. They sit over the drawing and move with it.
+  if (cast) {
+    var near = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      near.disconnect();
+      Promise.all([cast.make('bing', 'stand', { scene: box }), cast.make('beti', 'stand', { scene: box })]).then(function (m) {
+        layer = document.createElement('div'); layer.className = 'climb-cast'; layer.setAttribute('aria-hidden', 'true'); box.appendChild(layer);
+        m.forEach(function (c) { c.curious = false; layer.appendChild(c.canvas); cast.fit(c); });
+        pups = { bing: m[0], beti: m[1] }; now.wear();
+        new ResizeObserver(function () { U = box.clientWidth / (small.matches ? SCENES.tall : SCENES.wide).w; now.dress(); }).observe(box);
+      }).catch(function () {});
+    }, { rootMargin: '80% 0px' });
+    near.observe(box);
+  }
   [root, box].forEach(function (e) { new MutationObserver(sync).observe(e, { attributes: true, attributeFilter: ['class'] }); });
   // It plays the first time most of the picture is on screen. A reader who lands past it finds it already done.
   var io = new IntersectionObserver(function (es) {

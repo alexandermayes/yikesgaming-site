@@ -7,14 +7,18 @@
 <title>Page not found · Big Yikes</title>
 <meta name="theme-color" content="#090908">
 <!--@include head-shared-->
+<!--@include gsap-->
 <script src="/assets/js/site.js?v={{site.assetVersion}}" defer></script>
+<script src="/assets/js/puppet.js?v={{site.assetVersion}}" defer></script>
+<script src="/assets/js/mascots.js?v={{site.assetVersion}}" defer></script>
+<script src="/assets/js/cameo.js?v={{site.assetVersion}}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <!--@include header-->
 <main class="page" id="main">
   <div class="lost">
-    <img src="/assets/brand/stickers/bingoof.png" alt="Bing the bigfoot saying OOF" width="128" height="128">
+    <div class="cameo" data-cameo="lost"><img src="/assets/scenes/cameo-lost.webp" alt="Bing the bigfoot holding up a torch, looking for the page too." width="560" height="541" decoding="async"></div>
     <h1>We couldn't find that page</h1>
     <p class="lead">There's nothing at <code id="path">this address</code>. The link may be old, or the page may have moved. Try one of these:</p>
   </div>

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bing and Beti: character sheets</title>
+<!-- Drawn live from the same puppets the site uses (assets/js/mascots.js), so a sheet can never show something a scene can't do.
+     Not linked from the site. Open it after a change to puppets.mjs or mascots.js. Stills: node tools/mascot-sheets.mjs -->
+<meta name="theme-color" content="#090908">
+<link rel="icon" href="/assets/brand/favicon-64.png" type="image/png">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/brand.css">
+<style>
+  /* Only what lays this page out. --night is the sky of the camp scene: the pair's black outline needs something lighter than the page. */
+  :root { --night: #45616d; --rule: rgb(255 255 255 / .34); }
+  .sheet { padding-block: var(--s7); border-top: 1px solid var(--line); }
+  .sheet > p { margin-block: var(--s3) var(--s5); }
+  .cells { display: grid; gap: var(--s2); grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+  .cells.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cells.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cells li { display: grid; gap: 2px; padding-bottom: var(--s3); background: var(--night); border-radius: var(--r-control); overflow: hidden; text-align: center; font-size: var(--fs-table); line-height: 1.3; }
+  .cells b { font-size: var(--fs-base); }
+  .cells span { padding-inline: var(--s3); }
+  .puppet { display: block; width: 100%; }
+  .stage { position: relative; background: var(--night); border-radius: var(--r-control); overflow: hidden; aspect-ratio: 1500 / 840; }
+  .stage .puppet { position: absolute; }
+  .stage .rule { position: absolute; inset-inline: 0; border-top: 2px dashed var(--rule); font-size: var(--fs-meta); padding-left: var(--s3); }
+  .stage .mark { position: absolute; border-top: 2px solid var(--ink); font-size: var(--fs-meta); font-weight: 700; padding-top: 1px; }
+  .try { display: grid; gap: var(--s4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .try .stage { aspect-ratio: 1; }
+  .try .stage .puppet { inset: 0; width: 100%; }
+  .keys { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+  .keys .btn { min-height: var(--tap); }
+  .say { display: flex; gap: var(--s2); margin-top: var(--s3); }
+  .say input { flex: 1; min-width: 0; min-height: var(--tap); padding: 8px 12px; border: 1px solid var(--edge); border-radius: var(--r-control); background: var(--surface); }
+  .facts { columns: 2 320px; column-gap: var(--s6); padding-left: 1.1em; margin: 0; }
+  .facts li { margin-bottom: var(--s3); break-inside: avoid; }
+  .tones { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s5); list-style: none; padding: 0; margin: 0 0 var(--s4); }
+  .tones li { display: flex; align-items: center; gap: var(--s2); }
+  .tones i { width: 32px; height: 32px; border-radius: 50%; border: 3px solid #050505; box-shadow: 0 0 0 1px var(--line); }
+  @media (max-width: 800px) { .cells, .cells.six, .cells.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } .try { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="wrap" style="padding-block: var(--s7) var(--s8)">
+  <h1>Bing and Beti</h1>
+  <p class="lead" style="margin-block: var(--s4) var(--s6)">How they're built, the faces they pull, how they hold things and how they talk. Everything here is the moving puppet itself.</p>
+
+  <section class="sheet" id="try" aria-labelledby="h-try">
+    <h2 id="h-try">Try them</h2>
+    <p>Pick a face or a move, or type something for them to say. They look at your pointer.</p>
+    <div class="try" id="try-them"></div>
+  </section>
+
+  <section class="sheet" id="size" aria-labelledby="h-size">
+    <h2 id="h-size">Size and proportions</h2>
+    <p>They're always drawn at the same scale as each other, feet on the same ground. Each solid line is one of their own heads, hair to chin.</p>
+    <div class="stage" id="lineup"></div>
+    <ul class="facts" style="margin-top: var(--s5)">
+      <li><b>Bing is just over two heads tall.</b> The head is nearly half of him. His hair is the highest point of the pair.</li>
+      <li><b>Beti is a bit under three heads tall</b> and comes up to Bing's hairline when they stand side by side.</li>
+      <li><b>Short legs, long arms.</b> With an arm down, the hand reaches past the hip. Never stretch the legs to make a pose work: move the hips.</li>
+      <li><b>Beti is wide, Bing is tall.</b> Her shoulders are much wider than her head. Bing's are about as wide as his.</li>
+      <li><b>Elbows bend, arms don't stretch.</b> The shoulder turns first and the forearm follows. The shoulder stays covered in fur.</li>
+      <li><b>The outline is the same thickness on both</b>, about 13 units of the 1,080 unit drawing. A head shown bigger gets a thicker line with it.</li>
+    </ul>
+  </section>
+
+  <section class="sheet" id="bing-faces" aria-labelledby="h-bf">
+    <h2 id="h-bf">Bing's faces</h2>
+    <p>Bing expects the worst and is usually right. His faces start in the brows, and the head pulls back from whatever it is. When something goes well he's relieved first and happy second.</p>
+    <ul class="cells" data-faces="bing"></ul>
+  </section>
+
+  <section class="sheet" id="beti-faces" aria-labelledby="h-ef">
+    <h2 id="h-ef">Beti's faces</h2>
+    <p>Beti is loud, sure of herself and likes winding Bing up. Her faces start in the mouth, one brow does most of the talking, and the head comes toward you.</p>
+    <ul class="cells" data-faces="beti"></ul>
+  </section>
+
+  <section class="sheet" id="angles" aria-labelledby="h-an">
+    <h2 id="h-an">Head angles</h2>
+    <p>The face turns as if it were on a ball: the near side spreads and the far side bunches up. This is as far as it goes. A side or back view needs a new drawing.</p>
+    <ul class="cells six" data-angles="bing"></ul>
+    <ul class="cells six" data-angles="beti" style="margin-top: var(--s2)"></ul>
+  </section>
+
+  <section class="sheet" id="talking" aria-labelledby="h-ta">
+    <h2 id="h-ta">Talking</h2>
+    <p>Sounds that look alike share a mouth, so six shapes cover a sentence. Vowels open wide and the head marks every other one.</p>
+    <ul class="cells six" data-talk="bing"></ul>
+    <ul class="cells six" data-talk="beti" style="margin-top: var(--s2)"></ul>
+  </section>
+
+  <section class="sheet" id="hands" aria-labelledby="h-ha">
+    <h2 id="h-ha">Hands and holding things</h2>
+    <p>Whatever they hold sits across the palm with the fingers over it. Bing grips with a closed fist. Beti hooks it with her claws and thumb. A mug stays level when the arm moves.</p>
+    <ul class="cells" data-hold></ul>
+  </section>
+
+  <section class="sheet" id="moves" aria-labelledby="h-mo">
+    <h2 id="h-mo">Poses and moves</h2>
+    <p>Every move winds up first, goes a little too far, then settles. Fur, the pack and whatever they're holding arrive late. Bing moves in small quick steps. Beti uses her whole body.</p>
+    <ul class="cells" data-moves></ul>
+  </section>
+
+  <section class="sheet" id="colour" aria-labelledby="h-co">
+    <h2 id="h-co">Colors and rules</h2>
+    <ul class="tones" id="tones-bing"></ul>
+    <ul class="tones" id="tones-beti"></ul>
+    <ul class="facts">
+      <li>Light comes from the left. Yellow is the rim on that side, and a campfire can make it warmer.</li>
+      <li>Each part uses three flat tones and black ink. Gradients, soft shadows and texture take them off model.</li>
+      <li>Hands have four fingers and a thumb. Feet show three or four toes from the front or the side.</li>
+      <li>Give every face an uneven side: one brow up, one lid lower, the mouth pulled to one corner.</li>
+      <li>Big faces are short. Shock lasts under a second, then it settles into worry or a grin.</li>
+      <li>The approved master drawing is never changed. New parts are drawn beside it, in its tones and ink.</li>
+    </ul>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous"></script>
+<script>window.BYSite = { motionOK: true };</script>
+<script src="/assets/js/puppet.js"></script>
+<script src="/assets/js/mascots.js"></script>
+<script>
+{
+  const M = window.BYMascots, $ = s => document.querySelector(s), names = { bing: 'Bing', beti: 'Beti' };
+  const FACE_BOX = { bing: [80, 95, 400, 400], beti: [505, 175, 370, 370] }, BUST = { bing: [60, 90, 470, 520], beti: [390, 170, 620, 686] };
+  const LABEL = { sideeye: 'side-eye', warcry: 'war cry', caught: 'caught out', wow: 'amazed', soft: 'fond', blow: 'blowing', relieved: 'phew', wince: 'ouch' };
+  // A figure in a box. It rests while it is off screen. ready() runs once it is in the page.
+  const seen = new IntersectionObserver(es => es.forEach(e => { if (e.target.mascot) e.target.mascot.resting = !e.isIntersecting; }), { rootMargin: '80px' });
+  async function put(into, who, pose, box, ready) {
+    if (!M) return;
+    const slot = document.createElement('div'); slot.style.aspectRatio = box[2] + ' / ' + box[3]; into.prepend(slot);
+    const m = await M.make(who, pose, { box }); m.curious = false; slot.mascot = m; slot.append(m.canvas); slot.style.aspectRatio = ''; M.fit(m); seen.observe(slot);
+    if (ready) ready(m);
+    return m;
+  }
+  const cell = (list, title, note) => { const li = document.createElement('li'), b = document.createElement('b'); b.textContent = title; li.append(b); if (note) { const s = document.createElement('span'); s.textContent = note; li.append(s); } list.append(li); return li; };
+  // Do it again every few seconds, so a move can be watched more than once.
+  const again = (m, go, every) => { const run = () => { if (!m.resting) go(); setTimeout(run, every); }; setTimeout(run, 400 + Math.random() * 1200); };
+
+  for (const list of document.querySelectorAll('[data-faces]')) { const who = list.dataset.faces;
+    for (const f in M.faces[who]) put(cell(list, LABEL[f] || f), who, 'sit', FACE_BOX[who], m => { if (who === 'beti') m.arms(1, 0.01); m.express(f, true); }); }
+
+  const TURNS = [['Left', -1.7, 0, 0], ['Half left', -0.8, 0, 0], ['Front', 0, 0, 0], ['Half right', 0.8, 0, 0], ['Up', 0.2, -1.9, 3], ['Down', -0.2, 1.8, -3]];
+  for (const list of document.querySelectorAll('[data-angles]')) { const who = list.dataset.angles;
+    for (const [t, hx, hy, tilt] of TURNS) put(cell(list, t), who, 'sit', FACE_BOX[who], m => { if (who === 'beti') m.arms(1, 0.01); m.face(who === 'bing' ? 'happy' : 'soft', true); m.look(Math.max(-1, Math.min(1, hx)), Math.max(-1, Math.min(1, hy / 1.6))); m.line().to(m.p, { hx, hy, tilt, duration: 0.2 }); }); }
+
+  const SAY = [['a', 'A, I', 'cat'], ['e', 'E, Y', 'see'], ['o', 'O', 'go'], ['u', 'U, W, Q', 'you'], ['m', 'M, B, P', 'boom'], ['f', 'F, V, S, D, K', 'five']];
+  for (const list of document.querySelectorAll('[data-talk]')) { const who = list.dataset.talk;
+    for (const [s, t, word] of SAY) put(cell(list, t, '“' + word + '”'), who, 'sit', FACE_BOX[who], m => { if (who === 'beti') m.arms(1, 0.01); m.face(who === 'bing' ? 'uneasy' : 'soft', true); setTimeout(() => m.say(M.sounds[who][s]), 500); }); }
+
+  const HOLD = [['bing', 'sit', 'stick', { armL: 4 }, 'happy', 'Marshmallow stick'], ['bing', 'sit', 'mug', { armL: 14 }, 'uneasy', 'Mug'], ['bing', 'free', 'sword', { armL: 44 }, 'proud', 'Sword'], ['bing', 'free', 'torch', { armL: 48 }, 'sideeye', 'Torch'],
+    ['beti', 'wave', 'sign', { dropL: 1 }, 'grin', 'Sign'], ['beti', 'sit', 'mug', { dropL: 1, dropR: .1 }, 'soft', 'Mug'], ['beti', 'wave', 'sword', { dropL: .45, armR: 8 }, 'warcry', 'Sword'], ['beti', 'wave', 'torch', { dropL: 1 }, 'scheming', 'Torch']];
+  const WHOLE = { bing: [-290, 40, 900, 900], beti: [190, -50, 980, 980] };
+  for (const [who, pose, what, par, face, t] of HOLD) put(cell($('[data-hold]'), t, names[who]), who, pose, WHOLE[who], m => { m.hold(what); m.express(face, true); Object.assign(m.p, par); again(m, () => { const k = who === 'bing' ? 'armL' : 'armR', at = par[k] || 0; m.line().to(m.p, { [k]: at + 9, duration: 0.5, ease: 'sine.inOut' }).to(m.p, { [k]: at - 5, duration: 0.5, ease: 'sine.inOut' }).to(m.p, { [k]: at, duration: 0.4, ease: 'sine.inOut' }); }, 3600); });
+
+  const walk = m => { m.p.stride = 1; gsap.to(m.p, { step: 2000, duration: 900, ease: 'none' }); };
+  const MOVES = [
+    ['beti', 'sit', 'Claws up', 'The master pose', m => { m.calm = null; m.arms(0, .01); again(m, () => m.claws(), 3200); }],
+    ['beti', 'sit', 'Hands down', 'At ease', m => { m.express('soft', true); m.arms(1, .01); again(m, () => m.toes(), 4200); }],
+    ['beti', 'sit', 'Shrug', '', m => { m.express('soft', true); m.arms(1, .01); again(m, () => m.shrug(), 2800); }],
+    ['beti', 'wave', 'Cheer', '', m => again(m, () => m.cheer(), 3200)],
+    ['beti', 'wave', 'Wave', '', m => { m.express('grin', true); m.arms(1, .01, 0); again(m, () => m.hello(), 3200); }],
+    ['beti', 'wave', 'Dance', '', m => again(m, () => m.dance(), 3400)],
+    ['beti', 'stand', 'March', 'With the flag', m => { m.express('grin', true); walk(m); }],
+    ['beti', 'wave', 'Laugh', '', m => { m.arms(1, .01); again(m, () => m.laugh(), 3400); }],
+    ['bing', 'sit', 'Recoil', 'Then settle', m => again(m, () => { m.face('shock', true); m.recoil(); setTimeout(() => { m.face('worry'); m.settle(); }, 1100); }, 3000)],
+    ['bing', 'sit', 'Blow it out', '', m => again(m, () => { m.blow(); setTimeout(() => { m.face('relieved'); m.settle(); }, 1700); }, 4200)],
+    ['bing', 'sit', 'Who, me?', '', m => { m.hold(null); m.p.armL = -55; again(m, () => { m.me(); setTimeout(() => m.face('worry'), 1500); }, 3200); }],
+    ['bing', 'free', 'Sigh', '', m => { m.p.armL = -95; again(m, () => m.sigh(), 3800); }],
+    ['bing', 'stand', 'Hike', 'Pack, staff and lantern', m => { m.face('uneasy', true); walk(m); }],
+    ['bing', 'row', 'Row', '', m => { m.face('wince', true); m.p.row = 1; again(m, () => { m.face(M.pick(['wince', 'uneasy', 'worry'])); }, 2600); }],
+    ['bing', 'free', 'Hop', '', m => { m.p.armL = -70; m.face('happy', true); again(m, () => m.hop(60), 2600); }],
+    ['bing', 'free', 'Shiver', '', m => { m.p.armL = -95; again(m, () => { m.face('wince'); m.shiver(1); setTimeout(() => m.face('worry'), 1300); }, 3000); }],
+  ];
+  for (const [who, pose, t, note, go] of MOVES) put(cell($('[data-moves]'), t, note || names[who]), who, pose, pose === 'stand' && who === 'bing' ? [-130, 40, 900, 900] : WHOLE[who], go);
+
+  // The line-up: one scale for both, feet on one line. Heads are measured on the master, hair to chin.
+  { const s = $('#lineup'), W = 1500, H = 840, K = .9, GROUND = 815, HEAD = { bing: [140, 497, 900], beti: [202, 457, 893] };
+    const at = { bing: [190, 'free'], beti: [365, 'wave'] };
+    for (const who in at) { const [ox, pose] = at[who], box = WHOLE[who], [top, chin, foot] = HEAD[who], oy = GROUND - foot * K;
+      M.make(who, pose, { box }).then(m => { m.curious = false; m.canvas.style.cssText = `left:${(ox + box[0] * K) / W * 100}%;top:${(oy + box[1] * K) / H * 100}%;width:${box[2] * K / W * 100}%`; s.append(m.canvas); M.fit(m); if (who === 'bing') m.p.armL = -95; else m.arms(1, .01); m.face(who === 'bing' ? 'worry' : 'soft', true); });
+      const h = (chin - top) * K, x = who === 'bing' ? 1 : 89; for (let i = 0; i <= Math.floor((foot - top) / (chin - top)); i++) s.insertAdjacentHTML('beforeend', `<div class="mark" style="left:${x}%;width:10%;top:${(oy + top * K + i * h) / H * 100}%">${i ? i + (i > 1 ? ' heads' : ' head') : 'Top of ' + names[who]}</div>`); }
+    s.insertAdjacentHTML('afterbegin', `<div class="rule" style="top:${GROUND / H * 100}%"></div>`); }
+
+  for (const who of ['bing', 'beti']) { const box = document.createElement('div'), stage = document.createElement('div'); stage.className = 'stage'; box.append(stage); $('#try-them').append(box);
+    const big = who === 'bing' ? [-170, 60, 830, 830] : [240, 60, 890, 890];
+    M.make(who, who === 'bing' ? 'sit' : 'wave', { box: big }).then(m => { stage.append(m.canvas); M.fit(m); if (who === 'bing') m.home(); else m.arms(1, .01, 1); window[who] = m;
+      const keys = (list, go, cls) => { const d = document.createElement('div'); d.className = 'keys'; for (const n of list) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small ' + cls; b.textContent = LABEL[n] || n; b.onclick = () => go(n); d.append(b); } box.append(d); };
+      const form = document.createElement('form'); form.className = 'say'; form.innerHTML = `<input id="say-${who}" aria-label="What ${names[who]} says" value="${who === 'bing' ? 'Are we sure about this?' : 'Pull it! Pull the whole room!'}"><button class="btn small">Say it</button>`;
+      form.onsubmit = e => { e.preventDefault(); m.talk(form.querySelector('input').value); }; box.append(form);
+      keys(Object.keys(M.faces[who]), n => m.express(n), 'ghost');
+      keys((who === 'bing' ? ['nod', 'no', 'hop', 'shiver', 'recoil', 'settle', 'blow', 'sigh', 'me', 'ears', 'toes'] : ['nod', 'no', 'hop', 'laugh', 'claws', 'cheer', 'hello', 'shrug', 'pat', 'dance', 'nudge', 'settle']), n => m[n](), 'text');
+      keys(['nothing', ...M.props[who]], n => m.hold(n === 'nothing' ? null : n), 'text');
+    }); }
+
+  const TONES = { bing: [['Fur, dark', '#4B2E18'], ['Fur, lit', '#C08247'], ['Rim light', '#FFB833'], ['Skin highlight', '#EDAE76'], ['Ink', '#050505']], beti: [['Fur, shade', '#8DA3A3'], ['Fur, lit', '#FFFFFF'], ['Rim light', '#FFB833'], ['Skin', '#CDC0AE'], ['Skin, shade', '#888968'], ['Horns', '#FFE27A'], ['Ink', '#050505']] };
+  for (const who in TONES) $('#tones-' + who).innerHTML = `<li><b>${names[who]}</b></li>` + TONES[who].map(([n, c]) => `<li><i style="background:${c}"></i>${n} <span class="muted">${c}</span></li>`).join('');
+}
+</script>
+</body>
+</html>

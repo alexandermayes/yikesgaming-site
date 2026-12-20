@@ -144,34 +144,6 @@
     }
   }
 
-  // ---- the photo nobody has taken yet: Bing and Beti hop for the camera when the frame comes into view, and again when tapped
-  var frame = document.querySelector('.next-photo');
-  if (frame && motionOK) {
-    var posers = [];
-    var hop = function (img, at) { gsap.fromTo(img, { y: 0 }, { keyframes: [{ y: -18, duration: 0.16, ease: 'power2.out' }, { y: 0, duration: 0.34, ease: 'bounce.out' }], delay: at, clearProps: 'transform', overwrite: true }); };
-    [['Poke Beti', ['beti', 'lfg']], ['Poke Bing', ['bingsmile', 'bingwink']]].forEach(function (d, i) {
-      var img = frame.querySelectorAll('img')[i];
-      if (!img) return;
-      var b = document.createElement('button'), n = 0;
-      b.type = 'button'; b.setAttribute('aria-label', d[0]);
-      img.parentNode.insertBefore(b, img); b.appendChild(img);
-      b.addEventListener('click', function () {
-        var r = b.getBoundingClientRect();
-        pop(r.left + r.width / 2, Math.max(60, r.top + 10), d[1][n++ % d[1].length], (Math.random() - 0.5) * 50);
-        hop(img, 0);
-      });
-      posers.push(img);
-    });
-    if ('IntersectionObserver' in window) {
-      var cheese = new IntersectionObserver(function (es) {
-        if (!es[0].isIntersecting) return;
-        cheese.disconnect();
-        posers.forEach(function (img, i) { hop(img, 0.15 + i * 0.12); });
-      }, { threshold: 0.6 });
-      cheese.observe(frame);
-    }
-  }
-
   // ---- FAQ answers fade in when opened
   document.querySelectorAll('details').forEach(function (d) {
     d.addEventListener('toggle', function () {

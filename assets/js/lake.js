@@ -1,16 +1,18 @@
-// The Yikesheim lake on the home page. The longship rocks on the water with Bing and Beti in it, and as you scroll past it sails a
-// little way toward the hall. Tap either of them and the ship wobbles. The picture is complete without this file. It runs only when
-// GSAP loaded and the visitor allows motion, loads its pieces once the lake is near, and rests when you pause the scenes, scroll away
-// or switch tabs.
-// The pieces are cut by tools/camp-scene.mjs, in the drawing's own units (2400 by 1000): the water and the hall with no ship, the
-// ship, and the shore, trees and shade in front of it. Stacked at rest they are the still picture, so nothing jumps when they appear.
+// The Yikesheim lake on the home page. The longship rocks on the water with Beti in the middle of it and Bing doing the rowing, and as
+// you scroll past it sails a little way toward the hall. Tap either of them and the ship wobbles. The picture is complete without this
+// file. It runs only when GSAP and WebGL 2 are there, loads its pieces once the lake is near, and rests when you pause the scenes,
+// scroll away or switch tabs.
+// The pieces are cut by tools/camp-scene.mjs, in the drawing's own units (2400 by 1000): the water and the hall with no ship, the sail
+// and mast, the hull, and the shore, trees and shade in front of it. Bing and Beti are the puppets from mascots.js, between sail and hull.
 (function () {
-  var lake = document.querySelector('[data-lake]'), gsap = window.gsap, site = window.BYSite || {};
-  if (!lake || !gsap || !site.motionOK || !('IntersectionObserver' in window)) return;
+  var lake = document.querySelector('[data-lake]'), gsap = window.gsap, site = window.BYSite || {}, cast = window.BYMascots;
+  if (!lake || !gsap || !cast || !site.motionOK || !('IntersectionObserver' in window)) return;
   var img = lake.querySelector('picture img'), live = lake.querySelector('.lake-live');
   if (!img || !live) return;
   var W = 2400, H = 1000, dir = '/assets/scenes/', v = lake.getAttribute('data-lake') ? '?v=' + lake.getAttribute('data-lake') : '';
-  var BOX = [1240, 30, 1160, 840];             // where all three pieces sit
+  var BOX = [1240, 30, 1160, 840];             // where all the pieces sit
+  // How big the pair are drawn, where each one's drawing starts, and how much of it: the hull hides the rest.
+  var K = 0.66, CREW = { beti: ['wave', 1574.6, 234, [110, 90, 1150, 622]], bing: ['row', 1586, 234, [-60, 40, 660, 720]] };
   var KEEL = [1912, 812];                      // the middle of the hull at the waterline: the ship rocks about this point
   var SAIL = 140, SAIL_PHONE = 60;             // how far the ship sails toward the hall while the lake scrolls past
   var small = window.matchMedia('(max-width: 700px)'), root = document.documentElement;
@@ -33,10 +35,19 @@
     return (p.decode ? p.decode() : new Promise(function (ok, no) { p.onload = ok; p.onerror = no; })).then(function () { return p; });
   }
 
+  function crew(who) {
+    var c = CREW[who], b = c[3];
+    return cast.make(who, c[0], { scene: lake, box: b }).then(function (m) {
+      var s = m.canvas.style;
+      s.left = pct(c[1] + K * b[0] - BOX[0], BOX[2]); s.top = pct(c[2] + K * b[1] - BOX[1], BOX[3]); s.width = pct(K * b[2], BOX[2]);
+      return cast.fit(m);
+    });
+  }
+
   var near = new IntersectionObserver(function (es) {
     if (!es[0].isIntersecting) return;
     near.disconnect();
-    Promise.all(['lake-patch', 'lake-boat', 'lake-fore'].map(load)).then(start).catch(function () { live.textContent = ''; });
+    Promise.all(['lake-patch', 'lake-sail', 'lake-hull', 'lake-fore'].map(load).concat(['beti', 'bing'].map(crew))).then(start).catch(function () { live.textContent = ''; });
   }, { rootMargin: '50% 0px' });
   near.observe(lake);
 
@@ -46,9 +57,10 @@
     ship.className = 'ship'; put(ship, BOX[0], BOX[1], BOX[2], BOX[3]);
     var keel = pct(KEEL[0] - BOX[0], BOX[2]) + ' ' + pct(KEEL[1] - BOX[1], BOX[3]);
     [hull, tip].forEach(function (e) { e.className = 'hull'; e.style.transformOrigin = keel; });
-    [p[0], p[2]].forEach(function (e) { put(e, BOX[0], BOX[1], BOX[2], BOX[3]); });
-    tip.appendChild(p[1]); hull.appendChild(tip); ship.appendChild(hull);
-    live.appendChild(p[0]); live.appendChild(ship); live.appendChild(p[2]);
+    [p[0], p[3]].forEach(function (e) { put(e, BOX[0], BOX[1], BOX[2], BOX[3]); });
+    [p[1], p[4].canvas, p[5].canvas, p[2]].forEach(function (e) { tip.appendChild(e); }); hull.appendChild(tip); ship.appendChild(hull);
+    live.appendChild(p[0]); live.appendChild(ship); live.appendChild(p[3]);
+    var beti = p[4], bing = p[5];
     fit();
     window.addEventListener('resize', fit);
     small.addEventListener('change', fit);
@@ -76,8 +88,27 @@
     new MutationObserver(sync).observe(lake, { attributes: true, attributeFilter: ['class'] });
     sync();
 
-    // Tap Bing or Beti: an emote, and the ship lurches and settles.
-    function wobble() { gsap.fromTo(tip, { rotation: 0 }, { keyframes: [{ rotation: -2.4, duration: 0.14, ease: 'power2.out' }, { rotation: 1.6, duration: 0.3, ease: 'sine.inOut' }, { rotation: -0.8, duration: 0.3, ease: 'sine.inOut' }, { rotation: 0, duration: 0.4, ease: 'sine.out' }], overwrite: true }); }
+    function wobble(big) { gsap.fromTo(tip, { rotation: 0 }, { keyframes: [{ rotation: -2.4 * (big || 1), duration: 0.14, ease: 'power2.out' }, { rotation: 1.6 * (big || 1), duration: 0.3, ease: 'sine.inOut' }, { rotation: -0.8, duration: 0.3, ease: 'sine.inOut' }, { rotation: 0, duration: 0.4, ease: 'sine.out' }], overwrite: true }); }
+    // Little things that happen on board. Bing never stops rowing.
+    function calm() { bing.p.row = 1; bing.home(); bing.face(cast.pick(['uneasy', 'worry'])); bing.settle(); beti.look(0, 0); beti.face(cast.pick(['grin', 'smirk', 'soft'])); beti.settle(); beti.arms(1); }
+    function hello(tl) { tl.call(function () { beti.look(0, 0); beti.hello(); }, null, 0).call(function () { bing.look(0, 0); bing.face('happy'); bing.nod(2); }, null, 1).call(calm, null, 3); }
+    function dances(tl) {   // she rocks the boat
+      tl.call(function () { beti.look(0, 0); beti.dance(); }, null, 0).call(wobble, [0.7], 0.3).call(function () { bing.look(1, 0); bing.face('panic', true); bing.recoil(); }, null, 0.5)
+        .call(wobble, [0.9], 1).call(function () { beti.laugh(5); }, null, 1.8).call(function () { bing.face('annoyed'); bing.settle(); }, null, 2.2).call(calm, null, 4);
+    }
+    function orders(tl) {   // land ahead, and she has opinions about the rowing
+      tl.call(function () { beti.look(-1, -0.1); beti.arms(0.45, 0.3, 1); beti.face('wow'); }, null, 0).call(function () { beti.talk('faster row faster'); }, null, 0.8).call(function () { bing.look(1, 0); bing.face('sideeye'); }, null, 1.6)
+        .call(function () { bing.talk('you row'); }, null, 2.7).call(function () { beti.look(-0.6, 0); beti.shrug(); }, null, 3.6).call(calm, null, 5.2);
+    }
+    function tired(tl) { tl.call(function () { bing.look(-0.4, 0.6); bing.sigh(); }, null, 0).call(function () { bing.face('sleepy'); }, null, 2).call(function () { beti.look(-1, 0); beti.claws(); }, null, 2.9).call(function () { bing.face('shock', true); bing.hop(20); wobble(0.6); }, null, 3.1).call(function () { beti.laugh(5); }, null, 4.2).call(calm, null, 6); }
+    calm();
+    var prog = cast.show(lake, [hello, dances, orders, tired], { first: hello, start: 0.8, rest: 2.4 });
+    var ASK = {
+      'Poke Bing': function (tl) { tl.call(function () { bing.look(0, 0); bing.me(); }, null, 0).call(function () { beti.look(-1, 0); beti.laugh(4); }, null, 0.8).call(calm, null, 2.6); },
+      'Poke Beti': function (tl) { tl.call(function () { beti.look(0, 0); beti.cheer(); bing.look(1, 0); bing.face('panic', true); }, null, 0).call(calm, null, 2.4); }
+    };
+
+    // Tap Bing or Beti: an emote, the ship lurches and settles, and they react when nothing else is going on.
     [['Poke Bing', 1650, 330, 250, 350, ['bingsmile', 'bingwink', 'bingyikes']], ['Poke Beti', 1900, 380, 340, 300, ['beti', 'lfg', 'joinvc']]].forEach(function (d) {
       var b = document.createElement('button'), n = 0;
       b.type = 'button'; b.className = 'poke'; b.setAttribute('aria-label', d[0]);
@@ -86,6 +117,7 @@
         var r = b.getBoundingClientRect();
         if (site.pop) site.pop(r.left + r.width / 2, Math.max(60, r.top + 10), d[5][n++ % d[5].length], (Math.random() - 0.5) * 60);
         wobble();
+        if (prog.busy() || prog.quiet()) (d[0] === 'Poke Bing' ? bing : beti).boing(); else prog.play(ASK[d[0]]);
       });
       tip.appendChild(b);
     });

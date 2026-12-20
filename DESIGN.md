@@ -59,9 +59,9 @@ A line that has to break a rule says why on the same line (`/* design-ok: the fi
 10. **Game art** only for actual game things (a boss, a biome, an item). Never as navigation.
 11. **Phone.** One column. Priority columns stay, the rest goes into expandable detail. The menu and any work that
     needs focus open in a bottom sheet (`dialog.sheet`). Nothing important sits under a sticky bar.
-12. **Motion.** 120ms for controls, 200ms for sheets and selection, 320ms for one reveal at most. In HQ, the raid
-    tool and every page that gives instructions, nothing loops. The home page is the exception: its scenes may play a
-    story, answer a click and keep a fire burning, and each one that keeps moving has a pause button. Everything
+12. **Motion.** 120ms for controls, 200ms for sheets and selection, 320ms for one reveal at most. In HQ and the raid
+    tool nothing loops. On the website Bing and Beti do: the scenes and their small drawings may play a story and answer
+    a click, at most one on a page that gives instructions, and each one has a pause button. Everything
     else is static with reduced motion. Every page reads and works if the motion scripts never load.
 13. **Feedback.** A copy button says what was copied. An error says what failed and what to do next. Never say
     something was posted when it was only copied.
@@ -179,33 +179,65 @@ scripts the Menu button jumps to the footer links.
 ## The scenes
 
 `assets/scenes/` holds the only illustrations on the site. All of them show Bing and Beti. Zev approved these four on
-December 17, 2026; a new one needs its own OK. `assets/scenes/README.md` explains how they were made and how to replace them.
+December 17, 2026, and their puppets and small drawings on December 19; a new one needs its own OK. `assets/scenes/README.md` explains how they were made and how to replace them.
 
 - **The camp** (home hero): Bing roasting a marshmallow, Beti beside the fire. `camp-wide-*`, and `camp-phone-*` on phones.
 - **The climb** (home, raid progress): the mountain with a trail of one torch per boss. `climb-wide-*` and `climb-tall-*`.
 - **The lake** (Yikesheim band and Valheim page): the longship at dusk. `lake-wide-*` and `lake-phone-*`.
 - **The free seat** (home, closing ask): the camp with Beti's place on the log empty. `spot-wide-*` and `spot-phone-*`.
 
-**The camp moves** (`assets/js/camp.js`). Cut-out pieces sit over the still picture and play one gag: the marshmallow
-flares, Bing leans back, Beti shakes a claw. After it the fire keeps burning and throws an ember now and then, and the gag
-comes round again after seven seconds' rest. Bing and Beti are buttons, and a click pops one of the guild's emotes. It starts only when the fire is on screen, the tab is in
-front, GSAP and every piece have loaded within fifteen seconds. If the scenes were paused before, it skips the gag. In every
+**The camp moves** (`assets/js/camp.js`). Bing and Beti are the living puppets described below, set over the still picture. Little
+acts follow each other with a rest between: the marshmallow flares, he blows it out and it lights again, she bumps him, scares him
+or pats him on the back. The same act never plays twice running. They look at the pointer, and react when they're tapped or when
+someone points at the Join button. It starts only when GSAP, WebGL 2 and every piece have loaded within fifteen seconds. In every
 other case the still picture is the whole hero. The picture itself never scales or pans.
 
-**The free seat burns too.** It is the same drawing with Beti gone, so `camp.js` runs it as a second scene
-(`data-scene="seat"`, pieces `spot-patch` and `camp-bing`). There is no gag: the fire catches, a few embers go up, and
-Bing can be poked. The same rules decide whether it starts.
+**The free seat** is the same drawing with Beti gone (`data-scene="seat"`, piece `spot-patch`). Bing minds his marshmallow, looks at
+the empty place, sighs, then notices you.
 
-**The lake rocks** (`assets/js/lake.js`, home page only). The longship with Bing and Beti in it rolls gently on the water,
-and while the lake scrolls past it sails a short way toward the hall (140 units of the 2400-wide drawing, 60 on a
-phone). Poking Bing or Beti makes it lurch and settle. The pieces load only when the lake is near, and stacked at rest
-they are the still picture, so nothing jumps when they appear. The Valheim page keeps the still lake.
+**The lake rocks** (`assets/js/lake.js`, home page and Valheim page). Bing rows, Beti doesn't. She waves, dances until the ship
+wobbles and tells him to row faster. While the lake scrolls past, the ship sails a short way toward the hall (140 units of the
+2400-wide drawing, 60 on a phone).
+
+**The small drawings** (`assets/js/cameo.js`): the empty photo frame on the home page, Beti's LFM sign on `/join/`, the ready check on
+`/wow/`, and Bing with a torch on the 404 page. Each is a `<div data-cameo="name">` around its still.
 
 **The climb reads the page** (`assets/js/climb.js`). It draws one torch for each `<li data-state>` in the boss list, so
 the picture can never disagree with the words. The pair walk up the trail, a torch lights for each boss that is down, and
-the number in the title counts with them. After six seconds' rest they set out from camp again, and keep doing so. On those
+the number in the title counts with them. When they arrive Beti cheers, Bing gets his breath back and they talk about the next
+boss. Then they set out from camp again, and keep doing so. On those
 later walks the torches stay lit and the number stays put: a loop never makes the page say less than the logs do. A torch
 just jumps as they pass. While the scenes are paused they stand where they are.
+
+## Bing and Beti in motion
+
+`design/mascots.html` is their character sheet: proportions, sixteen faces each, head angles, mouth shapes, hands and props, and
+moves. It draws the real puppets, so it can't show something a scene can't do. Open it before writing a new act, and after any change
+to the puppets. `node tools/mascot-sheets.mjs <outdir>` saves it as pictures.
+
+**Who they are.** Bing worries. He expects the worst, moves in small quick steps, and is relieved before he is happy. Beti is loud and
+sure of herself, uses her whole body and likes winding him up. They like each other. A joke at Bing's expense ends with him all right.
+
+**Keeping them on model.**
+
+- Both are always drawn at one scale. Bing is just over two heads tall, Beti a bit under three, and her horns reach his hairline.
+- Heads, hands and fur come from the approved master. Anything drawn new uses its tones and about 13 units of ink. Never edit the master.
+- Elbows bend and arms don't stretch. To change a pose move the hips, never lengthen the legs.
+- What they hold sits across the palm with the fingers over it.
+- The head turns about a third of the way to each side. A side or back view needs a new drawing.
+
+**Writing an act.** An act is one small thing that happens to somebody, two to seven seconds long.
+
+1. One of them starts it. The other reacts 0.2 to 0.6 seconds later, never at the same moment.
+2. The eyes go first, then the head, then the body.
+3. A big move winds up the other way first, goes a little too far, then settles. `recoil`, `hop` and the rest already do this.
+4. Big faces are short. Shock holds for under a second, then turns into something else.
+5. Keep one of them quiet while the other is busy, and leave two or three seconds between acts.
+6. End with `calm()` (or a cameo's `rest`), so the next act starts from a known place.
+
+`BYMascots.make(who, pose, { scene })` gives a puppet. `face('smirk')` changes the face, `express('smirk')` takes the head and eyes with
+it, `look(x, y)` aims the eyes, `hold('mug')` puts something in the hand and `talk('some words')` moves the mouth to the words. The moves
+are in `DO` in `assets/js/mascots.js`. `puppet.js` only draws. The cut parts are in `assets/puppets/` (see its `README.md`).
 
 ## Motion
 
@@ -215,10 +247,10 @@ GSAP 3 core only, from jsDelivr with an integrity hash (`src/partials/gsap.html`
   never hidden first, so nothing flashes.
 - `[data-wipe]` opens a photo from the left in `--t-reveal`, once, when it comes into view or is dragged into the reel.
   Photos on screen at load are left alone. Used on the years reel.
-- The camp, the free seat, the lake and the climb above. Scenes loop, with a rest between rounds so the words next to them
+- The camp, the free seat, the lake, the climb and the small drawings above. Scenes loop, with a rest between rounds so the words next to them
   can be read. Reveals (`data-rise`, `data-wipe`) never loop: text and photos that have arrived stay put.
-- Things to press answer back: a class jumps when picked, an emote on the wall throws a few copies of itself, and Bing
-  and Beti in the empty photo frame hop once when it comes into view and again when tapped.
+- Things to press answer back: a class jumps when picked, an emote on the wall throws a few copies of itself, a button
+  gives a little when pressed, and Bing and Beti react wherever they are.
 - Going between pages: the header stays put and the page under it fades over, the new one rising 12px (CSS view
   transitions, `--t-sheet` out, `--t-reveal` in). Browsers without them just load the page.
 - The 404 picture drops in once.

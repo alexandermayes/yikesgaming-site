@@ -74,10 +74,12 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 .stack { display: grid; gap: var(--s5); }
 .stack > * { margin: 0; }
 .more { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); font-weight: 600; }
+.btn { transition: background-color var(--t-control), border-color var(--t-control), color var(--t-control), transform var(--t-control); }
+.btn:active { transform: scale(.97); }
 .more .icon { transition: transform var(--t-control); }
 .more:hover .icon { transform: translateX(3px); }
 
-/* ---- the camp: the home page's opening scene. One picture; camp.js lays the moving pieces over it for four seconds. */
+/* ---- the camp: the home page's opening scene. One picture; camp.js lays the moving fire, Bing and Beti over it. */
 .hero { position: relative; }
 .hero-copy { padding-block: var(--s7) var(--s6); }
 .hero-copy .inner { display: grid; gap: var(--s5); max-width: 40rem; }
@@ -94,6 +96,9 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 .camp-live > * { position: absolute; max-width: none; }
 .camp-live .ember { width: max(.42%, 4px); aspect-ratio: 1; border-radius: 50%; background: #FFDF7E; opacity: 0; } /* design-ok: the fire's own colour, part of the picture */
 .camp-live .ember:nth-child(odd) { background: #FB8E1E; width: max(.32%, 3px); } /* design-ok: the fire's own colour, part of the picture */
+/* The marshmallow's own light on the two of them, and the smoke when it goes out. */
+.camp-live .firelight { left: 42%; top: 36%; width: 28%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 179 71 / .42), rgb(242 123 44 / .14) 55%, transparent); opacity: 0; } /* design-ok: the fire's own light, part of the picture */
+.camp-live .smoke { width: max(1%, 9px); aspect-ratio: 1; margin: -.5% 0 0 -.5%; border-radius: 50%; background: #B9C4C6; opacity: 0; } /* design-ok: smoke, part of the picture */
 /* Tap either of them and they react. The buttons sit over the drawing, in its own units, and only exist once it can move. */
 .poke { position: absolute; padding: 0; border: 0; border-radius: var(--r-overlay); background: none; cursor: pointer; }
 .motion { position: absolute; z-index: 3; right: max(var(--gutter), calc((100% - 1440px) / 2 + var(--gutter))); bottom: var(--s4); width: var(--tap); height: var(--tap); display: grid; place-items: center; padding: 0; border: 1px solid var(--edge); border-radius: var(--r-control); background: var(--ground); color: var(--ink); cursor: pointer; }
@@ -136,6 +141,8 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 .climb-scene img { display: block; width: 100%; height: 100%; }
 .climb-live { position: absolute; inset: 0; width: 100%; height: 100%; }
 .climb-live .walker { cursor: pointer; }
+.climb-cast { position: absolute; inset: 0; pointer-events: none; }
+.climb-cast canvas { position: absolute; left: 0; top: 0; max-width: none; will-change: transform; }
 @media (min-width: 701px) { .climb-scene { aspect-ratio: 2400 / 1300; } }
 @media (min-width: 1200px) {
   .climb-copy { position: absolute; z-index: 2; inset: 0 0 auto; padding-block: clamp(32px, 5vw, 112px) 0; pointer-events: none; }
@@ -197,10 +204,19 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 .years .cap h3 { font-size: 1.1875rem; } .years .cap p { color: var(--muted); }
 /* The photo nobody has taken yet: the pair stand at one side, and the rest of the frame is free. */
 .next-photo { display: flex; align-items: end; gap: var(--s2); width: calc(var(--photo-h) * 2.2); height: var(--photo-h); padding: 0 var(--s5); border: 2px dashed var(--edge); overflow: hidden; }
-.next-photo img { height: 78%; width: auto; }
-.next-photo button { display: block; height: 78%; padding: 0; border: 0; border-radius: var(--r-control); background: none; cursor: pointer; }
-.next-photo button img { height: 100%; }
-@media (max-width: 700px) { .next-photo { width: 80vw; padding: 0 var(--s3); } .next-photo img, .next-photo button { height: 70%; } .next-photo button img { height: 100%; } }
+.next-photo .cameo { height: 92%; width: auto; }
+@media (max-width: 700px) { .next-photo { width: 80vw; padding: 0 var(--s3); } .next-photo .cameo { height: auto; width: 100%; } }
+/* Bing and Beti on their own, away from the scenes. cameo.js lays the living ones over the still. */
+.cameo { position: relative; width: 100%; max-width: 480px; }
+.cameo > img { display: block; width: 100%; height: auto; }
+.next-photo .cameo > img { width: auto; height: 100%; max-width: none; }
+@media (max-width: 700px) { .next-photo .cameo > img { width: 100%; height: auto; } }
+.cameo.on > img { visibility: hidden; }
+.cameo-live { position: absolute; inset: 0; }
+.cameo-live canvas { position: absolute; max-width: none; }
+.cameo-flash { display: none; }
+.next-photo .cameo-flash { display: block; position: absolute; inset: -20% -120% -20% -20%; background: var(--ink); opacity: 0; pointer-events: none; }
+.cameo > .motion { right: 0; bottom: 0; }
 .reel.dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
 
 /* ---- what else the guild does */
@@ -219,9 +235,10 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 .lake { position: relative; overflow: hidden; max-width: 2400px; margin-inline: auto; margin-top: var(--s7); }
 .lake picture, .lake > picture img { display: block; width: 100%; }
 /* lake.js lays the longship over the picture, in the drawing's own units, and rocks it. Only Bing and Beti take a tap. */
+.lake-pic { position: relative; overflow: hidden; }
 .lake-live { position: absolute; visibility: hidden; pointer-events: none; }
 .lake-live.on { visibility: visible; }
-.lake-live > *, .lake-live .hull, .lake-live .hull > img { position: absolute; max-width: none; }
+.lake-live > *, .lake-live .hull, .lake-live .hull > * { position: absolute; max-width: none; }
 .lake-live .hull, .lake-live .hull > img { inset: 0; width: 100%; height: 100%; }
 .lake-live .poke { pointer-events: auto; }
 /* Past the picture's full width its sides fade into the page, like the camp, so no hard edge shows. The fade is on
@@ -233,10 +250,10 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 }
 /* On a phone the lake is a strip, so the WoW sections above it stay the bigger part of the page. */
 @media (max-width: 700px) {
-  .lake > picture img { height: 250px; object-fit: cover; object-position: 50% 58%; }
+  .lake picture img { height: 250px; object-fit: cover; object-position: 50% 58%; }
   .lake > .motion { top: calc(250px - var(--tap) - var(--s4)); bottom: auto; }   /* on the picture, not beside the copy below it */
 }
-.lake-copy { padding-block: var(--s6); }
+.lake-copy { position: relative; z-index: 2; padding-block: var(--s6); }
 .lake-copy .inner { display: grid; gap: var(--s4); max-width: 34rem; }
 .lake-copy .inner > * { margin: 0; }
 @media (min-width: 1024px) {
@@ -270,9 +287,8 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 
 /* ---- closing invitation */
 .closer .wrap { display: grid; gap: var(--s6) var(--s8); align-items: center; }
-.closer img { width: clamp(150px, 22vw, 250px); }
-@media (max-width: 799px) { .closer img { display: none; } }
-@media (min-width: 800px) { .closer .wrap { grid-template-columns: minmax(0, 1fr) auto; } }
+.closer .cameo { margin-inline: auto; }
+@media (min-width: 800px) { .closer .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, clamp(300px, 38vw, 480px)); } }
 .closer .btn { justify-self: start; }
 @media (max-width: 520px) { .closer .btn, .seat .btn, .hero-copy .actions .btn { width: 100%; } }
 
@@ -330,7 +346,10 @@ html[data-season="winter"] .season-deco::after { background: url("/assets/brand/
 .pairs > div:last-child { border-bottom: 1px solid var(--line); }
 .pairs dt { font-weight: 700; font-size: 1.1875rem; } .pairs dd { margin: 0; color: var(--muted); }
 @media (max-width: 520px) { .page .steps .btn { width: 100%; } }
+/* On a wide screen the pair stand beside the first steps, in the space the reading column leaves free. */
+.page > .cameo { max-width: 320px; margin: 0 0 var(--s5); }
+@media (min-width: 1200px) { #main.page:has(> .cameo) { position: relative; } .page > .cameo { position: absolute; left: calc(100% - 96px); top: var(--s7); width: min(calc((100vw - 100%) / 2 + 32px), 480px); max-width: none; margin: 0; } }
 .lost { display: grid; gap: var(--s5); justify-items: start; }
-.lost img { width: 120px; }
-@media (prefers-reduced-motion: no-preference) { .lost img { animation: oof var(--t-reveal) cubic-bezier(.3, 1.6, .5, 1) 150ms both; transform-origin: 50% 100%; } }
+.lost .cameo { max-width: 280px; }
+@media (prefers-reduced-motion: no-preference) { .lost .cameo { animation: oof var(--t-reveal) cubic-bezier(.3, 1.6, .5, 1) 150ms both; transform-origin: 50% 100%; } }
 @keyframes oof { from { opacity: 0; transform: translateY(-28px) rotate(-10deg); } 55% { opacity: 1; transform: translateY(0) scale(1.08, .9); } to { transform: none; } }

@@ -17,7 +17,7 @@
   .vh-open .lake { display: contents; }
   .vh-open .lake-copy { order: 1; padding-block: var(--s7) 0; }
   .vh-get { order: 2; padding-bottom: var(--s6); }
-  .vh-open picture { order: 3; }
+  .vh-open .lake-pic { order: 3; }
 }
 
 /* ---- the four steps: a numbered checklist. State is a word (To do, Next, Done); the next step's number carries the
