@@ -1,8 +1,8 @@
 // The climb: raid progress as a walk up the mountain. The boss list under the picture is the source. One torch per boss stands on
 // the trail, lit when the boss is down, and Bing and Beti walk from camp to where the raid is now. The first time, when the picture
 // comes into view, the torches light and the number counts up as they pass. After a rest they set out from camp again, and from then
-// on the torches stay lit and the number stays put, so the picture never says less than the list. It all stops when you pause the
-// scenes or scroll away. The two are the puppets from mascots.js, over the drawing; until those load, or without WebGL, they are the
+// on the torches stay lit and the number stays put, so the picture never says less than the list. It all stops when you
+// scroll away. The two are the puppets from mascots.js, over the drawing; until those load, or without WebGL, they are the
 // still cut-outs. If GSAP never loads, everything is simply in place. The stops come from tools/climb-scene.mjs (climb-points.json), in the drawing's own units.
 (function () {
   var box = document.querySelector('[data-climb]'), rows = Array.prototype.slice.call(document.querySelectorAll('#bosses li'));
@@ -22,7 +22,7 @@
     down = rows.map(function (r) { return r.getAttribute('data-state') === 'Down'; }); last = down.lastIndexOf(true); total = down.filter(Boolean).length;
   }
   read();
-  var small = window.matchMedia('(max-width: 700px)'), played = false, now = null, root = document.documentElement;
+  var small = window.matchMedia('(max-width: 700px)'), played = false, now = null;
 
   function el(name, attrs, parent) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
   // Parts are moved by their transform attribute, about their own foot, so nothing depends on how a browser measures a nested group.
@@ -272,11 +272,9 @@
     if (played) queue();
   }
 
-  // Paused, or off screen: they stop where they are. A pause in the middle of the first walk still shows the real number.
-  function paused() { return root.classList.contains('still'); }
+  // Off screen they stop where they are.
   function sync() {
-    var r = paused() || box.classList.contains('away');
-    if (paused()) now.tell();
+    var r = box.classList.contains('away');
     [now.tl, now.rest].forEach(function (t) { if (t) t.paused(r); });
   }
 
@@ -309,12 +307,11 @@
     }, { rootMargin: '80% 0px' });
     near.observe(box);
   }
-  [root, box].forEach(function (e) { new MutationObserver(sync).observe(e, { attributes: true, attributeFilter: ['class'] }); });
+  new MutationObserver(sync).observe(box, { attributes: true, attributeFilter: ['class'] });
   // It plays the first time most of the picture is on screen. A reader who lands past it finds it already done.
   var io = new IntersectionObserver(function (es) {
     if (!es[0].isIntersecting || document.hidden || played) return;
     played = true; io.disconnect();
-    if (paused()) { now.queue(); return; }
     try { now.play(); } catch (e) { now.settle(); }
   }, { threshold: 0.45 });
   io.observe(box);

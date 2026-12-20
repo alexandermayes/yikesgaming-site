@@ -61,7 +61,7 @@ A line that has to break a rule says why on the same line (`/* design-ok: the fi
     needs focus open in a bottom sheet (`dialog.sheet`). Nothing important sits under a sticky bar.
 12. **Motion.** 120ms for controls, 200ms for sheets and selection, 320ms for one reveal at most. In HQ and the raid
     tool nothing loops. On the website Bing and Beti do: the scenes and their small drawings may play a story and answer
-    a click, at most one on a page that gives instructions, and each one has a pause button. Everything
+    a click, at most one on a page that gives instructions. They have no play or pause button. Everything
     else is static with reduced motion. Every page reads and works if the motion scripts never load.
 13. **Feedback.** A copy button says what was copied. An error says what failed and what to do next. Never say
     something was posted when it was only copied.
@@ -207,7 +207,7 @@ the picture can never disagree with the words. The pair walk up the trail, a tor
 the number in the title counts with them. When they arrive Beti cheers, Bing gets his breath back and they talk about the next
 boss. Then they set out from camp again, and keep doing so. On those
 later walks the torches stay lit and the number stays put: a loop never makes the page say less than the logs do. A torch
-just jumps as they pass. While the scenes are paused they stand where they are.
+just jumps as they pass. Off screen they stand where they are.
 
 ## Bing and Beti in motion
 
@@ -225,7 +225,8 @@ sure of herself, uses her whole body and likes winding him up. They like each ot
 - Both are always drawn at one scale. Bing is just over two heads tall, Beti a bit under three, and her horns reach his hairline.
 - Heads, hands and fur come from the approved master. Anything drawn new uses its tones and about 13 units of ink. Never edit the master.
 - An arm is one bent shape with no joint to see. It stretches a little when it's quick and is always the same length at rest.
-- The head is solid and the body bends along a spine. Never slant or squash the picture. To go down, bend the knees. To change a pose,
+- The head is a stack of solid pieces that slide over each other when it turns. None of them bends. The body bends along a spine. Never slant
+  or squash the picture. To go down, bend the knees. To change a pose,
   move the hips, never lengthen the legs.
 - What they hold sits across the palm with the fingers over it.
 - The head turns to a three-quarter view on each side. A side or back view needs a new drawing.
@@ -260,13 +261,12 @@ GSAP 3 core only, from jsDelivr with an integrity hash (`src/partials/gsap.html`
 - Going between pages: the header stays put and the page under it fades over, the new one rising 12px (CSS view
   transitions, `--t-sheet` out, `--t-reveal` in). Browsers without them just load the page.
 - The 404 picture drops in once.
-- `BYSite.ambient(scene)` adds the pause button to a scene that keeps moving. One press stops every scene on the page and
-  is remembered for the visit. A scene off screen or in a background tab stops by itself.
+- `BYSite.ambient(scene)` rests a scene while it's off screen. A background tab stops by itself. There's no play or pause button
+  (Zev's call, December 20, 2026).
 - Controls use CSS transitions at `--t-control`. The sheet uses `--t-sheet`.
 - The scenes play for everyone, also when the browser asks for reduced motion (Zev's call, December 19, 2026). Many people
   turn animations off in Windows for speed, and browsers report that the same way. Those visitors get no reveals, smooth
-  scrolling or page fades, and pausing the scenes is remembered for good instead of for the visit. So the pause button has
-  to stay on every scene that moves.
+  scrolling or page fades. Since nothing can stop a scene, keep it calm: no flashing, and a rest between acts.
 - `window.BYSite.motionOK` is the one place that answers "may this page animate".
 
 ## Seasonal theming

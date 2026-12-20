@@ -11,7 +11,7 @@
 //   A face changes brows first, then lids, then mouth, then the head.
 // Positions are in the master drawing's units (1080 square), the same as tools/puppets.mjs and tools/limbs.mjs.
 (function () {
-  var puppet = window.BYPuppet, gsap = window.gsap, root = document.documentElement;
+  var puppet = window.BYPuppet, gsap = window.gsap;
   if (!puppet) return;
   function sm(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
   function near(x, y, cx, cy, rx, ry) { var a = (x - cx) / rx, b = (y - cy) / ry; return Math.exp(-a * a - b * b); }
@@ -27,24 +27,24 @@
     return l;
   }
 
-  // Where each body bends. hip: the point the trunk leans about. neck: the point the head turns about. face: the middle of the dome the
-  // features slide over when the head turns. eyes: middle, tilt, half width, arch above and below (tools/puppets.mjs draws the same).
+  // Where each body bends. hip: the point the trunk leans about. neck: the point the head turns about. face: the middle of the ball the
+  // features sit on, across and down. out: how far out on it each piece sits (see place). chin: where a dropping jaw starts and ends. eyes: middle, tilt, half width, arch above and below.
   // leg: each hip and ankle. shin: how long a leg is, how far down it the knee is, half a step. over: the foot goes over the leg's ink (fur runs into it).
   // brow: what brow: 1 does to the two brows, in degrees. home: where the eyes rest. arm: the two shoulders, how long an arm is, how far down it the elbow is, and how big a hand.
   var BODY = {
-    bing: { hip: [300, 700], neck: [300, 505], belly: [300, 610], face: [252, 352, 135, 150], mid: 300, seat: 742, pace: 2.5, deep: 0.8,
-      eyes: [[222.5, 351, -3, 22, 13, 6.5], [290.5, 341, -18, 22, 13, 7]], pupils: [[233, 349.5], [300.5, 337.5]], centre: [-10.5, -10], reach: [11, 4.5], home: [0.75, 0],
+    bing: { hip: [300, 700], neck: [300, 505], belly: [300, 610], face: [284, 352], out: { skull: 0, ear: -24, face: 112, hair: 52, eye: 126, brow: 128, mouth: 138, nose: 158 }, axis: 294, chin: [372, 474], seat: 742, pace: 2.5, deep: 0.8,
+      eyes: [[222.5, 351, -3, 22, 13, 6.5], [290.5, 341, -18, 22, 13, 7]], gaze: [[0.5, -1], [0, -2.5]], reach: [11, 4], home: [0.75, 0],
       brows: [[226, 306], [290, 298]], brow: [-15, 15], mouth: [257, 402, -6], lift: 11, arm: [[204, 496], [430, 498], 200, 0.47, 1.2],
       leg: [[[226, 706], [150, 816]], [[388, 708], [438, 824]]], shin: [178, 0.55, 84], over: true },
-    beti: { hip: [682, 705], neck: [686, 560], belly: [680, 660], face: [694, 380, 140, 130], mid: 676, seat: 756, pace: 3.5, deep: 1.35,
-      eyes: [[644.5, 353, 0, 26, 15, 15.5], [742.5, 350, 0, 26, 15, 15.5]], pupils: [[646.7, 354], [740.3, 352.7]], centre: [-2, 2], reach: [9, 6], home: [0, 0],
+    beti: { hip: [682, 705], neck: [686, 560], belly: [680, 660], face: [692, 372], out: { skull: 0, face: 112, horn: 92, eye: 126, brow: 128, mouth: 138, nose: 156 }, axis: 692, chin: [392, 458], seat: 756, pace: 3.5, deep: 1.35,
+      eyes: [[644.5, 353, 3, 25, 16, 15.5], [742.5, 350, -3, 25, 16, 15.5]], gaze: [[1, 1.5], [-1, 2]], reach: [9, 6], home: [0, 0],
       brows: [[652, 334], [738, 333]], brow: [-24, 24], mouth: [694, 400, 0], lift: 9, arm: [[514, 478], [858, 478], 250, 0.47, 1.45],
       leg: [[[540, 704], [526, 818]], [[806, 704], [766, 822]]], shin: [138, 0.56, 58], over: false }
   };
   // The faces. A face is the whole attitude, so most carry a turn of the head as well; look: where the eyes go.
   // lid: 1 shut, below 0 wide. happy: shut eyes curve up, not down. low: the lower lid pushed up by a cheek. pup: pupil size. brow: turns both
   // brows, raise lifts them, pinch draws them together. Ending in L or R: that side only, as we see it. mouth: which drawing, then curl bends
-  // its corners up, skew lifts our right side, wide and jaw stretch it. long: the whole head stretches (above 0) or bunches up.
+  // its corners up, skew lifts our right side, wide and jaw stretch it. long: the neck stretches up (above 0) or sinks in. tight: shut eyes are screwed up.
   var FACES = {
     bing: {
       worry: { mouth: 'grimace', brow: 0.1, lid: 0.06 },
@@ -53,7 +53,7 @@
       deadpan: { mouth: 'flat', brow: -0.5, raise: -0.3, lid: 0.5, look: [0.1, 0], open: 0.6 },
       shock: { mouth: 'gasp', brow: 1, raise: 1.5, lid: -1, pup: 0.72, long: 0.7, hy: -0.3 },
       panic: { mouth: 'yell', brow: 1.2, raise: 1.3, lid: -1.1, pup: 0.6, long: 0.9, jaw: 0.3, tilt: 5, look: [0.2, 0], sweat: 1 },
-      wince: { mouth: 'grimace', brow: -0.9, raise: -0.5, pinch: 0.8, lid: 1, low: 0.6, long: -0.9, tilt: 6, hx: 0.6, wide: 0.12 },
+      wince: { mouth: 'grimace', brow: -0.9, raise: -0.2, pinch: 0.8, lid: 1, tight: 1, long: -0.9, tilt: 6, hx: 0.6, wide: 0.12 },
       blow: { mouth: 'blow', brow: -0.3, raise: 0.3, lid: 0.45 },
       relieved: { mouth: 'ah', brow: 0.9, raise: 0.9, lid: 0.85, hy: -0.5, tilt: 4, sweat: 1, curl: 0.5, open: 0.8 },
       happy: { mouth: 'smile', brow: 0.3, raise: 0.9, lid: 0.12, happy: 0.5, low: 0.5, tilt: 3 },
@@ -71,7 +71,7 @@
       warcry: { mouth: 'ha', brow: -0.3, raise: -0.2, pinch: 0.7, lid: -0.4, pup: 0.8, jaw: 0.3, hy: -0.4, long: 0.6, curl: -0.2, wide: -0.1 },
       grin: { mouth: 'grin', brow: 0.6, raise: 0.5, low: 0.35, tilt: -3 },
       smirk: { mouth: 'smirk', brow: 0.15, raise: 0.1, raiseR: 0.9, lid: 0.28, tilt: 4 },
-      wink: { mouth: 'grin', brow: 0.5, raiseL: -0.5, raiseR: 1.1, lidL: 1, happy: 1, low: 0.3, tilt: -7, hx: 0.3, skew: 0.5 },
+      wink: { mouth: 'grin', brow: 0.5, raiseL: 0.1, raiseR: 1.1, lidL: 1, happy: 1, low: 0.3, tilt: -7, hx: 0.3, skew: 0.5 },
       scheming: { mouth: 'grin', brow: -0.25, pinch: 0.4, lid: 0.42, low: 0.4, look: [-1, 0], hx: 0.5, hy: 0.6, tilt: 4, open: 0.75 },
       wow: { mouth: 'o', brow: 1.1, raise: 1.4, lid: -0.8, pup: 0.85, long: 0.6 },
       laugh: { mouth: 'ha', brow: 1.1, raise: 0.9, lid: 1, happy: 1, low: 0.3, jaw: 0.16, hy: -0.6, tilt: -4, wide: -0.07 },
@@ -89,23 +89,56 @@
   // w half the width. u, l: how far the upper and lower lip are from the line between the corners (l = -u is a shut mouth). cl, cr: each
   // corner up. e, r: how square, how round at the corners. bn: the whole thing arched. wv: a wobble. t, b: upper and lower teeth, as a part
   // of the opening; c: teeth shut. ln: the lines between teeth. g: tongue, o: tongue out. f: fangs, th: one tooth over the lip.
-  // d: creases at the corners, n: the crease under it, k: lips pushed out.
-  var SHUT = { w: 30, u: 0, l: 0, cl: 0, cr: 0, e: 2.2, r: 1, bn: 0, wv: 0, t: 0, b: 0, c: 0, ln: 0, g: 0, o: 0, f: 0, th: 0, d: 0, n: 0, k: 0 };
+  // d: creases at the corners, n: the crease under it, k: lips pushed out. own: the master's own drawing of it, once it gets there.
+  var SHUT = { w: 30, u: 0, l: 0, cl: 0, cr: 0, e: 2.2, r: 1, bn: 0, wv: 0, t: 0, b: 0, c: 0, ln: 0, g: 0, o: 0, f: 0, th: 0, d: 0, n: 0, k: 0, own: 0 };
   var MOUTHS = {
     bing: {
-      grimace: { w: 41, u: 19, l: 16, e: 3.4, r: 0.5, bn: 13, t: 1, c: 1, ln: 1, n: 1 }, smile: { w: 39, cl: 10, cr: 13, u: -6, l: 37, e: 2.6, r: 0.75, t: 1, c: 1, ln: 1, d: 1 },
-      gasp: { w: 21, u: 22, l: 31, e: 2.2, r: 0.5, t: 0.3, g: 0.34 }, blow: { w: 12, u: 11, l: 12, e: 2, r: 0.5, k: 1 }, flat: { w: 34, wv: 5, cr: 3 },
-      frown: { w: 33, cl: -11, cr: -10, u: 17, l: -17, n: 1 }, yell: { w: 42, u: 26, l: 46, e: 3, r: 0.5, t: 0.24, b: 0.14, g: 0.36, ln: 1 }, smirk: { w: 32, cl: -5, cr: 13, u: -8, l: 8, d: 0.6 },
-      ah: { w: 30, cl: 9, cr: 10, u: 5, l: 33, e: 3, r: 0.55, t: 0.3, g: 0.42 }, fv: { w: 26, cl: 8, cr: 8, u: 3, l: 17, e: 3, r: 0.55, t: 1, ln: 1, n: 1 },
-      ha: { w: 45, cl: 15, cr: 18, u: -8, l: 55, e: 2.4, r: 0.72, t: 0.3, ln: 1, g: 0.46, d: 1 }, pout: { w: 19, cl: -4, cr: -4, u: 8, l: -8, n: 1, d: 0.5 }, chew: { w: 33, u: 4, l: 10, cl: 2, cr: -2, e: 3, r: 0.5, t: 1, c: 1, ln: 1, wv: 2 }
+      grimace: { w: 36, u: 15, l: 13, e: 3.4, r: 0.5, bn: 14, t: 1, c: 1, ln: 1, f: 1, n: 1, own: 1 }, smile: { w: 37, cl: 10, cr: 13, u: -6, l: 33, e: 2.6, r: 0.75, t: 1, c: 1, ln: 1, f: 1, d: 1 },
+      gasp: { w: 20, u: 16, l: 32, e: 2.2, r: 0.5, t: 0.22, g: 0.34 }, blow: { w: 12, u: 11, l: 12, e: 2, r: 0.5, k: 1 }, flat: { w: 34, wv: 5, cr: 3 },
+      frown: { w: 33, cl: -11, cr: -10, u: 17, l: -17, n: 1 }, yell: { w: 37, u: 17, l: 46, e: 3, r: 0.5, t: 0.2, b: 0.14, g: 0.36, ln: 1, f: 0.9 }, smirk: { w: 32, cl: -5, cr: 13, u: -8, l: 8, d: 0.6 },
+      ah: { w: 29, cl: 9, cr: 10, u: 5, l: 32, e: 3, r: 0.55, t: 0.26, g: 0.42, f: 0.7 }, fv: { w: 26, cl: 8, cr: 8, u: 3, l: 17, e: 3, r: 0.55, t: 1, ln: 1, f: 0.8, n: 1 },
+      ha: { w: 40, cl: 14, cr: 17, u: -8, l: 50, e: 2.4, r: 0.72, t: 0.26, ln: 1, g: 0.46, f: 0.9, d: 1 }, pout: { w: 19, cl: -4, cr: -4, u: 8, l: -8, n: 1, d: 0.5 }, chew: { w: 33, u: 4, l: 10, cl: 2, cr: -2, e: 3, r: 0.5, t: 1, c: 1, ln: 1, wv: 2 }
     },
     beti: {
-      roar: { w: 30, cl: 15, cr: 15, u: 3, l: 45, e: 2.5, r: 0.62, t: 0.24, b: 0.2, f: 1, ln: 0.6 }, grin: { w: 35, cl: 14, cr: 15, u: -7, l: 35, e: 2.5, r: 0.72, t: 1, c: 1, ln: 1, d: 1 },
+      roar: { w: 26, cl: 9, cr: 9, u: 4, l: 37, e: 2.5, r: 0.6, t: 0.24, b: 0.18, f: 1, ln: 0.8, own: 1 }, grin: { w: 33, cl: 13, cr: 15, u: -7, l: 31, e: 2.5, r: 0.72, t: 1, c: 1, ln: 1, f: 1, d: 1 },
       o: { w: 18, u: 19, l: 21, e: 2.2, r: 0.5, t: 0.22 }, smirk: { w: 32, cl: -2, cr: 12, u: -7, l: 7, th: 1 }, frown: { w: 31, cl: -12, cr: -11, u: 18, l: -18, n: 1 }, flat: { w: 28, u: 3, l: -3, th: 0.8 },
-      ah: { w: 25, cl: 10, cr: 10, u: 4, l: 30, e: 3, r: 0.55, t: 0.26, f: 0.6, g: 0.42 }, fv: { w: 23, cl: 7, cr: 7, u: 3, l: 16, e: 3, r: 0.55, t: 1, ln: 1, n: 1 },
-      ha: { w: 42, cl: 17, cr: 18, u: -8, l: 52, e: 2.4, r: 0.7, t: 0.26, f: 1, g: 0.46, d: 1 }, tongue: { w: 35, cl: 8, cr: 12, u: -10, l: 10, o: 1, d: 1 }, pout: { w: 17, cl: -4, cr: -4, u: 8, l: -8, n: 1, d: 0.5 }
+      ah: { w: 25, cl: 10, cr: 10, u: 4, l: 30, e: 3, r: 0.55, t: 0.26, f: 0.6, g: 0.42 }, fv: { w: 23, cl: 7, cr: 7, u: 3, l: 16, e: 3, r: 0.55, t: 1, ln: 1, f: 0.8, n: 1 },
+      ha: { w: 35, cl: 14, cr: 15, u: -8, l: 47, e: 2.4, r: 0.7, t: 0.22, ln: 1, f: 1, g: 0.46, d: 1 }, tongue: { w: 32, cl: 8, cr: 12, u: -10, l: 10, o: 1, d: 1 }, pout: { w: 17, cl: -4, cr: -4, u: 8, l: -8, n: 1, d: 0.5 }
     }
   };
+  // An eye, painted fresh like the mouths, so a lid is a lid: it comes down over the eye, it doesn't squash it. e: half width, arch above, arch
+  // below. s.shut: 0 open, 1 closed. wide: opened past how it's drawn. low: the cheek pushing up from below. happy: shut, it curves up.
+  // tight: screwed shut. px, py, pup: where the pupil is and how big. out: which end has the lashes.
+  function paintEye(x, big, e, s, out) {
+    var INK = '#050505', n = 18, i, w = e[0] * (1 + 0.05 * s.wide), T = e[1] * (1 + 0.42 * s.wide), D = e[2] * (1 + 0.3 * s.wide) * (1 - 0.7 * s.low), top = [], lid = [], bot = [], L = s.shut, closed = L > 0.78;
+    for (i = 0; i <= n; i++) { var u = -Math.cos(Math.PI * i / n), m = Math.pow(1 - u * u, 0.85), end = D * m * 0.8; end += (-T * 0.62 * m - end) * s.happy; top.push([u * w, -T * m]); bot.push([u * w, D * m]); lid.push([u * w, -T * m + (end + T * m) * L]); }
+    function go(p, back) { for (var i = 0; i < p.length; i++) { var q = p[back ? p.length - 1 - i : i]; x.lineTo(q[0], q[1]); } }
+    function stroke(p, a, b, thick, lean) {   // a line that swells in the middle and comes to a point at both ends, like a pen's
+      var up = [], down = [], k; for (k = 0; k <= n; k++) { var f = k / n, j = a + (b - a) * f, g = Math.floor(Math.min(n - 1, j)), r = j - g, q = [p[g][0] + (p[g + 1][0] - p[g][0]) * r, p[g][1] + (p[g + 1][1] - p[g][1]) * r], h = thick * (0.3 + 0.7 * Math.pow(Math.sin(Math.PI * Math.pow(f, lean)), 0.7)); up.push([q[0], q[1] - h * 0.62]); down.push([q[0], q[1] + h * 0.38]); }
+      x.beginPath(); go(up); go(down, true); x.closePath(); x.fillStyle = INK; x.fill();
+    }
+    x.lineJoin = x.lineCap = 'round';
+    var skin = big ? '#A66B36' : '#B5A492', line = closed ? 8 : big ? 7.5 : 8;
+    if (L > 0.04 && !closed) { x.beginPath(); go(top); go(bot, true); x.closePath(); x.fillStyle = skin; x.fill(); }
+    if (!closed) {
+      x.save(); x.beginPath(); go(lid); go(bot, true); x.closePath(); x.fillStyle = '#fff'; x.fill(); x.clip();
+      if (big) { x.beginPath(); go(bot.map(function (q) { return [q[0], q[1] * 0.35]; })); x.lineTo(w, 40); x.lineTo(-w, 40); x.fillStyle = '#C0C1C4'; x.fill(); }
+      var r = (big ? 9.2 : 10) * s.pup; x.beginPath(); x.ellipse(s.px, s.py, r, r * 0.96, 0, 0, 7); x.fillStyle = INK; x.fill();
+      x.beginPath(); if (big) x.ellipse(s.px + 2 * s.pup, s.py - 1, 4.6 * Math.max(0.75, s.pup), 3.8 * Math.max(0.75, s.pup), 0, 0, 7); else x.ellipse(s.px + 4.4 * s.pup, s.py - 4.6 * s.pup, 4.4, 4.4, 0, 0, 7); x.fillStyle = '#fff'; x.fill();
+      x.restore();
+      if (L > 0.28) { x.globalAlpha = Math.min(1, (L - 0.28) * 5); stroke(top, 2, n - 2, 3, 1); x.globalAlpha = 1; }   // the fold above a lowered lid
+      if (s.low > 0.3) stroke(bot, 3, n - 3, 3.4 * Math.min(1, s.low * 1.6), 1);
+    }
+    if (closed && s.tight > 0.5) {   // > <
+      x.beginPath(); x.moveTo(out * w * 0.8, -9); x.lineTo(-out * w * 0.62, 1); x.lineTo(out * w * 0.8, 10); x.lineWidth = 7.5; x.strokeStyle = INK; x.stroke(); return;
+    }
+    var a = big && out < 0 ? 0 : 0, b = big && closed && out < 0 ? n - 4 : n;   // Bing's eyes run in under his nose, so a shut one stops short of it
+    stroke(lid, a, b, line, out > 0 ? 0.8 : 1.25);
+    if (!big) [[0.5, 9, -52], [0.76, 13, -34], [0.97, 15, -14]].forEach(function (f) {   // lashes, at the outer end: they go where the lid goes
+      var j = out > 0 ? Math.acos(-f[0]) / Math.PI * n : n - Math.acos(-f[0]) / Math.PI * n, g = Math.max(0, Math.min(n - 1, Math.floor(j))), q = lid[g], z = lid[g + 1], X = q[0] + (z[0] - q[0]) * (j - g), Y = q[1] + (z[1] - q[1]) * (j - g), an = (f[2] + (closed && !s.happy ? 62 : L * 26)) * Math.PI / 180, c = Math.cos(an) * out, d = Math.sin(an);
+      x.beginPath(); x.moveTo(X - d * 2.8 * out, Y + Math.abs(c) * 2.8); x.quadraticCurveTo(X + c * f[1] * 0.6, Y + d * f[1] * 0.35 + 1, X + c * f[1], Y + d * f[1]); x.quadraticCurveTo(X + c * f[1] * 0.35, Y + d * f[1] * 0.55 - 2, X + d * 2.8 * out, Y - Math.abs(c) * 2.8); x.closePath(); x.fillStyle = INK; x.fill();
+    });
+  }
   function paintMouth(x, who, m) {
     var big = who === 'bing', INK = '#050505', inside = big ? '#7E2320' : '#353E4B', W = big ? 7 : 6.2, n = 22, up = [], low = [], i, open = Math.max(0, m.u + m.l);
     function lip(s, d) { var f = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(s), m.e)), m.r); return -(m.cl + (m.cr - m.cl) * (s + 1) / 2) + d * f - m.bn * (1 - s * s) * 0.5 + m.bn * 0.2 + m.wv * Math.sin(s * 4.4 - 0.5); }
@@ -117,19 +150,30 @@
     function tooth(s, wide, long, from) { var X = s * m.w, y = at(from, s); x.beginPath(); x.moveTo(X - wide, y - 3); x.lineTo(X + wide * 0.25, y + long); x.lineTo(X + wide, y - 3); }
     x.lineJoin = x.lineCap = 'round';
     if (m.o > 0.02) { var ty = at(low, 0.05), tw = 15 * Math.min(1, m.o * 1.5); x.beginPath(); x.moveTo(-tw, ty + 2); x.lineTo(-tw, ty + 20 * m.o); x.bezierCurveTo(-tw, ty + 40 * m.o, tw + 4, ty + 40 * m.o, tw + 4, ty + 18 * m.o); x.lineTo(tw + 4, ty + 2); line(W * 2 + 1); x.fillStyle = '#D4574B'; x.fill(); x.beginPath(); x.moveTo(2, ty + 3); x.lineTo(2, ty + 19 * m.o); line(4); }
-    if (m.k > 0.02) { shape(); line((W + 12 * m.k) * 2); shape(); line((W + 12 * m.k) * 2 - 13, '#AB6C39'); shape(); line(7); } else { shape(); line(open < 4 ? 9.5 : W * 2); }
+    if (m.k > 0.5) {   // pushed out to blow: two lips round a small hole
+      var K = (m.k - 0.5) * 2; x.save(); x.scale(0.75 + K * 0.25, 0.75 + K * 0.25);
+      x.beginPath(); x.moveTo(-17, 1); x.bezierCurveTo(-17, -12, -7, -17, 0, -11); x.bezierCurveTo(7, -17, 17, -12, 17, 1); x.bezierCurveTo(16, 13, 8, 18, 0, 17); x.bezierCurveTo(-8, 18, -16, 13, -17, 1); x.closePath(); line(12); x.fillStyle = '#D99A5B'; x.fill();
+      x.beginPath(); x.moveTo(-17, 1); x.quadraticCurveTo(0, 6, 17, 1); x.bezierCurveTo(16, 13, 8, 18, 0, 17); x.bezierCurveTo(-8, 18, -16, 13, -17, 1); x.fillStyle = '#A9682F'; x.fill();
+      x.beginPath(); x.ellipse(0, 2, 8.5, 8, 0, 0, 7); x.fillStyle = INK; x.fill(); x.restore(); return;
+    }
+    shape(); line(open < 4 ? 9.5 : W * 2);
     if (open > 2) {
-      shape(); x.fillStyle = m.k > 0.5 ? INK : inside; x.fill(); x.save(); shape(); x.clip();
+      shape(); x.fillStyle = inside; x.fill(); x.save(); shape(); x.clip();
       if (m.g > 0.02) { var gy = at(low, 0); x.beginPath(); x.ellipse(0, gy + open * 0.1, m.w * 0.5, open * m.g, 0, 0, 7); x.fillStyle = '#D4574B'; x.fill(); }
       var T = open * m.t, B = open * m.b;
       if (m.b > 0.02) { x.beginPath(); for (i = 0; i <= n; i++) x.lineTo(low[i][0], low[i][1] - B * (1 - 0.3 * low[i][2] * low[i][2])); x.lineTo(m.w + 9, 90); x.lineTo(-m.w - 9, 90); x.fillStyle = '#fff'; x.fill(); }
       if (m.t > 0.02) { x.beginPath(); x.moveTo(m.w + 9, -90); x.lineTo(-m.w - 9, -90); for (i = 0; i <= n; i++) x.lineTo(up[i][0], m.t > 0.97 ? 90 : up[i][1] + T * (1 - 0.15 * up[i][2] * up[i][2]) + 1); x.fillStyle = '#fff'; x.fill(); }
       if (m.c > 0.02) { x.save(); x.globalAlpha = Math.min(1, m.c); x.beginPath(); for (i = 0; i <= n; i++) x.lineTo(low[i][0], low[i][1] - open * 0.3 * Math.max(0.35, 1 - low[i][2] * low[i][2])); x.lineTo(m.w + 9, 90); x.lineTo(-m.w - 9, 90); x.fillStyle = '#C0C1C4'; x.fill(); x.restore(); x.beginPath(); for (i = 0; i <= n; i++) x.lineTo(up[i][0], (up[i][1] + low[i][1]) / 2 + 1); line(3.6 * Math.min(1, m.c)); }
-      if (m.ln > 0.02) [-0.6, -0.2, 0.2, 0.6].forEach(function (s) { if (m.t > 0.02) { var y = at(up, s); x.beginPath(); x.moveTo(s * m.w, y - 4); x.lineTo(s * m.w * (m.c > 0.5 ? 1.04 : 1), m.c > 0.5 || m.t > 0.97 ? at(low, s) + 4 : y + T - 1); line(3.6 * Math.min(1, m.ln)); } if (m.b > 0.02) { var z = at(low, s); x.beginPath(); x.moveTo(s * m.w, z + 4); x.lineTo(s * m.w, z - B + 1); line(3.2 * Math.min(1, m.ln)); } });
-      if (m.f > 0.02) [-0.6, 0.6].forEach(function (s) { tooth(s, 7, T + (7 + open * 0.14) * m.f, up); x.fillStyle = '#fff'; x.fill(); });
+      // Their teeth are never a neat row: a couple of plain ones in front, then a fang each side, and the lines lean.
+      if (m.ln > 0.02) {
+        var lw = 3.4 * Math.min(1, m.ln), shutT = m.c > 0.5, fangs = m.f > 0.5;
+        (m.t > 0.02 ? shutT && fangs ? [-0.76, 0.02, 0.78] : [-0.74, -0.17, 0.2, 0.72] : []).forEach(function (s) { var tip = s * 0.94, y = at(up, s); x.beginPath(); x.moveTo(s * m.w, y - 4); x.lineTo(tip * m.w, shutT ? (at(up, tip) + at(low, tip)) / 2 + 1 : m.t > 0.97 ? at(low, tip) + 4 : y + T - 1); line(lw); });
+        (shutT || m.b > 0.02 ? shutT && fangs ? [-0.24, 0.27] : [-0.64, -0.08, 0.1, 0.6] : []).forEach(function (s) { var z = at(low, s); x.beginPath(); x.moveTo(s * m.w, z + 4); x.lineTo(s * m.w * 0.97, shutT ? (at(up, s) + z) / 2 + (fangs ? 5 : 1) : z - B + 1); line(lw); });
+      }
+      if (m.f > 0.02) [-0.47, 0.5].forEach(function (s) { var long = m.c > 0.5 ? open * 0.74 : T + (7 + open * 0.15) * m.f; tooth(s, Math.min(8.5, m.w * 0.2), long * Math.min(1, m.f + 0.2), up); x.closePath(); x.fillStyle = '#fff'; line(3.4 * 2); x.fill(); });
       x.restore();
     }
-    if (m.th > 0.02) { tooth(0.42, 7.5, 5 + 13 * m.th, low); x.closePath(); line(7); x.fillStyle = '#fff'; x.fill(); shape(); line(9); }
+    if (m.th > 0.02) { var tx = 0.42 * m.w, ty = at(low, 0.42), tl = 4 + 13 * m.th; x.beginPath(); x.moveTo(tx - 6.5, ty + 1); x.lineTo(tx + 1, ty + tl); x.lineTo(tx + 6.5, ty + 1); x.closePath(); line(7); x.fillStyle = '#fff'; x.fill(); shape(); line(9.5); }   // one tooth over the lip
     if (m.d > 0.02) [[up[0], -1], [up[n], 1]].forEach(function (c) { var X = c[0][0] + c[1] * 4, y = c[0][1], k = Math.min(1, m.d); x.beginPath(); x.moveTo(X - c[1] * 3, y + 1); x.quadraticCurveTo(X + c[1] * 4, y, X + c[1] * 5, y - 7 * k); line(6.5 * Math.min(1, m.d * 1.6)); });
     if (m.n > 0.02) { var cy = at(low, 0) + 15; x.beginPath(); x.moveTo(-12 * m.n, cy + 2); x.quadraticCurveTo(0, cy - 7, 12 * m.n, cy + 2); line(5.5 * Math.min(1, m.n * 1.5)); }
   }
@@ -153,7 +197,7 @@
       offer: { R: [36, 48, 22, 'flat', 1], lean: 6, tilt: 5, hip: 8, sR: 22 },   // this one's yours
       thumb: { R: [30, 128, 8, 'thumb', 1], tilt: 4, tip: -5, hip: -8 },
       shrug: { L: [32, 106, 24, 'flat', 1], R: [36, 112, 18, 'flat', 1], up1: 12, tilt: 6 },
-      point: { R: [72, 92, 0, 'point', 1], lean: 5, sR: 26, hip: 8 }, hug: { L: [24, -78, -8, 'rest', 1], R: [26, -88, -4, 'rest', 1], squash: 0.06, hy: 0.6, lean: -4 }
+      point: { R: [72, 92, 0, 'point', 1], hx: 2, lean: 5, sR: 26, hip: 8 }, hug: { L: [24, -78, -8, 'rest', 1], R: [26, -88, -4, 'rest', 1], squash: 0.06, hy: 0.6, lean: -4 }
     },
     beti: {
       hang: { L: [34, -8, -12, 'rest', 1], R: [30, -5, -8, 'rest', 1] },
@@ -179,12 +223,15 @@
   function sound(c) { return /[ai]/.test(c) ? 'a' : /[ey]/.test(c) ? 'e' : c === 'o' ? 'o' : /[uwq]/.test(c) ? 'u' : /[mbp]/.test(c) ? 'm' : /[fv]/.test(c) ? 'f' : /[lrthn]/.test(c) ? 'l' : /[sczxdgkj]/.test(c) ? 's' : ''; }
   // How each face breathes: how long a breath takes, how deep it is, and how much the hands shake.
   var MOODS = { shock: [0.34, 1.5, 0.7], panic: [0.24, 1.7, 1], wow: [0.6, 1.2, 0], uneasy: [0.7, 1, 0.2], worry: [0.8, 1, 0.12], wince: [0.6, 1.2, 0.4], laugh: [0.5, 1.5, 0], warcry: [0.5, 1.5, 0], angry: [0.6, 1.6, 0], annoyed: [0.8, 1.5, 0], relieved: [1.2, 2.2, 0], proud: [1.25, 1.8, 0], sad: [1.5, 1.6, 0], sleepy: [1.9, 1.9, 0], bored: [1.5, 1.5, 0], deadpan: [1.4, 1.2, 0] };
-  var FLAT = { brow: 0, raise: 0, raiseL: 0, raiseR: 0, pinch: 0, lid: 0, lidL: 0, lidR: 0, low: 0, happy: 0, pup: 1, jaw: 0, curl: 0, skew: 0, wide: 0, long: 0, sweat: 0, tear: 0, cross: 0 };
-  var FACE = ['eye-l', 'pupil-l', 'eye-r', 'pupil-r', 'lash-l', 'lash-r', 'nose', 'mouth', 'brow-l', 'brow-r', 'cross-l', 'cross-r', 'tear-l', 'tear-r', 'sweat'];
+  var FLAT = { brow: 0, raise: 0, raiseL: 0, raiseR: 0, pinch: 0, lid: 0, lidL: 0, lidR: 0, low: 0, happy: 0, tight: 0, pup: 1, jaw: 0, curl: 0, skew: 0, wide: 0, long: 0, sweat: 0, tear: 0, cross: 0 };
+  var FACE = {   // back to front, on top of the skull. The hair comes down over the forehead, so the face slides under it
+    bing: ['ear', 'face', 'eye0', 'eye1', 'mouth', 'own', 'nose', 'brow-l', 'brow-r', 'cross-l', 'cross-r', 'hair', 'tear-l', 'tear-r', 'sweat'],
+    beti: ['face', 'eye0', 'eye1', 'mouth', 'own', 'nose', 'brow-l', 'brow-r', 'horn-l', 'horn-r', 'tear-l', 'tear-r', 'sweat']
+  };
   var PROPS = { bing: ['stick', 'mug', 'sword', 'torch', 'sign'], beti: ['mug', 'sword', 'torch', 'sign'] };   // what a hand can hold
   var CARRY = { bing: { stand: 'staff', row: 'oar', sit: 'stick' }, beti: { stand: 'pole' } };                      // what each pose starts with
   var LOOKS = {   // back to front. ARMS0 to ARMS2 are where an arm goes for each z; z 3 is in front of whoever is next to them, in a scene that has asked for over().
-    bing: { sit: ['sit-legs', 'ARMS0', 'sit-body', 'foot-l', 'foot-r', 'ARMS1', 'head', 'FACE', 'ARMS2'], free: ['ARMS0', 'LEGS', 'sit-body', 'ARMS1', 'head', 'FACE', 'ARMS2'], stand: ['pack', 'ARMS0', 'LEGS', 'sit-body', 'strap', 'ARMS1', 'head', 'FACE', 'ARMS2'], row: ['ARMS0', 'sit-body', 'ARMS1', 'head', 'FACE', 'ARMS2'] },
+    bing: { sit: ['sit-legs', 'ARMS0', 'sit-body', 'foot-l', 'foot-r', 'ARMS1', 'skull', 'FACE', 'ARMS2'], free: ['ARMS0', 'LEGS', 'sit-body', 'ARMS1', 'skull', 'FACE', 'ARMS2'], stand: ['pack', 'ARMS0', 'LEGS', 'sit-body', 'strap', 'ARMS1', 'skull', 'FACE', 'ARMS2'], row: ['ARMS0', 'sit-body', 'ARMS1', 'skull', 'FACE', 'ARMS2'] },
     beti: { sit: ['sit-legs', 'ARMS0', 'sit-body', 'foot-l', 'foot-r', 'ARMS1', 'mane', 'FACE', 'ARMS2'], stand: ['ARMS0', 'LEGS', 'sit-body', 'ARMS1', 'mane', 'FACE', 'ARMS2'], wave: ['ARMS0', 'LEGS', 'sit-body', 'ARMS1', 'mane', 'FACE', 'ARMS2'] }
   };
   var LIMB = [0, 400], HELD = [300, 390];   // where the packer put limbs and props (tools/limbs.mjs, tools/puppets.mjs)
@@ -224,7 +271,10 @@
     }
     function frame() {
       var go = Math.min(1, p.stride), over = go * Math.sin(p.step * Math.PI), low = p.squash, turnd;
-      face[0] = soft(p.hx + head[0], 2.1); face[1] = soft(p.hy + head[1], 1.5) + nodv; turnd = face[0] * 0.4;
+      way = bing ? 1 + soft(p.hx + head[0] - 1, 2.5) : soft(p.hx + head[0], 2.1); if (bing) side = side ? +(way > 1.15) : +(way > 1.55);
+      if (bing && (side ? way < 1.8 && was - way > 0.03 : way > 0.9 && way - was > 0.03)) blinking = 0.07;   // eyes shut while he goes round, so the change of head is never seen
+      was = way;
+      face[0] = side ? 2.7 - way : way; face[1] = soft(p.hy + head[1], 1.5) + nodv; turnd = way * (bing ? 0.3 : 0.4); spread(); speak();
       var tall = TALL * (1 - low * (standing ? 0.3 : 1.1)) + 4.5 * breath + 9 * p.puff + 5 * Math.max(-1, p.long);
       var hipA = p.lean * (standing ? 0.12 : 0.3) - p.bow * 7 + over * 4 + weight * 2.4, chest = p.lean + sway + p.tip + p.bow * 7 - over * 5 - weight * 1.8 + off('chest') * 0.55;
       var x = H0[0] + p.x - (standing ? p.lean * 1.5 + p.tip * 1.6 : 0) + p.hip + weight * (standing ? 11 : 4) - over * (bing ? 5 : 12);
@@ -246,7 +296,7 @@
     }
     function chest(q) { along(q, SP, 0, q[0] - H0[0], H0[1] - q[1] - TALL); }   // stiff things on his back
     function skullcap(q) {   // the whole head: carried on the neck, turned about it, and slid a little the way it looks
-      turn(q, B.neck[0], B.neck[1], bone.head); q[0] += bone.neck[0] - B.neck[0] + face[0] * 7; q[1] += bone.neck[1] - B.neck[1] + face[1] * 7;
+      turn(q, B.neck[0], B.neck[1], bone.head); q[0] += bone.neck[0] - B.neck[0] + way * (bing ? 5 : 7); q[1] += bone.neck[1] - B.neck[1] + face[1] * 7;
     }
     // A leg: a thigh that swings from the hip, and over its end, a shin that curves down into the foot. side: 1 the knee points out, -1 in,
     // between: at us, so the thigh looks shorter.
@@ -281,48 +331,41 @@
       };
     }
     function paw(i) { return function (q) { var A = B.leg[i][1], o = shins[i]; q[0] += o.A[0] - A[0]; q[1] += o.A[1] - A[1]; turn(q, o.A[0], o.A[1], o.deg); }; }   // a foot is stiff: it goes where the ankle goes
-    function jaw() { return Math.max(0, lip.l + lip.u - 22) * 0.016 + p.jaw; }
-    function flesh(q, k) {   // the face is one piece: a smile lifts the cheeks and a big mouth pulls the chin down
-      var m = B.mouth, s = bing ? 1 : 0.9, a = (lip.cl + p.curl * 9) * k * s, b = (lip.cr + p.curl * 9) * k * s, L = near(q[0], q[1], m[0] - 58 * s, m[1] - 18, 34, 30), R = near(q[0], q[1], m[0] + 58 * s, m[1] - 18, 34, 30);
-      q[1] -= (Math.max(-6, a) * L + Math.max(-6, b) * R) * 0.5; q[0] += (-Math.max(0, a) * L + Math.max(0, b) * R) * 0.3;
+    // The head is a stack of solid pieces: skull, face, eyes, nose, hair. None of them ever bends when it turns. Each sits on a ball, some
+    // further out than others, and slides round it as one piece, a little narrower as it goes round the side: that is what makes it turn
+    // and not slant. at: where a piece is, how far it has gone and how wide it is now.
+    var at = {}, way = 0, side = 0, was = 0, drop = 0, say = {};   // way: which way the whole head faces. side: 1 when Bing has turned round to our right, where he gets his other head, mirrored
+    function spot(name, x, y, out) {
+      var F = B.face, o = at[name] || (at[name] = {}), a = face[0] * 0.15, b = face[1] * 0.1, r = Math.abs(out) || 1, fx = Math.asin(Math.max(-0.8, Math.min(0.8, (x - F[0]) / r))), fy = Math.asin(Math.max(-0.6, Math.min(0.6, (y - F[1]) / (r * 1.1))));
+      o.x = x; o.y = y; o.dx = out * (Math.sin(fx + a) - Math.sin(fx)); o.dy = out * 1.1 * (Math.sin(fy + b) - Math.sin(fy));
+      o.kx = out > 0 ? Math.max(0.74, Math.min(1.08, Math.cos(fx + a) / Math.cos(fx))) : 1; o.ky = out > 0 ? Math.max(0.86, Math.min(1.05, Math.cos(fy + b) / Math.cos(fy))) : 1;
     }
-    function skull(q) {
-      // The face turns as if it were on a ball: what comes toward us spreads, what goes round the side bunches up. The rim of the head stays as drawn.
-      var F = B.face, dx = (q[0] - F[0]) / F[2], dy = (q[1] - F[1]) / F[3], d = sm((1.35 - Math.sqrt(dx * dx + dy * dy)) / 0.9), hx = face[0], hy = face[1], top = bing ? 275 : 262;
-      var cx = Math.max(-1, Math.min(1, dx)), cy = Math.max(-1, Math.min(1, dy)), a = hx * 0.15, b = hy * 0.1;
-      q[0] += F[2] * (cx * (Math.cos(a) - 1) + Math.sqrt(1 - cx * cx) * Math.sin(a)) * d; q[1] += F[3] * (cy * (Math.cos(b) - 1) + Math.sqrt(1 - cy * cy) * Math.sin(b)) * d;
-      var g = p.long; q[1] = B.neck[1] + (q[1] - B.neck[1]) * (1 + g * 0.05); q[0] = F[0] + (q[0] - F[0]) * (1 - g * 0.035);
-      var h = Math.max(0, top - q[1]) / 100; q[0] += h * h * off('hair') * 1.2; q[1] += h * h * off('bounce') * 0.5;   // only the tips of the hair are loose
-      skullcap(q);
+    function spread() {
+      var F = B.face, O = B.out, i; spot('skull', F[0], F[1], 0); spot('face', F[0] - (bing ? 16 : 0), F[1], O.face); spot('mouth', B.mouth[0], B.mouth[1], O.mouth); spot('nose', bing ? 254 : 694, bing ? 364 : 366, O.nose);
+      for (i = 0; i < 2; i++) { spot('eye' + i, B.eyes[i][0], B.eyes[i][1], O.eye); spot('brow' + i, B.brows[i][0], B.brows[i][1], O.brow); }
+      if (bing) { spot('ear', 394, 348, O.ear); spot('hair', 290, 250, O.hair); } else { spot('horn0', 606, 252, O.horn); spot('horn1', 758, 252, O.horn); }
     }
-    function furry(q) {   // Bing's head and beard. The tips of the beard swing late.
-      var low = sm((q[1] - 490) / 95), g = near(q[0], q[1], 400, 346, 44, 58);
-      flesh(q, 1); turn(q, 372, 362, p.ear * g); q[0] += low * off('hair') * 0.6; q[1] += jaw() * 26 * near(q[0], q[1], 258, 448, 70, 34); skull(q);
+    function place(q, name) { var o = at[name]; q[0] = o.x + (q[0] - o.x) * o.kx + o.dx; q[1] = o.y + (q[1] - o.y) * o.ky + o.dy; return seat(q); }
+    function seat(q) { if (side) q[0] = 2 * B.axis - q[0]; skullcap(q); }
+    // What the mouth is doing this frame: the shape it is in, and what the face and the voice add to it. A wide one pushes the chin down.
+    function speak() {
+      var k, j = p.jaw, o = p.open, sk = p.skew * 5 * (side ? -1 : 1); for (k in lip) say[k] = lip[k];
+      say.w = lip.w * (1 + (1 - o) * 0.28) * (1 + p.wide); say.u = lip.u * o; say.l = lip.l * o * (1 + j) + (lip.l + lip.u > 4 ? 8 * j : 0); say.cl = (side ? lip.cr : lip.cl) * o + p.curl * 8 - sk; say.cr = (side ? lip.cl : lip.cr) * o + p.curl * 8 + sk;
+      drop = Math.max(0, say.l - (bing ? 30 : 33)) * (bing ? 0.55 : 0.75);
     }
-    function mane(q) {   // Beti's head is its own piece, down to the points of the mane
-      var y = q[1]; flesh(q, 1); q[0] += off('hair') * 0.5 * sm((y - 450) / 90); q[1] += jaw() * 22 * near(q[0], y, 694, 450, 78, 24); skull(q);
+    function chin(q) { var c = B.chin; q[1] += drop * sm((q[1] - c[0]) / (c[1] - c[0])); }
+    function tips(q) { var h = Math.max(0, (bing ? 275 : 262) - q[1]) / 100, s = side ? -1 : 1; q[0] += h * h * off('hair') * 1.2 * s; q[1] += h * h * off('bounce') * 0.5; }   // only the ends of the hair are loose
+    function skull(q) { if (bing) chin(q); else q[1] += drop * 0.6 * sm((q[1] - 450) / 60); q[0] += off('hair') * 0.55 * sm((q[1] - (bing ? 490 : 450)) / 95) * (side ? -1 : 1); tips(q); seat(q); }
+    function eyed(i) { var k = side ? 1 - i : i; return Math.max(p.lid + (k ? p.lidR : p.lidL), blink); }
+    var sees = [{}, {}];
+    function peer(i) {   // what an eye looks like now
+      var o = sees[i], l = eyed(i), R = B.reach, G = B.gaze[i], s = side ? -1 : 1; o.shut = l < 0.04 ? 0 : Math.min(1, l); o.wide = blink < 0.2 ? Math.max(0, -p.lid) : 0; o.low = Math.max(0, p.low); o.happy = p.happy * sm((l - 0.5) * 2); o.tight = p.tight; o.pup = p.pup; o.px = G[0] + eye[0] * R[0] * s; o.py = G[1] + eye[1] * R[1]; return o;
     }
-    function feature(q, more) { q[0] += face[0] * (more || 0); q[1] += face[1] * (more || 0) * 0.7; skull(q); }
-    function eyelid(i, part) {
-      var e = B.eyes[i], a = e[2] * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
-      return function (q) {
-        var x = q[0] - e[0], y = q[1] - e[1], u = x * c + y * s, v = -x * s + y * c, m = Math.max(0, 1 - u * u / (e[3] * e[3])), up = -e[4] * m, low = e[5] * m, shut = Math.max(p.lid + (i ? p.lidR : p.lidL), blink), L = Math.max(0, Math.min(1, shut)), to = low + (up * 0.55 - low) * p.happy;
-        if (part === 'white' && v > 0) v -= low * 1.15 * p.low * (1 - L);
-        if (part === 'white') v += (to - v) * L * 0.97; else v += (to - up) * L;
-        if (p.lid < 0 && blink < 0.2) { v += (part === 'white' ? v : up) * -p.lid * 0.42; u *= 1 - p.lid * 0.07; }
-        q[0] = e[0] + u * c - v * s; q[1] = e[1] + u * s + v * c; feature(q, 2);
-      };
-    }
-    function pupil(i) {
-      var e = B.pupils[i];
-      return function (q) { q[0] = e[0] + (q[0] - e[0]) * p.pup + B.centre[i] + eye[0] * B.reach[0]; q[1] = e[1] + (q[1] - e[1]) * p.pup + eye[1] * B.reach[1]; feature(q, 2); };
-    }
-    function brow(i) { var e = B.brows[i]; return function (q) { var u = (q[0] - e[0]) / 26; q[1] -= (p.raise + (i ? p.raiseR : p.raiseL)) * 2.2 * (1 - u * u) + off('brow') * 0.12 * u * (i ? -1 : 1);   // it arches as it lifts
-      turn(q, e[0], e[1], B.brow[i] * p.brow); q[0] += (i ? -7 : 7) * p.pinch; q[1] += blink * 2.5 + p.pinch * 3.5 + p.low * -1.5 - (p.raise + (i ? p.raiseR : p.raiseL)) * B.lift; feature(q, 2); }; }
-    function lips(q) { var m = B.mouth; q[0] = m[0] + (q[0] - m[0]) * (1 + (1 - p.open) * 0.28); q[1] = m[1] + (q[1] - m[1]) * p.open; if (q[1] > m[1] - 8) q[1] += (q[1] - m[1] + 8) * p.jaw;
-      var u = (q[0] - m[0]) / 42; q[1] -= p.curl * (14 * Math.min(1.7, u * u) - 4) + p.skew * 8 * u; q[0] += (q[0] - m[0]) * p.wide; feature(q, 3); }
+    function raised(i) { return p.raise + ((side ? 1 - i : i) ? p.raiseR : p.raiseL); }
+    function brow(i) { var e = B.brows[i]; return function (q) { turn(q, e[0], e[1], B.brow[i] * p.brow); q[0] += (i ? -7 : 7) * p.pinch; q[1] += blink * 2.5 + p.pinch * 3.5 + p.low * -1.5 - raised(i) * B.lift; place(q, 'brow' + i); }; }
+    function owned(q) { var m = B.mouth, o = p.open; q[0] = m[0] + (q[0] - m[0]) * (1 + (1 - o) * 0.28) * (1 + p.wide); q[1] = m[1] + (q[1] - m[1]) * o * (1 + p.jaw * 0.8); place(q, 'mouth'); }
     // Drops run down from where they start and come round again. Not there at all until a face asks for one.
-    function bead(x, y, way, key, shift) { return function (q) { var r = (t * 0.55 + shift) % 1, s = p[key] * sm(r / 0.2) * sm((1 - r) / 0.25); q[0] = x + (q[0] - x) * s; q[1] = y + (q[1] - y) * s + way * r * r; feature(q, 1.5); }; }
+    function bead(x, y, fall, key, shift) { return function (q) { var r = (t * 0.55 + shift) % 1, s = p[key] * sm(r / 0.2) * sm((1 - r) / 0.25); q[0] = x + (q[0] - x) * s; q[1] = y + (q[1] - y) * s + fall * r * r; place(q, 'face'); }; }
 
     // ---- the arms. Once a frame each arm becomes a curve: shoulder, elbow, wrist, with both bends rounded right off. The fur, the hand and
     // whatever is in it are then laid along that curve.
@@ -392,10 +435,10 @@
     function foot(q, heel, deg) { var curl = sm((790 - q[1]) / 80); q[1] += curl * p.toes * 9; turn(q, heel[0], heel[1], deg); perch(q); }
     function perch(q) { q[0] += p.x * 0.5; q[1] -= p.up * 0.7; }   // legs over the edge of a log go up with a bounce, a bit less than the rest
     var BEND = {
-      'sit-legs': perch, 'sit-body': trunk, mane: mane, strap: trunk,
-      head: furry, nose: function (q) { feature(q, 6); },
+      'sit-legs': perch, 'sit-body': trunk, skull: skull, mane: skull, strap: trunk, face: function (q) { chin(q); place(q, 'face'); }, nose: function (q) { place(q, 'nose'); },
+      ear: function (q) { turn(q, 372, 362, p.ear); place(q, 'ear'); }, hair: function (q) { tips(q); place(q, 'hair'); }, 'horn-l': function (q) { place(q, 'horn0'); }, 'horn-r': function (q) { place(q, 'horn1'); }, own: owned,
       'tear-l': bing ? bead(216, 372, 46, 'tear', 0) : bead(632, 376, 46, 'tear', 0), 'tear-r': bing ? bead(296, 362, 46, 'tear', 0.45) : bead(756, 374, 46, 'tear', 0.45), sweat: bing ? bead(186, 300, 40, 'sweat', 0.2) : bead(596, 318, 40, 'sweat', 0.2),
-      'eye-l': eyelid(0, 'white'), 'eye-r': eyelid(1, 'white'), 'lash-l': eyelid(0), 'lash-r': eyelid(1), 'pupil-l': pupil(0), 'pupil-r': pupil(1), 'brow-l': brow(0), 'brow-r': brow(1), 'cross-l': brow(0), 'cross-r': brow(1),
+      'brow-l': brow(0), 'brow-r': brow(1), 'cross-l': brow(0), 'cross-r': brow(1),
       'foot-l': function (q) { foot(q, bing ? [138, 840] : [524, 842], p.footL); }, 'foot-r': function (q) { foot(q, bing ? [446, 842] : [792, 844], p.footR); },
       pack: function (q) { turn(q, 400, 470, off('pack') * 0.5); q[1] += off('belly') * 1.2; chest(q); }
     };
@@ -404,12 +447,16 @@
     LOOKS[who][pose].forEach(function (n) {
       if (n.indexOf('ARMS') === 0) { slot[+n[4]] = layers.length - 0.5; return; }
       if (n === 'LEGS') { [1, 0].forEach(function (i) { var parts = [{ name: 'shin-ink', step: 12, bend: shin(i, true) }, { name: 'shin', step: 12, bend: shin(i) }, { name: 'thigh-ink', step: 60, bend: thigh(i) }, { name: 'thigh', step: 60, bend: thigh(i) }]; parts.splice(B.over ? 1 : 0, 0, { name: 'paw-' + (i ? 'r' : 'l'), step: 60, bend: paw(i) }); layers = layers.concat(parts); }); return; }
-      (n === 'FACE' ? FACE : [n]).forEach(function (l) {
-        if (l === 'mouth') { var M = B.mouth; layers.push({ name: l, step: 9, bend: lips, live: { box: [M[0] - 66, M[1] - 52, 132, 132], key: function () { var k = ''; for (var n in lip) k += Math.round(lip[n] * 50) + ','; return k; }, paint: function (x) { x.translate(M[0], M[1]); x.rotate(M[2] * Math.PI / 180); paintMouth(x, who, lip); } } }); }
-        else if (/^(cross|brow)/.test(l) && bing) layers.push({ name: l, step: 8, bend: BEND[l], when: function () { return (p.cross > 0.5) === (l[0] === 'c'); } });
+      (n === 'FACE' ? FACE[who] : [n]).forEach(function (l) {
+        function live(name, box, spotted, see, paint, when) { layers.push({ name: name, step: 400, bend: function (q) { place(q, spotted); }, when: when, live: { box: box, key: see, paint: paint } }); }
+        if (l === 'mouth') { var M = B.mouth; live(l, [M[0] - 62, M[1] - 52, 124, 124], 'mouth', function () { var k = ''; for (var n in say) k += Math.round(say[n] * (n === 'ln' || n === 'own' ? 4 : 20)) + ','; return k; }, function (x) { x.translate(M[0], M[1]); x.rotate(M[2] * Math.PI / 180); paintMouth(x, who, say); }, function () { return lip.own < 0.8; }); }
+        else if (l === 'own') layers.push({ name: l, step: 400, bend: owned, when: function () { return lip.own >= 0.8; } });
+        else if (/^eye/.test(l)) { var n = +l[3], E = B.eyes[n]; live(l, [E[0] - 46, E[1] - 42, 92, 80], l, function () { var o = peer(n); return [o.shut * 40, o.wide * 20, o.low * 20, o.happy * 20, o.tight * 4, o.pup * 20, o.px * 4, o.py * 4].map(Math.round).join(); }, function (x) { x.translate(E[0], E[1]); x.rotate(E[2] * Math.PI / 180); paintEye(x, bing, [E[3], E[4], E[5]], sees[n], n ? 1 : -1); }); }
+        else if (bing && /^(skull|ear|face|hair|nose)$/.test(l)) [0, 1].forEach(function (s) { layers.push({ name: l + (s ? '-r' : '-l'), step: /skull|face|hair/.test(l) ? 24 : 400, bend: BEND[l], when: function () { return side === s; } }); });
+        else if (/^(cross|brow)/.test(l) && bing) layers.push({ name: l, step: 400, bend: BEND[l], when: function () { return (p.cross > 0.5) === (l[0] === 'c'); } });
         else if (/^cross/.test(l)) return;
-        else if (l === 'sweat' || l.indexOf('tear') === 0) layers.push({ name: l, step: 18, bend: BEND[l], when: function () { return p[l.slice(0, 5).replace('-', '')] > 0.02; } });
-        else layers.push({ name: l, step: FACE.indexOf(l) >= 0 ? 5 : l === 'head' || l === 'mane' || l === 'sit-body' ? 21 : 26, bend: BEND[l], mask: /^eye/.test(l) ? 'set' : /^pupil/.test(l) ? 'in' : '' });
+        else if (l === 'sweat' || l.indexOf('tear') === 0) layers.push({ name: l, step: 400, bend: BEND[l], when: function () { return p[l.slice(0, 5).replace('-', '')] > 0.02; } });
+        else layers.push({ name: l, step: /^(nose|brow|horn)/.test(l) ? 400 : /^(mane|face|sit-body)$/.test(l) ? 21 : 26, bend: BEND[l] });
       });
     });
     // Back to front within an arm: its ink, the palm, what it holds, the fingers, then the fur over the wrist.
@@ -457,10 +504,10 @@
       lx = Math.max(-1, Math.min(1, lx)); ly = Math.max(-1, Math.min(1, ly));
       // the eyes get there first, the head swings round after them with a small dip on the way, and the eyes ease back to the middle
       for (var n = 0; n < 2; n++) { spin[n] += (((n ? ay : ax) - head[n]) * (bing ? 95 : 62) - spin[n] * (bing ? 14.5 : 12)) * dt; head[n] += spin[n] * dt; }
-      nodv += Math.min(0.5, Math.abs(spin[0]) * 0.07);
-      eye[0] += (lx - head[0] * 0.22 - eye[0]) * quick; eye[1] += (ly - eye[1]) * quick;
+      nodv += Math.min(0.85, Math.abs(spin[0]) * 0.09);
+      eye[0] += (lx - head[0] * (bing ? 0.2 : 0.22) - eye[0]) * quick; eye[1] += (ly - eye[1]) * quick;
       // fur, pack, lamp and stick catch up late
-      var ang = p.tilt + p.lean + (p.row ? sway : 0) + face[0] * 9, high = p.up + p.squash * (standing ? -250 : -150) + (p.stride ? Math.abs(Math.sin(p.step * Math.PI)) * 10 * p.stride : 0), swung = (holder ? p.gR + p.armR : -p.gL - p.armL);
+      var ang = p.tilt + p.lean + (p.row ? sway : 0) + way * (bing ? 7 : 9), high = p.up + p.squash * (standing ? -250 : -150) + (p.stride ? Math.abs(Math.sin(p.step * Math.PI)) * 10 * p.stride : 0), swung = (holder ? p.gR + p.armR : -p.gL - p.armL);
       lag('hair', ang * 1.3 + p.x * 0.4, 190, 11, dt); lag('bounce', high, 260, 13, dt); lag('belly', -high, 230, 10, dt); lag('brow', (p.raise + p.brow) * 20, 300, 14, dt); lag('prop', swung * 0.5 + p.lean * 2 + high * 0.2, 150, 8, dt);
       lag('pack', p.lean * 2 + p.x * 0.2 + high * 0.5, 110, 8, dt); lag('lamp', swung + p.lean * 3 + p.x * 0.4 + high + row * 2, 60, 3.2, dt); lag('stick', swung * 1.2 + p.lean * 1.5, 240, 8, dt); lag('flag', p.gR * 2 + p.x, 60, 5, dt);
       lag('chest', p.lean + p.tip, 300, 22, dt, 14); lag('head', p.lean * 0.8 + p.tilt, 260, 19, dt, 14);   // the chest is late for the hips and the head is late for the chest
@@ -483,6 +530,7 @@
     // it winds up the other way first (0 for none), o.over: how far it goes past. o.only: leave everything the pose doesn't mention as it is.
     function strike(l, pose, o) {
       o = o || {}; var P = typeof pose === 'string' ? POSES[who][pose] : pose, at = o.at == null ? l.duration() : o.at, T = o.t || 0.2, wind = o.wind == null ? 0.14 : o.wind, pre = wind ? Math.min(0.15, T * 0.7) : 0, over = o.over == null ? 1.5 : o.over, to = {}, k;
+      if (bing && P.R && P.R[4] === 2) l.call(self.home, null, at);   // a hand on his face needs the face to be where it's drawn
       if (!o.only) for (k in REST) to[k] = REST[k];
       for (k in P) if (k !== 'L' && k !== 'R') to[k] = P[k];
       ['L', 'R'].forEach(function (s, i) { var a = P[s] || (o.only ? null : (idle && idle[s]) || POSES[who].hang[s]); if (!a) return; if (held && i === holder && !a.hold && !o.drop) a = idle && idle[s] || a;
@@ -537,7 +585,7 @@
     };
     this.mood = function () { return mood; };
     // Where to look, -1 to 1. The head goes too. Bing's face is drawn turned to our left, so it takes a turn just to face us.
-    function facing(x) { return bing ? Math.max(-1.3, Math.min(1.75, 0.55 + x * 1.25)) : x * 1.45; }
+    function facing(x) { return bing ? 0.55 + x * (x > 0 ? 2.15 : 1.6) : x * 1.6; }   // past about 0.45 he turns right round to our right
     function gaze(x, y, hx) { if (Math.abs(hx - aim[0]) > 0.7 && blinking < 0) blinking = 0; p.lx = x; p.ly = y; aim = [hx, y * 0.75]; dart = [0, 0]; dartAt = t + 1; }
     this.look = function (x, y) { gaze(x, y || 0, facing(x)); };
     this.home = function () { gaze(B.home[0], B.home[1], 0); };
@@ -597,7 +645,7 @@
       DO.yay = function () { self.face('laugh'); return strike(moves(), 'yay', { at: 0, t: 0.16, wind: 0.2, over: 2 }); };
       DO.shrug = function () { self.face('uneasy'); return strike(moves(), 'shrug', { at: 0, t: 0.2, over: 1.8 }).to({}, { duration: 0.6 }); };
     } else {
-      DO.claws = function (over) { self.face('fierce'); var P = {}, k; for (k in POSES.beti.claws) P[k] = POSES.beti.claws[k]; if (over) P.L = [70, 162, 2, 'claw', 3]; var l = strike(moves(), P, { at: 0, t: 0.16, wind: 0.2, over: 2 }); l.to(p, { hy: -0.45, squash: -0.04, duration: 0.2, ease: 'back.out(2)' }, 0.12); wag(l, 0.55, 6, 'L', -9, 0.13); wag(l, 0.59, 6, 'R', 9, 0.13); return l; };
+      DO.claws = function (over) { self.face('fierce'); var P = {}, k; for (k in POSES.beti.claws) P[k] = POSES.beti.claws[k]; if (over) P.L = [60, 170, 6, 'claw', 3]; var l = strike(moves(), P, { at: 0, t: 0.16, wind: 0.2, over: 2 }); l.to(p, { hy: -0.45, squash: -0.04, duration: 0.2, ease: 'back.out(2)' }, 0.12); wag(l, 0.55, 6, 'L', -9, 0.13); wag(l, 0.59, 6, 'R', 9, 0.13); return l; };
       DO.cheer = function () {
         self.face('laugh'); var l = strike(moves(), 'fists', { at: 0, t: 0.13, only: true, wind: 0 });
         for (var i = 0; i < 3; i++) { var a = 0.2 + i * 0.44; l.to(p, { squash: 0.1, hy: 0.4, uL: 50, uR: 46, gL: 140, gR: 132, sL: -12, sR: 12, duration: 0.13, ease: 'power2.out' }, a).to(p, { squash: -0.07, hy: -0.6, up: seated ? 22 : 48 - i * 8, duration: 0.15, ease: 'power3.out' }, a + 0.13).to(p, { uL: 106, uR: 112, gL: 176, gR: 186, sL: -28, sR: 30, duration: 0.17, ease: 'back.out(1.6)' }, a + 0.12).to(p, { up: 0, duration: 0.14, ease: 'power3.in' }, a + 0.3); }
@@ -618,7 +666,7 @@
       DO.dance = function () { self.face('grin'); var l = strike(moves(), 'fists', { at: 0, t: 0.16 }); for (var i = 0; i < 6; i++) { var s = i % 2 ? 1 : -1, a = 0.36 + i * 0.3; l.to(p, { lean: 6 * s, tip: -9 * s, tilt: -8 * s, hip: 20 * s, sL: s > 0 ? 14 : -20, sR: s < 0 ? -14 : 20, uL: s < 0 ? 100 : 36, gL: s < 0 ? 176 : 112, uR: s < 0 ? 34 : 104, gR: s < 0 ? 104 : 180, duration: 0.26, ease: 'back.out(1.5)' }, a).to(p, { squash: 0.09, duration: 0.11, ease: 'power2.out' }, a).to(p, { squash: -0.03, duration: 0.16, ease: 'sine.inOut' }, a + 0.12); } return l.call(function () { self.settle(); }); };
       DO.pointLaugh = function (at) {   // at: where his face is, in her own units. Her finger stops just short of it
         self.face('laugh'); var P = POSES.beti.point, to = {}, k, g; for (k in P) to[k] = P[k];
-        if (at) { p.lean += P.lean; g = reach(0, at[0] + 268, at[1] + 70, 1); p.lean -= P.lean; to.L = [g[0], g[1], 106 - g[1], 'point', 3]; }
+        if (at) { p.lean += P.lean; g = reach(0, at[0] + 330, at[1] + 78, 1); p.lean -= P.lean; to.L = [g[0], g[1], 106 - g[1], 'point', 3]; }
         var l = strike(moves(), to, { at: 0, t: 0.16, wind: 0.2, over: 2 }); for (var i = 0; i < 6; i++) l.to(p, { squash: 0.045, gL: '+=5', jaw: 0, duration: 0.09 }, 0.45 + i * 0.19).to(p, { squash: -0.02, gL: '-=5', jaw: 0.2, duration: 0.1 }, 0.54 + i * 0.19); return l.to(p, { squash: 0, jaw: 0, duration: 0.3 }); };
       DO.plot = function () { self.face('scheming'); var l = strike(moves(), 'plot', { at: 0, t: 0.26 }); for (var i = 0; i < 6; i++) l.to(p, { gL: i % 2 ? '-=10' : '+=10', gR: i % 2 ? '+=10' : '-=10', duration: 0.15, ease: 'sine.inOut' }, 0.6 + i * 0.15); return l; };
       DO.pump = function () { self.face('warcry'); return strike(moves(), 'pump', { at: 0, t: 0.15, wind: 0.24, over: 2 }); };
@@ -637,7 +685,7 @@
     this.rest(start, true);
   }
 
-  // ---- one clock for all of them. A mascot moves while its scene is on screen and the scenes are not paused.
+  // ---- one clock for all of them. A mascot moves while its scene is on screen.
   // On a phone that can't keep up for two seconds running, they are drawn every second frame from then on, the way cartoons are.
   var cast = [], usual = 16, behind = 0, twos = false, held = 0;
   gsap.ticker.add(function (time, dt) {
@@ -647,15 +695,15 @@
     dt = held; held = 0;
     cast.forEach(function (m) { if (!m.resting) m.tick(dt / 1000); });
   });
-  // make: the figure, ready but not in the page yet. scene: the block whose .away and the page's .still stop it.
+  // make: the figure, ready but not in the page yet. scene: the block whose .away stops it.
   function make(who, pose, o) {
     o = o || {};
     return puppet.sheet(who).then(function (s) {
       var m = new Mascot(who, pose, s, o.box);
       m.face(who === 'bing' ? 'worry' : 'fierce', true); cast.push(m);
       var scene = o.scene;
-      function sync() { var r = root.classList.contains('still') || !!(scene && scene.classList.contains('away')); if (r !== m.paused) m.pause(r); }
-      [root, scene].forEach(function (e) { if (e) new MutationObserver(sync).observe(e, { attributes: true, attributeFilter: ['class'] }); });
+      function sync() { var r = !!(scene && scene.classList.contains('away')); if (r !== m.paused) m.pause(r); }
+      if (scene) new MutationObserver(sync).observe(scene, { attributes: true, attributeFilter: ['class'] });
       sync();
       return m;
     });
@@ -667,11 +715,11 @@
     return m;
   }
   // A scene's programme: one act, a rest, then another, never the same twice running. acts: functions that put calls on a timeline.
-  // It freezes with everything else when the scenes are paused or this one is off screen.
+  // It freezes while the scene is off screen.
   function show(scene, acts, o) {
     o = o || {};
     var tl = null, wait = null, bag = [], last = null, first = o.first;
-    function quiet() { return root.classList.contains('still') || scene.classList.contains('away'); }
+    function quiet() { return scene.classList.contains('away'); }
     function sync() { var r = quiet(); if (tl) tl.paused(r); if (wait) wait.paused(r); }
     function go(act) {
       if (wait) { wait.kill(); wait = null; }
@@ -685,7 +733,7 @@
       act(tl); tl.to({}, { duration: 0.4 }); sync();
     }
     function next(s) { wait = gsap.delayedCall(s, go); sync(); }
-    [root, scene].forEach(function (e) { new MutationObserver(sync).observe(e, { attributes: true, attributeFilter: ['class'] }); });
+    new MutationObserver(sync).observe(scene, { attributes: true, attributeFilter: ['class'] });
     next(o.start == null ? 0.6 : o.start);
     return { busy: function () { return !!tl; }, quiet: quiet, play: function (act) { if (!tl && !quiet()) go(act); } };
   }

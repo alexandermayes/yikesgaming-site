@@ -1,6 +1,6 @@
 // The home page's two campfires. At the top Bing and Beti sit at the fire and little things keep happening: his marshmallow flares, he
 // tries to blow it out, Beti scares him, pokes him or cheers him up. At the bottom Bing sits alone and looks at the free seat.
-// Tap either of them and they react; point at a Join button and they perk up. It all rests when you pause it or scroll away.
+// Tap either of them and they react; point at a Join button and they perk up. It all rests when you scroll away.
 // The pictures are complete without this file. It runs only when GSAP and WebGL 2 are there and the pieces arrive in time.
 // The figures come from mascots.js, the other pieces from tools/camp-scene.mjs, all placed in the drawing's own units (2400 by 1350).
 (function () {
@@ -166,7 +166,7 @@
       }
       function scares(tl) {   // claws out. It works every time.
         tl.call(function () { beti.look(-1, 0); beti.claws(true); beti.line().to(beti.p, { lean: -6, duration: 0.2, ease: 'power3.out' }); }, null, 0)
-          .call(function () { bing.look(1, 0); bing.face('shock', true); bing.recoil(); bing.line().to(bing.p, { lean: -8, duration: 0.18, ease: 'power3.out' }); bing.shiver(0.9); }, null, 0.3)
+          .call(function () { bing.look(1, 0); bing.face('shock', true); bing.recoil(); bing.line().to(bing.p, { lean: -12, duration: 0.18, ease: 'power3.out' }); bing.shiver(0.9); }, null, 0.3)
           .call(function () { beti.settle(); beti.laugh(6); }, null, 1.7)
           .call(function () { bing.settle(); bing.look(0, 0); bing.face('uneasy'); }, null, 2)
           .call(function () { bing.phew(); }, null, 2.8)
@@ -179,6 +179,16 @@
           .call(function () { beti.look(0, 0); beti.dance(); }, null, 3.3)
           .call(function () { bing.face('happy'); bing.thumbs(); bing.toes(); }, null, 4)
           .call(function () { bing.calm(); beti.calm(); }, null, 5.8);
+      }
+      function chat(tl) {   // he turns round and asks her something. She's sure. He isn't. They both laugh about it
+        tl.call(function () { bing.look(1, 0); bing.face('uneasy'); bing.talk('have we got a healer'); }, null, 0)
+          .call(function () { beti.look(-1, 0); beti.face('soft'); }, null, 0.5)
+          .call(function () { beti.look(-0.3, -0.8); beti.face('scheming'); }, null, 1.9)   // she thinks about it
+          .call(function () { beti.look(-1, 0); beti.face('grin'); beti.talk('nope'); beti.strike({ R: [22, 152, -36, 'flat', 1], up1: 14, tilt: 7 }, { only: true }); }, null, 2.7)
+          .call(function () { bing.look(0, 0); bing.face('deadpan'); }, null, 3.4)           // he looks at you
+          .call(function () { beti.look(0, 0); beti.face('wink'); }, null, 4.4)
+          .call(function () { bing.look(0.8, 0); bing.laugh(5); beti.look(-0.8, 0); beti.laugh(5); }, null, 5.2)
+          .call(function () { bing.calm(); beti.calm(); }, null, 7);
       }
       function hello(tl) {   // she waves at you; he notices
         tl.call(function () { beti.look(0, 0); beti.hello(); }, null, 0)
@@ -200,7 +210,7 @@
       function roasting(tl) {   // minding the marshmallow
         tl.call(function () { bing.look(-1, 0.1); bing.fret(); bing.turnStick(); }, null, 0).call(function () { bing.toes(); }, null, 2.2).call(function () { bing.calm(); }, null, 3.4);
       }
-      var prog = cast.show(camp, beti ? [flares, blowsItOut, nudge, scares, cheersUp, hello] : [lonely, roasting, flares, blowsItOut], { first: beti ? flares : lonely, start: 0.8, rest: 2.6 });
+      var prog = cast.show(camp, beti ? [flares, blowsItOut, chat, nudge, scares, cheersUp, hello] : [lonely, roasting, flares, blowsItOut], { first: beti ? flares : lonely, start: 0.8, rest: 2.6 });
 
       // ---- you. Tapping one of them always gets an emote and a wobble, and a whole reaction when nothing else is going on.
       var ASK = {

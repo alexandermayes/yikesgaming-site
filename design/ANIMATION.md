@@ -26,6 +26,8 @@ turned, it's wrong.
 | Move the hand and let the arm follow | Shoulder, then forearm, then wrist, then fingers |
 | Start and stop everything together | Offset each part by one to three frames |
 | Swap one mouth picture for another | Paint the mouth from numbers, so any shape flows into any other |
+| Slide or stretch the face inside a fixed outline to turn the head | Cut the head into solid pieces and move each one by how far out it sits. No piece ever bends |
+| Squash an eye to shut it | Paint the eye from numbers: the lid comes down over it, at full ink thickness |
 | Change the face and nothing else | Brows, lids, mouth, then head, with a small dip or a blink at the turn |
 | Slide between poses at one speed | Leave fast, arrive past the mark, ease back |
 | Swing a straight arm round from down to up | Fold it: the forearm comes toward us, so it looks short for a moment halfway |
@@ -56,10 +58,14 @@ The order is feet, hips, chest, head. The feet stay where they are, the hips mov
 - **The hips carry everything.** When they lean one way, the hips go the other way so they don't look about to fall.
 - **The spine is a curve** from the hips to the chest, and the body is laid along it. Both edges of the body keep their angle to the spine,
   so it bends and never slants. Keep a lean under about 12 degrees.
-- **The head is one solid piece.** It turns about the neck and takes less than half of the chest's lean, so it stays nearly level. When
-  they look around, the face slides across the head and the outline stays as drawn. It can go a long way: use it. `look(1, 0)` from Bing is a
-  clear turn to Beti. The eyes get there first, the head swings round with a small dip and a blink. Only the tips of the hair, mane and
-  beard are loose.
+- **The head is a stack of solid pieces:** skull, face, eyes, mouth, nose, brows, then the hair or the horns. It turns about the neck and
+  takes less than half of the chest's lean, so it stays nearly level. Only the tips of the hair, mane and beard are loose.
+- **To turn a head, move the pieces and never bend them.** Each sits on a ball, the nose furthest out, the ears behind (`out` in `BODY`).
+  When the head turns, each slides round as one piece and gets a little narrower at the side. The ink stays as thick as it was drawn.
+- **Bing has two heads.** The master shows him turned to our left. Past the middle he swaps to the same drawing mirrored, with the light put
+  back on our left, so he really faces Beti. His eyes are shut for the frames where it swaps. Beti faces front, so she needs only one.
+- **`look(1, 0)` from Bing is a full turn to Beti.** The eyes get there first, then the head swings round with a dip and a blink. Below about
+  0.45 he only looks across. Once he's turned, his face is nearer to her: check her hands stay off it.
 - **Going down is the knees.** `squash` lowers the hips and the legs fold. Only the belly gets a little wider. Below 0 the legs
   straighten, which is the push before a jump. On a log, the spine shortens a little instead.
 - **A leg is a thigh over a shin over a foot.** The fur at the end of the thigh covers the knee. The foot is stiff and stays put until it
@@ -90,6 +96,9 @@ wrist straight and the elbow low when they hold something. Poles and staffs stay
 
 - A face is one thing. If the mouth changes and the eyes don't, it looks like a mask.
 - The order is brows, lids, mouth, head, about a frame or two apart.
+- Their calm faces, Bing's grimace and Beti's roar, use the master's own mouths, cut out whole. The other mouths are painted to match: thick
+  ink, a fang each side, plain teeth between, never a neat row.
+- A mouth that opens wide pushes the chin down. The face gets no longer anywhere else.
 - Keep it uneven: one brow up, one lid lower, the mouth pulled to one side.
 - A smile shows in the lower lids. Without that it's a grimace, which is right for Bing when he's being polite.
 - Don't change the expression in the middle of a fast head turn. Nobody sees it. Change it just before or just after.
@@ -117,8 +126,9 @@ poses and scenes need Zev's OK before they go live.
    what a screen recording drops. Look for hands cut off at the edge of a canvas, hands over faces, and anything hidden behind somebody.
 2. Check both elbows, both shoulders, the grip and the chin in every frame.
 3. Check the poses as black shapes.
-4. Put a ruler on the head. It should be the same height and width in every frame, and the feet shouldn't slide.
-5. Pause it. Everything should stop, apart from a spark that's already in the air.
+4. Put a ruler on the head. It should be the same height in every frame, and the feet shouldn't slide. Put a big frame next to the master:
+   the ink should be as thick, and the eyes, nose and mouth the same size.
+5. Scroll it off screen and back. It should stop, then carry on from the same spot.
 6. Update the sheet (`node tools/mascot-sheets.mjs <outdir>`), and the stills if a first pose changed (`node tools/cameo-stills.mjs`).
 
 ## Where this came from

@@ -14,10 +14,10 @@
     gl.attachShader(prog, shader(gl.VERTEX_SHADER, 'attribute vec3 p;attribute vec2 t;uniform vec4 box;varying vec2 uv;varying float side,show;void main(){uv=t;show=p.z;vec2 q=(p.xy-box.xy)/box.zw;side=q.x;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0.,1.);}'));
     // glow: how much the fire lights the side it is on. show: a layer can be there at one end and gone at the other, with a ragged edge
     // like fur between, which is how the light on an arm changes sides. Colours in the sheet already carry their alpha.
-    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D s;uniform float cut,glow;varying vec2 uv;varying float side,show;void main(){vec4 c=texture2D(s,uv);if(show<.999)c*=clamp((show-.5+(abs(fract(uv.y*48.)-.5)-.25)*.5)*14.+.5,0.,1.);if(cut>.5&&c.a<.5)discard;c.rgb+=c.rgb*vec3(.42,.16,-.1)*glow*(1.-smoothstep(0.,.8,side));gl_FragColor=c;}'));
+    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D s;uniform float glow;varying vec2 uv;varying float side,show;void main(){vec4 c=texture2D(s,uv);if(show<.999)c*=clamp((show-.5+(abs(fract(uv.y*48.)-.5)-.25)*.5)*14.+.5,0.,1.);c.rgb+=c.rgb*vec3(.42,.16,-.1)*glow*(1.-smoothstep(0.,.8,side));gl_FragColor=c;}'));
     gl.bindAttribLocation(prog, 0, 'p'); gl.bindAttribLocation(prog, 1, 't'); gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('puppet shader');
-    gl.useProgram(prog); ['box', 'cut', 'glow'].forEach(function (n) { loc[n] = gl.getUniformLocation(prog, n); });
+    gl.useProgram(prog); ['box', 'glow'].forEach(function (n) { loc[n] = gl.getUniformLocation(prog, n); });
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   }
   function texture(img) {
@@ -31,7 +31,7 @@
   function open() {
     if (gl || dead) return !!gl;
     stage = document.createElement('canvas'); stage.width = stage.height = 64;
-    gl = stage.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, stencil: true });
+    gl = stage.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
     if (!gl) { dead = true; return false; }
     setup();
     stage.addEventListener('webglcontextlost', function (e) { e.preventDefault(); dead = true; });
@@ -57,9 +57,9 @@
     return sheets[who].ready;
   }
 
-  // layers: [{ name, step (size of a grid square), bend (point), mask ('set' or 'in'), when (), order () }], back to front. A point is
+  // layers: [{ name, step (size of a grid square), bend (point), when (), order () }], back to front. A point is
   // [x, y, how much of it shows]. order: where it goes in the stack now, when that changes (an arm can pass behind the body or over the face).
-  // live: { box, key (), paint (context) } instead of a picture: drawn fresh whenever key changes, which is how the mouths move.
+  // live: { box, key (), paint (context) } instead of a picture: drawn fresh whenever key changes, which is how the mouths and the eyes move.
   // A layer whose order is FRONT or more goes on a second canvas, if over() was asked for one: a scene puts that one in front of somebody
   // else, so an arm can reach across them.
   // box: the part of the figure's own drawing its canvas shows, [left, top, width, height].
@@ -72,7 +72,7 @@
       var nx = Math.max(1, Math.round(w / (l.step || 26))), ny = Math.max(1, Math.round(h / (l.step || 26))), from = rest.length / 2, first = idx.length;
       for (var j = 0; j <= ny; j++) for (var i = 0; i <= nx; i++) { rest.push(m[4] + w * i / nx, m[5] + h * j / ny); uvs.push((m[0] + m[2] * i / nx) / sw, (m[1] + m[3] * j / ny) / sh); }
       for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) { var a = from + j * (nx + 1) + i, b = a + nx + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
-      return { name: l.name, bend: l.bend, mask: l.mask, when: l.when, order: l.order, live: l.live, at: at, from: from, to: rest.length / 2, first: first, count: idx.length - first };
+      return { name: l.name, bend: l.bend, when: l.when, order: l.order, live: l.live, at: at, from: from, to: rest.length / 2, first: first, count: idx.length - first };
     });
     rest = new Float32Array(rest); var now = new Float32Array(rest.length * 1.5), q = [0, 0, 1], vao, pb, unit = 0;
     this.upload = function () {
@@ -114,18 +114,12 @@
     };
     function pass(list, to, W, H) {
       to.clearRect(0, 0, W, H); if (!list.length) return;
-      gl.stencilMask(255); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+      gl.clear(gl.COLOR_BUFFER_BIT);
       list.forEach(function (l) {
-        if (l.mask === 'set') { gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); }
-        else if (l.mask === 'in') { gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP); }
-        else gl.disable(gl.STENCIL_TEST);
-        gl.bindTexture(gl.TEXTURE_2D, l.live ? l.tex : s.tex); gl.uniform1f(loc.cut, 0);
-        if (l.mask === 'set') {   // once for the shape the pupil must stay inside, once for its soft edge
-          gl.uniform1f(loc.cut, 1); gl.drawElements(gl.TRIANGLES, l.count, gl.UNSIGNED_SHORT, l.first * 2); gl.uniform1f(loc.cut, 0); gl.disable(gl.STENCIL_TEST);
-        }
+        gl.bindTexture(gl.TEXTURE_2D, l.live ? l.tex : s.tex);
         gl.drawElements(gl.TRIANGLES, l.count, gl.UNSIGNED_SHORT, l.first * 2);
       });
-      gl.disable(gl.STENCIL_TEST); to.drawImage(stage, 0, 0, W, H, 0, 0, W, H);
+      to.drawImage(stage, 0, 0, W, H, 0, 0, W, H);
     }
   }
   window.BYPuppet = { sheet: sheet, Figure: Figure, twice: twice, picture: picture };

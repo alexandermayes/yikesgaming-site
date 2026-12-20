@@ -1,5 +1,5 @@
 // Bing and Beti away from the big scenes: a small drawing of one or both of them, living on a page. A <div data-cameo="join"> holds a
-// still picture; once the puppets load they take its place, and it gets the same pause button as the scenes. Tap them and they react.
+// still picture; once the puppets load they take its place. Tap them and they react.
 // Point at the page's Join button and they perk up. The still is all there is without GSAP or WebGL 2.
 // view: the part of the drawing shown, in the master's units. Everyone in it is at one scale. who: the drawing, how far right they stand,
 // how they stand between acts (POSES in mascots.js) and what they hold.

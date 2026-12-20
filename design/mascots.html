@@ -82,7 +82,7 @@
 
   <section class="sheet" id="angles" aria-labelledby="h-an">
     <h2 id="h-an">Head angles</h2>
-    <p>The face turns as if it were on a ball: the near side spreads and the far side bunches up. When they look at something, the eyes go first and the head swings round after them. This is as far as it goes. A side or back view needs a new drawing.</p>
+    <p>The head is a stack of solid pieces that slide over each other, the nose furthest. Nothing on it bends, so the ink stays as thick as it was drawn. Bing has a drawing for each side and blinks as he changes over. When they look at something, the eyes go first and the head swings round after them. This is as far as it goes. A side or back view needs a new drawing.</p>
     <ul class="cells six" data-angles="bing"></ul>
     <ul class="cells six" data-angles="beti" style="margin-top: var(--s2)"></ul>
   </section>
@@ -152,9 +152,9 @@
   for (const list of document.querySelectorAll('[data-faces]')) { const who = list.dataset.faces;
     for (const f in M.faces[who]) put(cell(list, LABEL[f] || f), who, 'sit', FACE_BOX[who], m => { m.express(f, true); }); }
 
-  const TURNS = [['Left', -1.9, 0, 0], ['As drawn', 0, 0, 0], ['Half right', 1, 0, 0], ['Right', 1.9, 0, 0], ['Up', 0.2, -1.6, 3], ['Down', 0.2, 1.5, -3]];
+  const TURNS = who => [['Left', -1.9, 0, 0], ['As drawn', 0, 0, 0], ['Half right', who === 'bing' ? 1.2 : 1, 0, 0], ['Right', who === 'bing' ? 2.9 : 1.9, 0, 0], ['Up', 0.2, -1.6, 3], ['Down', 0.2, 1.5, -3]];
   for (const list of document.querySelectorAll('[data-angles]')) { const who = list.dataset.angles;
-    for (const [t, hx, hy, tilt] of TURNS) put(cell(list, t), who, 'sit', FACE_BOX[who], m => { m.face(who === 'bing' ? 'happy' : 'soft', true); m.home(); Object.assign(m.p, { lx: hx / 1.9, ly: hy / 1.6 }); m.line().to(m.p, { hx, hy, tilt, duration: 0.2 }); }); }
+    for (const [t, hx, hy, tilt] of TURNS(who)) put(cell(list, t), who, 'sit', FACE_BOX[who], m => { m.face(who === 'bing' ? 'happy' : 'soft', true); m.home(); Object.assign(m.p, { lx: Math.max(-1, Math.min(1, hx / 1.9)), ly: hy / 1.6 }); m.line().to(m.p, { hx, hy, tilt, duration: 0.2 }); }); }
 
   const SAY = [['a', 'A, I', 'cat'], ['e', 'E, Y', 'see'], ['o', 'O', 'go'], ['u', 'U, W, Q', 'you'], ['m', 'M, B, P', 'boom'], ['f', 'F, V, S, D, K', 'five']];
   for (const list of document.querySelectorAll('[data-talk]')) { const who = list.dataset.talk;

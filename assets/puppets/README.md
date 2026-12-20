@@ -10,7 +10,9 @@ them. Every place they move uses these: the camp, the free seat, the climb, the 
 
 `node tools/puppets.mjs <outdir>` cuts the layers from the approved master and draws the parts it doesn't have: the
 sides the arms used to cover, Bing's angry brows, drops and tears, and the things they hold. The bodies have no arms and no legs. `tools/limbs.mjs`
-draws those and the hands, straight, and `mascots.js` bends them. The feet are the master's own. The mouths aren't here either: `mascots.js` paints them as they move. Then
+draws those and the hands, straight, and `mascots.js` bends them. The feet are the master's own. A head is several pieces that
+slide over each other when it turns, and Bing's come in two sets, one for each side (`-l` as drawn, `-r` for the mirrored one, lit from our
+left). The eyes and mouths aren't here: `mascots.js` paints them as they move. The master's own two mouths are (`own`). Then
 `python tools/puppet-pack.py <outdir> assets/puppets` packs the sheets. Legs, soles, pack, flag, staff and oar are in `tools/pair.mjs`,
 which the scenes share.
 

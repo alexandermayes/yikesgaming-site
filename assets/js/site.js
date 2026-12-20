@@ -1,19 +1,17 @@
 // Site behaviour, every page: the phone menu, the header's Join button, copy buttons, the photo reel, and small
 // reveals when GSAP loaded and the visitor allows motion. Every page reads and works without this file.
-// Motion rules are in DESIGN.md: parts rise and photos open once as they come into view, controls answer in 120ms, and only the
-// home page's scenes keep moving, with a button that stops them.
+// Motion rules are in DESIGN.md: parts rise and photos open once as they come into view, controls answer in 120ms, and only
+// Bing and Beti's scenes keep moving.
 (function () {
   var root = document.documentElement;
   root.classList.add('js');
   var live = document.getElementById('live');
   var gsap = window.gsap;
   // The scenes play for everyone (Zev, December 19, 2026). Many people turn animations off in Windows for speed, and browsers pass
-  // that on as reduced motion. Someone who asked for it (calm) still gets no reveals, smooth scrolling or page fades, and when they
-  // pause the scenes that is kept for every visit, not just this one.
+  // that on as reduced motion. Someone who asked for it (calm) still gets no reveals, smooth scrolling or page fades.
   var calm = !window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
   var motionOK = !!gsap;
   if (calm && motionOK) root.classList.add('motion-on');
-  function kept() { return calm ? localStorage : sessionStorage; }
 
   // ---- parts marked data-rise come up once, the first time they are seen. Parts already on screen are left alone.
   function rise() {
@@ -76,26 +74,11 @@
       .to(img, { y: (dy || -90) + 60, opacity: 0, duration: 0.5, ease: 'power2.in' }, 0.5);
   }
 
-  // ---- the fires keep moving after a scene has played. One button in the corner of each scene stops or starts all of them, the
-  // choice lasts for the visit, and a scene off screen rests by itself.
-  var PAUSE = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6v12M15 6v12"/></svg>';
-  var PLAY = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 5v14l11-7z"/></svg>';
-  function still() { return root.classList.contains('still'); }
-  function label(b) { b.innerHTML = still() ? PLAY : PAUSE; b.setAttribute('aria-label', still() ? 'Play the animation' : 'Pause the animation'); }
+  // ---- the scenes keep moving for as long as they are on screen. One that is off screen rests by itself.
   function ambient(scene) {
-    if (!motionOK) return;
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'motion'; label(b);
-    b.addEventListener('click', function () {
-      root.classList.toggle('still');
-      try { kept().setItem('by-still', still() ? '1' : ''); } catch (e) {}
-      document.querySelectorAll('.motion').forEach(label);
-    });
-    scene.appendChild(b);
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { scene.classList.toggle('away', !es[0].isIntersecting); }).observe(scene);
+    if (motionOK && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { scene.classList.toggle('away', !es[0].isIntersecting); }).observe(scene);
   }
-  try { if (kept().getItem('by-still')) root.classList.add('still'); } catch (e) {}
-  window.BYSite = { count: count, motionOK: motionOK, pop: pop, ambient: ambient, still: still };
+  window.BYSite = { count: count, motionOK: motionOK, pop: pop, ambient: ambient };
 
   // ---- what do you play: the nine classes become buttons and the list shows the one you picked
   document.querySelectorAll('[data-classes]').forEach(function (box) {

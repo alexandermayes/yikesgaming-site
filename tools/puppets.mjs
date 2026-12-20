@@ -1,7 +1,7 @@
 // Cuts Bing and Beti into the layers the site's moving puppets are made of (assets/js/puppet.js bends and draws them).
 // Everything comes from the approved master: the heads are the master's with the face lifted off, and the brows and noses go
-// back on as layers of their own. New here, in the master's ink and tones: eyes that can close and look about, arms and hands (limbs.mjs)
-// and things to hold. The mouths are painted live in mascots.js. Nothing is made by an image generator.
+// back on as layers of their own. New here, in the master's ink and tones: arms and hands (limbs.mjs)
+// and things to hold. The eyes and the mouths are painted live in mascots.js, apart from the master's own mouths, which are cut out whole. Nothing is made by an image generator.
 //
 //   node tools/puppets.mjs <outdir>
 //   python tools/puppet-pack.py <outdir> assets/puppets
@@ -19,26 +19,31 @@ const O = ink(13);
 const { part, done } = await openMaster(MASCOTS);
 
 // --- Bing -------------------------------------------------------------------------------------------------------------------
+// A head is a stack of solid pieces that slide over each other when it turns and never bend: the skull with the fur and the beard, the
+// near ear, the face, then the hair over the forehead. Each piece gets its own ink all the way round. The master only shows him turned
+// to our left, so there are two of each: 'l' as drawn, and 'r', which mascots.js mirrors to turn him the other way. The light still has
+// to come from our left there, so on those the lit edges go dark and the dark ones are lit.
+const FURS = { dark: '#4B2E18', mid: '#C08247', lit: '#FFB833', deep: '#8A5A30' };
+const inked = (ids, w = 26) => part(ids, undefined, [[ids, { style: `fill:${INK};stroke:${INK};stroke-width:${w};stroke-linejoin:round` }]]);
+const paint = (ids, c, w = 0) => [ids, { style: `fill:${c}` + (w ? `;stroke:${c};stroke-width:${w};stroke-linejoin:round` : '') }];
+const under = await part('158', undefined, [paint('158', FURS.dark, 30)]), shape = await part('157', undefined, [paint('157', '#fff')]);   // fur behind the face, for what a turn uncovers. It stays inside the skull's own outline
 const B = {
-  head: await part('157-166,174,175,193-211'), body: await part('141-145,245-269'),
-  browL: await part('172,183,185'), browR: await part('184,186'), nose: await part('171,173,177-179'),
+  body: await part('141-145,245-269'), browL: await part('172,183,185'), browR: await part('184,186'), mouth: await part('187-192,212-215'),
+  skull: [await part('157'), under, await part('195-202,208-210')], ear: [await inked('193', 22), await part('193,194,211')],
+  face: [await inked('158'), await part('158-166,174,175')], hair: [await inked('203', 24), await part('203-207')], nose: [await part('171,173,177-179')],
+  skullR: [await part('157'), under, await part('195-202,208-210', undefined, [paint('197-199,201,209', FURS.mid), paint('210,196', FURS.lit)])],
+  earR: [await inked('193', 22), await part('193,194,211', undefined, [paint('211', FURS.lit)])],
+  faceR: [await inked('158'), await part('158-166,174,175', undefined, [paint('161-166', FURS.deep), paint('175', FURS.lit)])],
+  hairR: [await inked('203', 24), await part('203-207', undefined, [paint('205-207', FURS.mid)])], noseR: [await part('171,173,177-179', undefined, [paint('171,173', FURS.deep)])],
 };
 // --- Beti: the sticker edge (1) is trimmed off and the face lifted out. 19-25 and 64-72 are the feet.
 const E = {
   body: await part('1-16,19-26,38-49,54-74,123-132', 1), armL: await part('76-94'), armR: await part('95-112,114'),
-  browL: await part('133-135'), browR: await part('136-138'), nose: await part('115-117'), eyeL: await part('32'), eyeR: await part('33'),
-  lashL: await part('51,52,75'), lashR: await part('34,35,53'), pupL: await part('36'), pupR: await part('37'),
+  browL: await part('133-135'), browR: await part('136-138'), nose: await part('115-117'), mouth: await part('27-31,50,118-122'),
+  mane: await part('1-16,40-49', 1), face: await part('26,38,39'), hornL: await part('123-125,129,130'), hornR: await part('126-128,131,132'),
 };
 await done();
 
-
-// An eye: an arch on top, a shallower one below, about its own middle. puppet.js knows the same numbers and closes it with them.
-export const EYES = { bing: [{ x: 222.5, y: 351, a: -3, w: 22, t: 13, b: 6.5 }, { x: 290.5, y: 341, a: -18, w: 22, t: 13, b: 7 }], beti: [{ x: 644.5, y: 353, a: 0, w: 25, t: 15, b: 15.5 }, { x: 742.5, y: 350, a: 0, w: 25, t: 15, b: 15.5 }] };
-const lens = e => { const k = 4 / 3; return `M${-e.w} 0C${-e.w * .55} ${-e.t * k} ${e.w * .55} ${-e.t * k} ${e.w} 0C${e.w * .55} ${e.b * k} ${-e.w * .55} ${e.b * k} ${-e.w} 0Z`; };
-const at = (e, b) => `<g transform="translate(${e.x} ${e.y}) rotate(${e.a})">${b}</g>`;
-const eye = e => at(e, `<path d="${lens(e)}" fill="#fff"/><path d="M${-e.w} 0C${-e.w * .55} ${e.b * 4 / 3} ${e.w * .55} ${e.b * 4 / 3} ${e.w} 0C${e.w * .5} ${e.b * .5} ${-e.w * .5} ${e.b * .5} ${-e.w} 0Z" fill="#C0C1C4"/>`);
-const lash = e => at(e, `<path d="M${-e.w - 2} 1.5C${-e.w * .55} ${-e.t * 4 / 3} ${e.w * .55} ${-e.t * 4 / 3} ${e.w + 1} 0" fill="none" ${ink(6.5)}/>`);
-const pupil = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="9.2" ry="8.8" fill="${INK}"/><ellipse cx="${x + 2}" cy="${y - 1}" rx="4.6" ry="3.8" fill="#fff"/>`;
 
 // Neither body has arms: those are drawn in limbs.mjs and can go anywhere. Where the master's arms covered the body, its side is closed
 // here in the same ink and fur. Beti's head goes over her shoulders, so it is cut out again along the ink under her mane.
@@ -73,10 +78,8 @@ const PROP_AT = [300, 390], hold = b => `<g transform="translate(${PROP_AT})">${
 const drop = (x, y, s = 1) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -22C9 -8 15 0 15 9A15 15 0 0 1 -15 9C-15 0 -9 -8 0 -22Z" fill="#8FD0EA" ${ink(7)}/><path transform="translate(${x} ${y}) scale(${s})" d="M-6 8A7 7 0 0 0 0 16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
 
 const layers = {
-  'bing-head': img(B.head),
-  'bing-eye-l': eye(EYES.bing[0]), 'bing-eye-r': eye(EYES.bing[1]), 'bing-lash-l': lash(EYES.bing[0]), 'bing-lash-r': lash(EYES.bing[1]),
-  'bing-pupil-l': pupil(233, 349.5), 'bing-pupil-r': pupil(300.5, 337.5),
-  'bing-brow-l': img(B.browL), 'bing-brow-r': img(B.browR), 'bing-nose': img(B.nose),
+  ...Object.fromEntries(['skull', 'ear', 'face', 'hair', 'nose'].flatMap(n => [['l', B[n]], ['r', B[n + 'R']]].map(([s, all]) => ['bing-' + n + '-' + s, (n === 'skull' ? `<filter id="thin" x="0" y="0" width="1" height="1"><feMorphology operator="erode" radius="11"/></filter><mask id="in" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1080">${img(shape, '', 'filter="url(#thin)"')}</mask>` : '') + all.map(i => i === under ? `<g mask="url(#in)">${img(i)}</g>` : img(i)).join('')]))),
+  'bing-brow-l': img(B.browL), 'bing-brow-r': img(B.browR), 'bing-own': img(B.mouth),
   // his own brows can only worry. These two are for when he has had enough.
   'bing-cross-l': `<path d="M196 318C212 313 230 318 246 333C247 338 243 342 238 340C224 330 210 327 197 328C192 326 192 320 196 318Z" fill="${INK}"/>`, 'bing-cross-r': `<path d="M316 303C300 301 283 309 270 326C270 331 274 335 279 332C291 321 303 315 316 313C321 310 320 304 316 303Z" fill="${INK}"/>`,
   // on the log
@@ -91,13 +94,12 @@ const layers = {
   'beti-sit-legs': FE.map(v => shank(...v, EFUR)).join(''),
   'beti-sit-body': ENECK + `<g mask="url(#e-bare)"><g clip-path="url(#e-torso)">${img(E.body, 'e-up')}</g></g>${ESIDES}` + `<path d="M724 714C722 722 720 728 717 732C712 737 698 747 683 754C672 757 664 758 656 755C642 750 630 742 618 732C612 728 606 720 600 715" fill="none" ${O}/>`,
   'beti-foot-l': sole(...FE[0], ESKIN), 'beti-foot-r': sole(...FE[1], ESKIN),
-  'beti-paw-l': img(E.body, 'e-paw-l'), 'beti-paw-r': img(E.body, 'e-paw-r'), ...legs('beti'), 'beti-mane': img(E.body, 'e-head'),
+  'beti-paw-l': img(E.body, 'e-paw-l'), 'beti-paw-r': img(E.body, 'e-paw-r'), ...legs('beti'), 'beti-mane': img(E.mane, 'e-head'), 'beti-face': img(E.face), 'beti-horn-l': img(E.hornL), 'beti-horn-r': img(E.hornR), 'beti-own': img(E.mouth),
   ...Object.fromEntries(['sword', 'torch', 'sign', 'flag', 'pole'].map(n => ['beti-' + n, hold(PROPS[n])])), 'beti-mug': hold(`<g transform="scale(-1 1)">${PROPS.mug}</g>`),
   // her claws are the master's own hands, laid along +x like the rest
   'beti-claw-a': `<g transform="translate(${OFF}) rotate(90) translate(-929 -411)">${img(E.armR, 'e-claw')}</g>`, 'beti-claw-b': `<g transform="translate(${OFF}) scale(1 -1) rotate(90) translate(-440 -411)">${img(E.armL, 'e-claw')}</g>`,
   ...limbs('bing'), ...limbs('beti'),
   'beti-sweat': drop(596, 318), 'beti-tear-l': drop(632, 376, .62), 'beti-tear-r': drop(756, 374, .62),
-  'beti-eye-l': img(E.eyeL), 'beti-eye-r': img(E.eyeR), 'beti-lash-l': img(E.lashL), 'beti-lash-r': img(E.lashR), 'beti-pupil-l': img(E.pupL), 'beti-pupil-r': img(E.pupR),
   'beti-brow-l': img(E.browL), 'beti-brow-r': img(E.browR), 'beti-nose': img(E.nose),
 };
 const BOX = [-320, -20, 1480, 960], SCALE = 1.5;

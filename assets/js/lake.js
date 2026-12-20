@@ -1,6 +1,6 @@
 // The Yikesheim lake on the home page. The longship rocks on the water with Beti in the middle of it and Bing doing the rowing, and as
 // you scroll past it sails a little way toward the hall. Tap either of them and the ship wobbles. The picture is complete without this
-// file. It runs only when GSAP and WebGL 2 are there, loads its pieces once the lake is near, and rests when you pause the scenes,
+// file. It runs only when GSAP and WebGL 2 are there, loads its pieces once the lake is near, and rests when you
 // scroll away or switch tabs.
 // The pieces are cut by tools/camp-scene.mjs, in the drawing's own units (2400 by 1000): the water and the hall with no ship, the sail
 // and mast, the hull, and the shore, trees and shade in front of it. Bing and Beti are the puppets from mascots.js, between sail and hull.
@@ -15,7 +15,7 @@
   var K = 0.66, CREW = { beti: ['wave', 1574.6, 234, [110, 90, 1150, 622]], bing: ['row', 1586, 234, [-60, 40, 660, 720]] };
   var KEEL = [1912, 812];                      // the middle of the hull at the waterline: the ship rocks about this point
   var SAIL = 140, SAIL_PHONE = 60;             // how far the ship sails toward the hall while the lake scrolls past
-  var small = window.matchMedia('(max-width: 700px)'), root = document.documentElement;
+  var small = window.matchMedia('(max-width: 700px)');
   function pct(n, of) { return (n / of * 100) + '%'; }
   function put(el, x, y, w, h) { el.style.left = pct(x, W); el.style.top = pct(y, H); el.style.width = pct(w, W); el.style.height = pct(h, H); }
 
@@ -78,10 +78,9 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
-    function resting() { return root.classList.contains('still') || lake.classList.contains('away'); }
+    function resting() { return lake.classList.contains('away'); }
     function sync() { var r = resting(); rock.forEach(function (t) { if (r) t.pause(); else t.resume(); }); }
     if (site.ambient) site.ambient(lake);
-    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['class'] });
     new MutationObserver(sync).observe(lake, { attributes: true, attributeFilter: ['class'] });
     sync();
 
