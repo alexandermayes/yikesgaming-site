@@ -10,7 +10,7 @@ const TONE = {
   bing: { fur: ['#4B2E18', '#C08247', '#FFB833'], skin: ['#4B2E18', '#C08247', '#FFB833'] },
   beti: { fur: ['#8DA3A3', '#FFFFFF', '#FFB833'], skin: ['#888968', '#CDC0AE', '#FFB833'] },
 };
-const W = 13;           // the ink, centred on the edge of a shape
+const W = 13, ARMW = 20;   // the ink, centred on the edge of a shape. An arm's is heavier than a finger's: it has to sit with the body's
 let n = 0;
 const path = p => 'M' + p.map(q => f(q[0]) + ' ' + f(q[1])).join('L') + 'Z';
 
@@ -43,6 +43,11 @@ const crease = (d, w = 7) => `<path d="${d}" fill="none" stroke="${INK}" stroke-
 const SIZE = { bing: 1.2, beti: 1.45 };
 const PALM = [[-8, -19], [14, -31], [44, -35], [60, -22], [63, 2], [57, 25], [40, 35], [14, 29], [-8, 20], [-16, 0]];
 const folded = (x, r = 12.5) => [[27, 27.5, r - 1], [30, 10, r], [31, -8.5, r], [29, -27, r]].map(([a, y, q], i) => tube([[x - 17, y * .96, q], [x + 13 - Math.abs(i - 1.6) * 2.6, y, q]]));
+// The back of a hand: a short crease across each finger where it meets the hand, at [x, y, the finger's angle].
+const knuckles = list => list.map(([x, y, a]) => { const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return `<path d="M${f(x + 6 * s)} ${f(y - 6 * c)}q${f(4 * c)} ${f(6 * c - 4 * s)} 0 ${f(12 * c)}" transform="rotate(0)" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>`; }).join('');
+// the knuckle end of a fist from the back: four bumps across the front of the hand
+const RIDGE = [[40, -36], [62, -36], [76, -30], [82, -18], [80, -6], [84, 6], [82, 18], [84, 28], [76, 37], [56, 38], [40, 32]];
+const gaps = ys => ys.map(y => `<path d="M64 ${y}L80 ${y}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`).join('');
 const HANDS = {
   // at ease, seen from the back: the fingers hang together and curl a little
   rest: (p, up) => one([lump(PALM)], p, up, { all: { s: 26 } }) + each([tube([[50, 25, 11], [70, 27, 11], [86, 21, 10]]), tube([[54, 10, 12], [78, 11, 12], [95, 3, 11]]), tube([[55, -7, 12.5], [80, -8, 12.5], [98, -15, 11.5]]), tube([[50, -23, 12], [72, -27, 12], [88, -34, 11]])], p, up, { r: 4, s: 9 })
@@ -58,6 +63,16 @@ const HANDS = {
   over: (p, up) => each(folded(52), p, up, { r: 4, s: 9 }) + each([tube([[10, -27, 14], [32, -40, 13.5], [53, -33, 12.5]])], p, up, { r: 4, s: 10 }) + tone(lump([[-4, -20], [14, -33], [26, -30], [22, -12], [2, -6]]), p, up, { r: 0, s: 16 }),
   point: (p, up) => one([lump(PALM)], p, up, { all: { s: 24 } }) + each([tube([[46, -24, 12.5], [80, -27, 12.5], [110, -27, 11.5]])], p, up, { r: 4, s: 9 }) + each(folded(50, 12).slice(0, 3), p, up, { r: 4, s: 9 }) + each([tube([[10, -23, 14], [32, -22, 13], [50, -8, 12]])], p, up, { r: 4, s: 10 }) + tone(lump([[-4, -18], [12, -32], [24, -28], [20, -12], [2, -6]]), p, up, { r: 0, s: 16 }),
   thumb: (p, up) => one([tube([[16, -22, 15], [22, -52, 14], [18, -78, 13]]), lump(PALM)], p, up, { 0: { r: 4, s: 10 }, 1: { r: 0, s: 24 } }) + each(folded(52), p, up, { r: 4, s: 9 }),
+  // The same hands from the back (-k, for knuckles). Drawn as the right hand, so the thumb is still on top: mascots.js mirrors a picture
+  // by which side of the hand it shows, never by where the arm points. No crease on the back: knuckles, and a thumb that lies alongside.
+  'open-k': (p, up) => each([tube([[2, -14, 15], [22, -40, 14], [33, -58, 12.5]])], p, up, { r: 4, s: 10 }) + one([tube([[42, 22, 14], [62, 35, 14], [76, 47, 13]]), tube([[48, 9, 14.5], [76, 17, 14.5], [95, 25, 13]]), tube([[48, -8, 14.5], [80, -10, 14.5], [101, -13, 13]]), tube([[44, -23, 14.5], [70, -37, 14.5], [88, -49, 13]]), lump(PALM)], p, up, { all: { r: 4, s: 9 }, 4: { r: 0, s: 26 } })
+    + knuckles([[52, 26, 34], [58, 12, 17], [60, -9, -4], [55, -27, -30]]),
+  'flat-k': (p, up) => each([tube([[4, -20, 14], [28, -34, 13], [50, -37, 11.5]])], p, up, { r: 4, s: 10 }) + one([tube([[46, 27, 11.5], [72, 27, 11.5], [90, 23, 10.5]]), tube([[50, 11, 12.5], [84, 11, 12.5], [106, 8, 11.5]]), tube([[50, -7, 12.5], [88, -8, 12.5], [112, -9, 11.5]]), tube([[48, -24, 12.5], [80, -26, 12.5], [102, -26, 11.5]]), lump(PALM)], p, up, { all: { r: 4, s: 9 }, 4: { r: 0, s: 26 } })
+    + knuckles([[56, 27, 0], [62, 11, 0], [64, -8, 0], [60, -25, 0]]),
+  // A fist from the back: the back of the hand runs on to a ridge of knuckles, and the thumb lies along the top, wrapped round in front.
+  'point-k': (p, up) => one([lump(PALM), lump([[40, -18], [64, -18], [78, -12], [82, 0], [80, 8], [84, 16], [82, 26], [76, 37], [56, 38], [40, 32]])], p, up, { 0: { r: 0, s: 26 }, 1: { r: 4, s: 12 } }) + gaps([4, 20]) + each([tube([[42, -22, 12.5], [80, -27, 12.5], [110, -27, 11.5]])], p, up, { r: 4, s: 9 }) + knuckles([[58, -23, 0]]),
+  'fist-k': (p, up) => one([lump(PALM), lump(RIDGE)], p, up, { 0: { r: 0, s: 26 }, 1: { r: 4, s: 12 } }) + gaps([-12, 4, 20]) + each([tube([[2, -22, 13.5], [26, -34, 12.5], [52, -34, 11]])], p, up, { r: 4, s: 10 }),
+  'thumb-k': (p, up) => each([tube([[16, -18, 15], [20, -52, 14], [16, -78, 13]])], p, up, { r: 4, s: 10 }) + one([lump(PALM), lump(RIDGE)], p, up, { 0: { r: 0, s: 26 }, 1: { r: 4, s: 12 } }) + gaps([-12, 4, 20]),
 };
 export const SHAPES = Object.keys(HANDS);
 
@@ -82,11 +97,11 @@ function outline(who) {
 }
 // The ink runs from nothing at the shoulder, so the arm grows out of the body instead of being stuck on it.
 function inkArm(who) {
-  const { all } = outline(who), h = ARM[who].half[0][1], id = 'ia' + n++, taper = s => `M2 ${s * h}L54 ${f(s * (width(ARM[who].half, 54) + 6.5))}L54 ${s * 30}L2 ${s * 30}Z`;
-  return `<clipPath id="${id}"><path d="M50 -300H500V300H50Z"/></clipPath><g clip-path="url(#${id})">${inkOf(all)}</g><path d="${taper(-1)}${taper(1)}" fill="${INK}"/>`;
+  const { all } = outline(who), h = ARM[who].half[0][1], id = 'ia' + n++, taper = s => `M2 ${s * h}L54 ${f(s * (width(ARM[who].half, 54) + ARMW / 2))}L54 ${s * 30}L2 ${s * 30}Z`;
+  return `<clipPath id="${id}"><path d="M50 -300H500V300H50Z"/></clipPath><g clip-path="url(#${id})">${inkOf(all, ARMW)}</g><path d="${taper(-1)}${taper(1)}" fill="${INK}"/>`;
 }
 // The shoulder's own ink. It goes behind the body, so it only shows where the shoulder sticks out past it.
-function inkCap(who) { const id = 'ic' + n++; return `<clipPath id="${id}"><path d="M-200 -300H${LEN[who] * .5}V300H-200Z"/></clipPath><g clip-path="url(#${id})">${inkOf(outline(who).all)}</g>`; }
+function inkCap(who) { const id = 'ic' + n++; return `<clipPath id="${id}"><path d="M-200 -300H${LEN[who] * .5}V300H-200Z"/></clipPath><g clip-path="url(#${id})">${inkOf(outline(who).all, ARMW)}</g>`; }
 function furArm(who, up) {
   const { all } = outline(who), p = TONE[who].fur, e = LEN[who], mir = up ? '' : 'transform="scale(1 -1)"', id = 'fa' + n++;
   // three tones in locks of fur: dark on the far side, a rim where the light lands, and a few loose locks between

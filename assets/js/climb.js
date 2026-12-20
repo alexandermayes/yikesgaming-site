@@ -15,7 +15,7 @@
   // The walkers: their still's size and where the feet are in it, and the point between the feet in the puppet's own units. Both are
   // drawn at one scale, TALL units to the walker's height, so Beti is always the shorter one.
   var TALL = 900, BING = { who: 'bing', src: 'climb-bing.webp', w: 700, h: 880, x: 330, y: 838, foot: [290, 900] }, BETI = { who: 'beti', src: 'climb-beti.webp', w: 770, h: 960, x: 335, y: 872, foot: [665, 884] };
-  var cast = window.BYMascots, pups = null, layer = null, U = 1;
+  var cast = window.BYMascots, worlds = window.BYWorld, world = null, asked = false, half = false, pups = null, layer = null, U = 1;
   var down, last, total, counter = document.querySelector('[data-climb-count]');
   function read() {
     rows = Array.prototype.slice.call(document.querySelectorAll('#bosses li'));
@@ -91,7 +91,7 @@
       el('path', { d: 'M-5 4C-9 -2 -7 -7 -7 -12C-3 -9 -1 -6 0 -3C2 -8 5 -12 4 -18C9 -12 9 -3 5 4Z', fill: '#FFF1C2' }, f);
       el('path', { d: 'M-18 -84H18L12 -64H-12Z', fill: '#3A4748', stroke: '#050505', 'stroke-width': 6, 'stroke-linejoin': 'round' }, t);
       el('path', { d: 'M-12 -78H10', fill: 'none', stroke: '#8C979A', 'stroke-width': 3, 'stroke-linecap': 'round' }, t);
-      torches[i] = { at: at[i], post: t, show: [lit, f] };
+      torches[i] = { at: at[i], post: t, show: [lit, f], halo: lit.firstChild, flame: worlds && new worlds.Fire(48, 82, { tongues: 3, seed: i * 1.7, across: p.x / S.w, air: 1.1 }), parts: f.childNodes };
       if (!down[i]) torches[i].show.forEach(function (e) { e.setAttribute('visibility', 'hidden'); });
     });
     function walker(w) {
@@ -198,12 +198,12 @@
         .call(function () { e.face('grin'); e.hips(); }, null, 2);
     }
     var CHAT = [
-      function (tl) { tl.call(function () { up(pups.beti); pups.beti.face('wow'); }, null, 0).call(function () { pups.beti.face('grin'); pups.beti.talk('that one next'); }, null, 0.9).call(function () { up(pups.bing); pups.bing.face('panic'); pups.bing.shiver(0.8); }, null, 1.7).call(function () { pups.bing.home(); pups.bing.palm(); }, null, 2.9); },
-      function (tl) { tl.call(function () { pups.bing.home(); pups.bing.talk('are we there yet'); }, null, 0).call(function () { pups.beti.look(0, 0); pups.beti.laugh(6); }, null, 1.4).call(function () { pups.bing.face('annoyed'); }, null, 2.4); },
+      function (tl) { tl.call(function () { up(pups.beti); pups.beti.face('wow'); }, null, 0).call(function () { pups.beti.face('grin'); pups.beti.talk('That one next.'); }, null, 0.9).call(function () { up(pups.bing); pups.bing.face('panic'); pups.bing.shiver(0.8); }, null, 1.7).call(function () { pups.bing.home(); pups.bing.palm(); }, null, 2.9); },
+      function (tl) { tl.call(function () { pups.bing.home(); pups.bing.talk('Are we there yet?'); }, null, 0).call(function () { pups.beti.look(0, 0); pups.beti.laugh(6); }, null, 1.4).call(function () { pups.bing.face('annoyed'); }, null, 2.4); },
       function (tl) { tl.call(function () { pups.beti.look(0, 0); pups.beti.dance(); }, null, 0).call(function () { pups.bing.face('sideeye'); }, null, 0.6).call(function () { pups.bing.face('happy'); pups.bing.thumbs(); }, null, 1.9); },
       function (tl) { tl.call(function () { pups.bing.fret(); pups.bing.shiver(1.2); }, null, 0).call(function () { pups.beti.look(0, 0); pups.beti.face('soft'); pups.beti.nod(1); }, null, 0.9).call(function () { pups.bing.face('sulk'); }, null, 1.8); }
     ], said = Math.floor(Math.random() * CHAT.length);
-    function off() { stride(true); if (pups) { pups.bing.express('uneasy'); pups.beti.express('grin'); pups.beti.settle(); } }
+    function off() { stride(true); if (pups) { pups.bing.express('neutral'); pups.beti.express('neutral'); pups.beti.settle(); } }
     function play() {
       var o = { v: 0 }, n = 0, done = {};
       told = false;
@@ -258,24 +258,49 @@
       [bing, beti].forEach(function (w) { w.img.setAttribute('opacity', 0); dress(w, pups[w.who]); });
       pups.bing.flip = bing.to; stride(walking); if (walking) pups.beti.express('grin');
     }
-    [[bing, 'bingsmile'], [beti, 'beti']].forEach(function (w) {
-      w[0].g.addEventListener('click', function () {
-        if (!moves || !site.pop) return;
-        var r = w[0].g.getBoundingClientRect(); site.pop(r.left + r.width / 2, r.top, w[1]);
-        if (walking) return;
-        hop(w[0]); if (pups) { pups[w[0].who].look(0, 0); pups[w[0].who].face(w[0] === bing ? 'shock' : 'laugh', true); }
+    // Poke one on the path: they flinch where you poked and say something; keep at it and they get annoyed. On the march they're busy.
+    [bing, beti].forEach(function (w) {
+      var hit = null;
+      w.g.addEventListener('click', function (e) {
+        if (!moves || !pups) return;
+        if (!hit) hit = cast.pester(pups[w.who], { other: pups[w === bing ? 'beti' : 'bing'], cast: [pups.bing, pups.beti], busy: function () { return walking; } });
+        if (!walking) hop(w);
+        hit(e.clientX, e.clientY);
       });
     });
     now = { svg: svg, play: play, settle: settle, tell: tell, queue: queue, wear: wear, dress: function () { dress(bing, pups.bing); dress(beti, pups.beti); }, torches: torches, tl: null, rest: null };
     U = box.clientWidth / S.w || 1;
-    settle(); if (pups) wear();
+    stack(); settle(); if (pups) wear();
     if (played) queue();
   }
+
+  // Back to front: the far half of the setting, the trail and torches, the walkers, the near half.
+  function stack() { [world && world.back, now.svg, layer, world && world.front].forEach(function (e) { if (e) box.appendChild(e); }); }
 
   // Off screen they stop where they are.
   function sync() {
     var r = box.classList.contains('away');
     [now.tl, now.rest].forEach(function (t) { if (t) t.paused(r); });
+  }
+
+  // The mountain itself: a living setting (world.js) over the picture, with the trail, the torches and the walkers between its two halves.
+  function living(tall) {
+    if (!worlds) return;
+    asked = true;
+    if (world) { world.stop(); world.back.remove(); world.front.remove(); world = null; }
+    worlds.open(tall ? 'climb-tall' : 'climb-wide', { v: box.getAttribute('data-climb') ? '?v=' + box.getAttribute('data-climb') : '' }).then(function (w) {
+      if (tall !== small.matches) return;   // turned round while it loaded
+      world = w; stack(); w.start(box, box, box);
+      w.each = function (t, dt, burn) {
+        if ((half = !half)) return;
+        now.torches.forEach(function (o, i) {
+          if (!down[i]) return;
+          var b = 0.7 * burn + 0.3 * Math.sin(t * 7.3 + i * 2.1); o.halo.setAttribute('r', (118 * (1 + 0.07 * b)).toFixed(1));
+          [0, 2, 3].forEach(function (l, k) { var e = o.parts[k]; if (e.hasAttribute('class')) e.removeAttribute('class'); e.setAttribute('d', o.flame.path(l, t)); });
+        });
+      };
+      requestAnimationFrame(function () { w.back.classList.add('on'); w.front.classList.add('on'); });
+    }).catch(function () {});
   }
 
   // Pointing at a boss in the list nudges its torch.
@@ -288,7 +313,7 @@
     });
   }
   build(); point();
-  small.addEventListener('change', build);
+  small.addEventListener('change', function () { build(); if (asked) living(small.matches); });
   // Newer logs from HQ replaced the list (raids.js): climb to where the raid is now.
   document.addEventListener('by:bosses', function () { read(); build(); point(); });
   if (!moves || !('IntersectionObserver' in window)) return;
@@ -297,9 +322,9 @@
   if (cast) {
     var near = new IntersectionObserver(function (es) {
       if (!es[0].isIntersecting) return;
-      near.disconnect();
+      near.disconnect(); living(small.matches);
       Promise.all([cast.make('bing', 'stand', { scene: box }), cast.make('beti', 'stand', { scene: box })]).then(function (m) {
-        layer = document.createElement('div'); layer.className = 'climb-cast'; layer.setAttribute('aria-hidden', 'true'); box.appendChild(layer);
+        layer = document.createElement('div'); layer.className = 'climb-cast'; layer.setAttribute('aria-hidden', 'true'); stack();
         m.forEach(function (c) { c.curious = false; layer.appendChild(c.canvas); cast.fit(c); });
         pups = { bing: m[0], beti: m[1] }; now.wear();
         new ResizeObserver(function () { U = box.clientWidth / (small.matches ? SCENES.tall : SCENES.wide).w; now.dress(); }).observe(box);

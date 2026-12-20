@@ -26,7 +26,8 @@ turned, it's wrong.
 | Move the hand and let the arm follow | Shoulder, then forearm, then wrist, then fingers |
 | Start and stop everything together | Offset each part by one to three frames |
 | Swap one mouth picture for another | Paint the mouth from numbers, so any shape flows into any other |
-| Slide or stretch the face inside a fixed outline to turn the head | Cut the head into solid pieces and move each one by how far out it sits. No piece ever bends |
+| Lay the face on top of the fur, with its own outline, and slide it about. It looks like a mask | Put the fur in front, with a hole to look out of. The skin goes about behind it, and the fur throws a shadow on it |
+| Stretch the face to turn the head | Move the eyes, brows, nose and mouth by how far out each one sits. None of them ever bends |
 | Squash an eye to shut it | Paint the eye from numbers: the lid comes down over it, at full ink thickness |
 | Change the face and nothing else | Brows, lids, mouth, then head, with a small dip or a blink at the turn |
 | Slide between poses at one speed | Leave fast, arrive past the mark, ease back |
@@ -58,21 +59,30 @@ The order is feet, hips, chest, head. The feet stay where they are, the hips mov
 - **The hips carry everything.** When they lean one way, the hips go the other way so they don't look about to fall.
 - **The spine is a curve** from the hips to the chest, and the body is laid along it. Both edges of the body keep their angle to the spine,
   so it bends and never slants. Keep a lean under about 12 degrees.
-- **The head is a stack of solid pieces:** skull, face, eyes, mouth, nose, brows, then the hair or the horns. It turns about the neck and
-  takes less than half of the chest's lean, so it stays nearly level. Only the tips of the hair, mane and beard are loose.
+- **The head, back to front:** skin, eyes, mouth, nose, brows, then the fur round the face, then the ear, the hair or the horns. It turns about the neck and
+  takes less than half of the chest's lean, so it stays nearly level.
+- **The fur is in front of the face.** The fur goes with the skull, so it stays put while the face turns behind it, and an eye or a corner of the
+  mouth can go a little way under it. Only the fur's inner edge gives, about a third of the way (`brink`).
+- **Every lock is on its own spring** (`LOCKS`): the hair, mane, beard, flanks and elbows. Each is late when they move, swings past when they
+  stop, and takes the wind. Stiffness differs from lock to lock, or a head of hair swings like a board.
 - **To turn a head, move the pieces and never bend them.** Each sits on a ball, the nose furthest out, the ears behind (`out` in `BODY`).
   When the head turns, each slides round as one piece and gets a little narrower at the side. The ink stays as thick as it was drawn.
-- **Bing has two heads.** The master shows him turned to our left. Past the middle he swaps to the same drawing mirrored, with the light put
-  back on our left, so he really faces Beti. His eyes are shut for the frames where it swaps. Beti faces front, so she needs only one.
+- **Bing has two heads, and he turns through the front.** The master shows him turned to our left; the mirrored copy, relit from the left,
+  faces Beti. As he turns, both heads are pulled to the same front view (`FRONT` landmarks and a thin-plate spline, `plate()`), so at the
+  middle they match and a 0.14 s fade swaps them with nothing jumping. The ears slide behind the skull as they turn away. Beti faces front,
+  so she needs only one. Check a turn with a sweep of held turns, not one frame.
+- **A head turn is a smooth curve.** The aim is smoothed first, then sprung with hardly any bounce, so a fast change never snaps.
 - **`look(1, 0)` from Bing is a full turn to Beti.** The eyes get there first, then the head swings round with a dip and a blink. Below about
   0.45 he only looks across. Once he's turned, his face is nearer to her: check her hands stay off it.
 - **Going down is the knees.** `squash` lowers the hips and the legs fold. Only the belly gets a little wider. Below 0 the legs
   straighten, which is the push before a jump. On a log, the spine shortens a little instead.
 - **A leg is a thigh over a shin over a foot.** The fur at the end of the thigh covers the knee. The foot is stiff and stays put until it
   steps, and a foot that moves is always lifted. `sL` and `sR` step each foot out, `hip` shifts the weight.
+- **Knees point at us.** Beti's knees bowing out (`knee` in `BODY`) made an M between her legs. Keep them low.
 - **Walking:** one foot is always down and slides back exactly as fast as the ground passes. The other lifts, knee first. The hips
   dip at each step and roll over the foot that's down, and the chest turns against them.
-- **Nobody stands still.** Every few seconds the weight goes to the other foot.
+- **Nobody stands still.** Every few seconds the weight goes to the other foot, and between acts they fidget: a glance, an ear, a
+  smile that comes and goes, a sigh, toes (`fidget()`). Never while a scene is acting or someone is poking them.
 
 ## Arms
 
@@ -88,15 +98,33 @@ The order is feet, hips, chest, head. The feet stay where they are, the hips mov
 
 ## Hands
 
-Rest, open, flat, point, thumb, grip, and claws for Beti. A hand changes shape in the middle of a move, when it's fastest, and grows a
+Rest, open, flat, point, thumb, grip, and claws for Beti. Every hand picture shows one side of the hand, and comes in two:
+the plain one shows the palm, the `-k` one the back (knuckle creases, the thumb tucked behind). Rest only comes from the back.
+`mascots.js` mirrors a picture by which side it shows, never by the arm's angle, so a hand is always the right hand for its arm.
+Mirror by angle and half the hands turn into the other hand.
+
+Which side we see follows the wrist: a hand that hangs or points across the body shows its back, and one that points out or up
+shows its palm. Set the side in the arm (`'palm'` or `'back'`, the sixth item) when the pose says otherwise:
+
+- Shows the back: "Me?" (the finger turns in to his chest), hands over the eyes, fists on the hips, a slap on the knee.
+- Shows the palm: stop, wave and shrug (palms out), anything held. Every grip is the palm side, thumb up.
+
+Hands on hips are fists at the waist, backs to us, knuckles on the hip, elbows out (find them with `grab()`, never by guessing
+angles). A mug is held round its middle: the fingers close over it and the handle stands out past them, and it must be bigger
+than the fist or the fist hides it. Bing carries his lantern in the fist that doesn't hold the staff. It hangs from the top of its
+bail, the bail shows below his fingers, and it swings a little behind his walk. A hand changes shape in the middle of a move, when it's fastest, and grows a
 touch as it opens. A grip is drawn in two halves with the thing between them, so it's always held and never stuck on top. Keep the
 wrist straight and the elbow low when they hold something. Poles and staffs stay close to upright and have their foot on the ground.
+
+To check hands, zoom in on every wrist in every pose and every hold: look for the thumb on the right side and creases only on a palm.
 
 ## Faces
 
 - A face is one thing. If the mouth changes and the eyes don't, it looks like a mask.
 - The order is brows, lids, mouth, head, about a frame or two apart.
-- Their calm faces, Bing's grimace and Beti's roar, use the master's own mouths, cut out whole. The other mouths are painted to match: thick
+- **At rest the face is plain** (`neutral`): mouth shut, brows easy, Beti's one fang over her lip. The grimace and the roar are
+  reactions, not how they sit. A scene can start on the face its still picture shows and let it go after a second.
+- Bing's grimace and Beti's roar use the master's own mouths, cut out whole. The other mouths are painted to match: thick
   ink, a fang each side, plain teeth between, never a neat row.
 - A mouth that opens wide pushes the chin down. The face gets no longer anywhere else.
 - Keep it uneven: one brow up, one lid lower, the mouth pulled to one side.
@@ -104,6 +132,8 @@ wrist straight and the elbow low when they hold something. Poles and staffs stay
 - Don't change the expression in the middle of a fast head turn. Nobody sees it. Change it just before or just after.
 - A blink has a reason: a thought, a turn of the head, or the moment a face changes.
 - Big faces last under a second.
+- Skin folds with the face: lines between the brows when they pinch, across the forehead when they lift, and beside the nose when a cheek goes up.
+- Near a fire, its light shows in the eyes and moves with the flames.
 
 ## Acting together
 
@@ -113,6 +143,31 @@ wrist straight and the elbow low when they hold something. Poles and staffs stay
 - One of them acts, the other reacts 0.2 to 0.6 seconds later.
 - The eyes go first. Looking at something tells people where to look too.
 - One is quiet while the other is busy.
+
+## Being poked
+
+- A poke lands where you poked: the head flinches away from it, or the body gives and comes back on springs (`jab`), and the fur there
+  is pushed (`ruffle`). Moving the mouse over them ruffles the fur too.
+- It stops whatever they were doing. The one next to them turns to watch.
+- Poke again within a few seconds and they get more annoyed (`ANNOY`, five steps each). Bing goes from "Hey." to calling for Beti, who steps
+  in. Beti goes from "Yeah?" to a roar that makes Bing jump. Eight quiet seconds and they've forgiven you.
+- What they say shows in a bubble over the head that speaks, its tail at the head, inside the screen. A shout (capitals) gets the loud
+  bubble. Screen readers hear the line once from a status region; the bubble itself is hidden from them. Every `talk()` shows a bubble, so
+  write the words as a sentence.
+- When they're on the move they say "Busy." and keep going.
+- They watch the pointer only when it's over their scene, and only when they aren't acting. The eyes follow every move; the head only
+  turns for a real one.
+
+## Where they are
+
+The setting acts as well (`assets/js/world.js`), and it follows the same rules.
+
+- **One wind and one fire for everything** (`BYPuppet.wind(x)`, `BYPuppet.burn()`). A gust crosses the scene from left to right, so the trees, the
+  grass, the smoke and their fur take it one after another. When the fire jumps, the ground, the trees and their faces brighten on the same frame.
+- **A flame is drawn new on every frame** from tongues that rise, lean and break off (`Fire`). Never turn or stretch a flame picture.
+- **Near things move more than far things**, and nothing far away moves fast.
+- **Small surprises are rare.** A shooting star or a pair of eyes in the trees every half a minute or so, never during a joke.
+- If you notice the background before the pair, turn it down.
 
 ## New drawings
 

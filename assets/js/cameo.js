@@ -11,13 +11,13 @@
     // The photo nobody has taken yet. Bing blinks in every one.
     photo: {
       view: [-110, 0, 1520, 910], who: { bing: ['free', 0, 'hang'], beti: ['wave', 205, 'hips'] },
-      rest: function (c) { c.bing.face('uneasy'); c.beti.face('grin'); c.bing.look(0, 0); c.beti.look(0, 0); },
+      rest: function (c) { c.bing.face('neutral'); c.beti.face('neutral'); c.bing.look(0, 0); c.beti.look(0, 0); },
       acts: [
         function (tl, c) {
-          tl.call(function () { c.bing.look(0, 0); c.beti.look(0, 0); c.beti.talk('everybody say yikes'); }, null, 0).call(function () { c.bing.hips(); c.bing.face('proud'); }, null, 0.7)
+          tl.call(function () { c.bing.look(0, 0); c.beti.look(0, 0); c.beti.talk('Everybody say yikes!'); }, null, 0).call(function () { c.bing.hips(); c.bing.face('proud'); }, null, 0.7)
             .call(function () { c.beti.cheer(); }, null, 1.8).call(function () { c.bing.yay(); }, null, 2)
             .call(function () { c.bing.face('wince', true); }, null, 2.75).call(flash, [c], 2.85)
-            .call(function () { c.bing.palm(); }, null, 3.5).call(function () { c.beti.look(-1, 0); c.beti.pointLaugh(); }, null, 3.9).to({}, { duration: 1 });
+            .call(function () { c.bing.palm(); }, null, 3.5).call(function () { c.beti.look(-1, 0); c.beti.laugh(6); }, null, 3.9).to({}, { duration: 1 });
         },
         function (tl, c) {   // rabbit ears
           tl.call(function () { c.beti.look(-0.8, 0); c.beti.plot(); }, null, 0).call(function () { c.bing.face('happy'); c.bing.thumbs(); c.beti.strike({ L: [112, 190, 8, 'point', 1], lean: -4, tilt: 4 }, { t: 0.24 }); c.beti.look(0, 0); c.beti.face('cheeky'); }, null, 1.5).call(flash, [c], 2.6)
@@ -28,23 +28,23 @@
     // Looking for more: the sign does the asking, and Bing isn't sure about any of it.
     join: {
       view: [-110, 0, 1520, 910], who: { bing: ['free', 0, 'hang'], beti: ['wave', 200, 'hips', 'sign'] },
-      rest: function (c) { c.bing.home(); c.bing.face('worry'); c.beti.look(0, 0); c.beti.face('grin'); },
+      rest: function (c) { c.bing.home(); c.bing.face('neutral'); c.beti.look(0, 0); c.beti.face('neutral'); },
       acts: [
         function (tl, c) {   // she calls it out, and the sign goes up and down
-          tl.call(function () { c.beti.look(0, 0); c.beti.talk('looking for more come raid with us'); c.beti.line().to(c.beti.p, { armR: 14, duration: 0.2 }).to(c.beti.p, { armR: -5, duration: 0.24, repeat: 5, yoyo: true, ease: 'sine.inOut' }).to(c.beti.p, { armR: 0, duration: 0.3 }); }, null, 0)
+          tl.call(function () { c.beti.look(0, 0); c.beti.talk('We need more. Come raid with us.'); c.beti.line().to(c.beti.p, { armR: 14, duration: 0.2 }).to(c.beti.p, { armR: -5, duration: 0.24, repeat: 5, yoyo: true, ease: 'sine.inOut' }).to(c.beti.p, { armR: 0, duration: 0.3 }); }, null, 0)
             .call(function () { c.bing.look(1, 0); c.bing.face('sideeye'); }, null, 1).call(function () { c.bing.look(0, 0); c.bing.face('happy'); c.bing.thumbs(); }, null, 2.2).to({}, { duration: 0.8 });
         },
         function (tl, c) { tl.call(function () { c.beti.look(-1, 0); c.beti.nudge(56); }, null, 0).call(function () { c.bing.face('shock', true); c.bing.recoil(); c.bing.line().to(c.bing.p, { x: -22, duration: 0.1, ease: 'power3.out' }).to(c.bing.p, { x: 0, duration: 0.8, ease: 'back.out(1.6)' }); }, null, 0.34).call(function () { c.bing.settle(); c.bing.look(0, 0); c.bing.talk('hi'); c.bing.nod(2); }, null, 1.6).call(function () { c.beti.look(0, 0); c.beti.face('wink'); }, null, 2.2); },
-        function (tl, c) { tl.call(function () { c.bing.look(1, -0.8); c.bing.fret(); }, null, 0).call(function () { c.bing.settle(); c.bing.talk('four more please'); }, null, 2.1).call(function () { c.beti.laugh(4); }, null, 3.1).to({}, { duration: 0.8 }); }
+        function (tl, c) { tl.call(function () { c.bing.look(1, -0.8); c.bing.fret(); }, null, 0).call(function () { c.bing.settle(); c.bing.talk('Four more, please.'); }, null, 2.1).call(function () { c.beti.laugh(4); }, null, 3.1).to({}, { duration: 0.8 }); }
       ]
     },
     // Ready check.
     ready: {
       view: [-210, 0, 1620, 910], who: { bing: ['free', 0, 'hang', 'sword'], beti: ['wave', 200, 'hips', 'torch'] },
-      rest: function (c) { c.bing.home(); c.bing.face('uneasy'); c.beti.look(0, 0); c.beti.face('scheming'); },
+      rest: function (c) { c.bing.home(); c.bing.face('neutral'); c.beti.look(0, 0); c.beti.face('smirk'); },
       acts: [
         function (tl, c) {   // she calls the pull. He was not ready.
-          tl.call(function () { c.beti.look(-1, 0); c.beti.talk('ready check'); }, null, 0).call(function () { c.bing.look(1, 0); c.bing.face('panic'); c.bing.recoil(); }, null, 1)
+          tl.call(function () { c.beti.look(-1, 0); c.beti.talk('Ready check!'); }, null, 0).call(function () { c.bing.look(1, 0); c.bing.face('panic'); c.bing.recoil(); }, null, 1)
             .call(function () { c.beti.look(0, 0); c.beti.strike('point', { t: 0.15, wind: 0.24, over: 2 }); c.beti.face('warcry', true); c.beti.hop(46); }, null, 2).call(function () { c.bing.face('shock', true); c.bing.hop(30); }, null, 2.25).call(function () { c.bing.palm(); }, null, 3.3).to({}, { duration: 0.9 });
         },
         function (tl, c) {   // a practice swing
@@ -56,22 +56,17 @@
     // 404: he went to look for the page as well.
     lost: {
       view: [-210, 0, 940, 910], who: { bing: ['free', 0, 'hang', 'torch'] },
-      rest: function (c) { c.bing.look(-0.8, 0); c.bing.face('uneasy'); },
+      rest: function (c) { c.bing.look(-0.8, 0); c.bing.face('neutral'); },
       acts: [
         function (tl, c) {   // a hand over his eyes, one way and then the other
           var b = c.bing;
           tl.call(function () { b.look(-1, 0); b.line().to(b.p, { hx: -0.9, lean: -5, armL: 12, duration: 0.5, ease: 'back.out(1.4)' }); }, null, 0)
             .call(function () { b.look(1, 0); b.line().to(b.p, { hx: 1, lean: 5, armL: -14, duration: 0.5, ease: 'back.out(1.4)' }); }, null, 1.3)
-            .call(function () { b.look(0, 0); b.settle(); b.face('worry'); b.talk('hello'); }, null, 2.6).call(function () { b.shrug(); }, null, 3.6).to({}, { duration: 1.1 });
+            .call(function () { b.look(0, 0); b.settle(); b.face('worry'); b.talk('Hello?'); }, null, 2.6).call(function () { b.shrug(); }, null, 3.6).to({}, { duration: 1.1 });
         },
         function (tl, c) { var b = c.bing; tl.call(function () { b.ears(); b.look(1, -0.4); }, null, 0).call(function () { b.face('shock', true); b.recoil(); }, null, 0.6).call(function () { b.shiver(1); b.face('panic'); }, null, 1.2).call(function () { b.phew(); }, null, 2.6).to({}, { duration: 1.2 }); }
       ]
     }
-  };
-  var EMOTES = { bing: ['bingsmile', 'bingyikes', 'bingwink', 'bingoof'], beti: ['beti', 'lfg', 'joinvc'] };
-  var ASK = {
-    bing: [function (tl, c) { tl.call(function () { c.bing.look(0, 0); c.bing.face('shock', true); c.bing.hop(34); c.bing.ears(); }, null, 0).call(function () { c.bing.face('happy'); }, null, 0.9); }, function (tl, c) { tl.call(function () { c.bing.look(0, 0); c.bing.me(); }, null, 0).call(function () { c.bing.laugh(4); }, null, 1.1); }],
-    beti: [function (tl, c) { tl.call(function () { c.beti.look(0, 0); c.beti.face('wink'); c.beti.hop(44); }, null, 0).to({}, { duration: 1.6 }); }, function (tl, c) { tl.call(function () { c.beti.look(0, 0); c.beti.claws(); }, null, 0).to({}, { duration: 1.6 }); }]
   };
   function flash(c) { gsap.fromTo(c.flash, { opacity: 0.9 }, { opacity: 0, duration: 0.5, ease: 'power2.out' }); }
 
@@ -95,15 +90,10 @@
         function act(f) { return function (tl) { f(tl, c); tl.to({}, { duration: 0.9 }).call(function () { got.forEach(function (m) { m.settle(); }); cfg.rest(c); }); }; }
         var prog = cast.show(box, cfg.acts.map(act), { first: act(cfg.acts[0]), start: 1, rest: 2.8 });
         names.forEach(function (who) {
-          var b = document.createElement('button'), n = 0, x = cfg.who[who][1];
+          var b = document.createElement('button'), x = cfg.who[who][1];
           b.type = 'button'; b.className = 'poke'; b.setAttribute('aria-label', 'Poke ' + (who === 'bing' ? 'Bing' : 'Beti'));
           if (who === 'bing') place(b, x + 60, 140, 400, 760); else place(b, x + 490, 190, 400, 710);
-          b.addEventListener('click', function () {
-            var r = b.getBoundingClientRect();
-            site.pop(r.left + r.width / 2, Math.max(60, r.top + 14), EMOTES[who][n % EMOTES[who].length], (Math.random() - 0.5) * 50);
-            if (prog.busy() || prog.quiet()) c[who].boing(); else prog.play(act(ASK[who][n % 2]));
-            n++;
-          });
+          cast.pester(c[who], { button: b, show: prog, other: c[who === 'bing' ? 'beti' : 'bing'], cast: got });
           live.appendChild(b);
         });
         var join = document.querySelector('main [data-main-cta]');

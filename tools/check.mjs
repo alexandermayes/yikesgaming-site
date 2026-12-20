@@ -66,7 +66,7 @@ for (const sheet of fs.readdirSync(path.join(root, 'assets/css')).filter((f) => 
   }
 }
 // Scripts name their own files too: the pieces must be where the scenes and the puppets look for them.
-for (const piece of ['scenes/camp-patch.webp', 'scenes/camp-fore.webp', 'scenes/spot-patch.webp', 'scenes/camp-flames.svg', 'scenes/climb-bing.webp', 'scenes/climb-beti.webp', 'scenes/lake-patch.webp', 'scenes/lake-sail.webp', 'scenes/lake-hull.webp', 'scenes/lake-fore.webp', 'puppets/bing.webp', 'puppets/beti.webp', 'puppets/parts.json']) {
+for (const piece of ['scenes/sets.json', ...['camp', 'lake', 'climb-wide', 'climb-tall'].flatMap((n) => [`scenes/set-${n}.webp`, `scenes/set-${n}-s.webp`]), 'scenes/camp-hearth.webp', 'scenes/climb-bing.webp', 'scenes/climb-beti.webp', 'scenes/lake-sail.webp', 'scenes/lake-hull.webp', 'puppets/bing.webp', 'puppets/beti.webp', 'puppets/parts.json']) {
   if (!fs.existsSync(path.join(root, 'assets', piece))) problems.push(`assets/${piece} does not exist, and a scene's script loads it`);
 }
 for (const [name, page] of namedIcons()) {

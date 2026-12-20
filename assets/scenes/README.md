@@ -18,19 +18,24 @@ drawings on December 19, 2026. A new scene, or a new pose in one of these, needs
 | `climb-bing.webp`, `climb-beti.webp` | 560 tall | The climbers `assets/js/climb.js` walks up the trail. Only the stand-in until the puppets load. |
 | `spot-wide-2400`, `spot-wide-1600` (`.avif`, `.webp`) | 16:9 | The closing ask on the home page: the camp with Beti's seat free |
 | `spot-phone-1050` (`.avif`, `.webp`) | 1050 x 1350 | The same, on phones |
-| `camp-patch.webp`, `camp-fore.webp`, `camp-flames.svg` | pieces | What goes behind and in front of the pair in `assets/js/camp.js` |
+| `set-camp`, `set-lake`, `set-climb-wide`, `set-climb-tall` (`.webp`, and `-s.webp` for phones) | layers | Each setting in layers, for `assets/js/world.js` to move. The free seat uses the camp's. |
+| `sets.json` | | Where each layer sits, and the stars and blades of grass, which are drawn live |
+| `camp-hearth.webp` | piece | The logs and stones that go in front of the fire, for `assets/js/camp.js` |
 | `cameo-photo.webp`, `cameo-join.webp`, `cameo-ready.webp`, `cameo-lost.webp` | 960 or 560 wide | Stills of the small drawings in `assets/js/cameo.js`. `node tools/cameo-stills.mjs` takes them. |
-| `spot-patch.webp` | piece | The free seat without its fire or Bing, for `camp.js`. Bing and the flames are the camp's. |
-| `lake-patch.webp`, `lake-sail.webp`, `lake-hull.webp`, `lake-fore.webp` | pieces | What goes around the pair in `assets/js/lake.js` |
+| `lake-sail.webp`, `lake-hull.webp` | pieces | The longship, in front of and behind the pair in `assets/js/lake.js` |
 
 ## How they were made
 
 `node tools/camp-scene.mjs <outdir>` draws the camp, the free seat and the lake as flat vector shapes and writes PNGs.
-`node tools/climb-scene.mjs <outdir>` does the same for the mountain and the two climbers. Both share the drawing parts
+`node tools/climb-scene.mjs <outdir>` does the same for the mountain and Beti as a climber. Both share the drawing parts
 in `tools/scene-kit.mjs`. Everything around the pair is a new drawing. Bing and Beti are not redrawn: their heads, hands and fur
 are cut from the approved master drawing, and so are the climbers' feet. Only the pose, the legs and soles they sit with
 at the camp, Bing's upper arm, the seat and the firelight are new.
 The master is private. The script reads it from the brand repo and never changes it.
+
+Bing's climber, `climb-bing.webp`, is a picture of his puppet: `node tools/walker-still.mjs`, with the site served on 4180, the same
+way `tools/cameo-stills.mjs` takes the small drawings. That way the still and the walking Bing match, staff in one hand and lantern
+in the other. Run it again whenever the puppet sheets change.
 
 Two things make the pair sit in the picture. Where one of them holds something, the script draws the figure, then the
 stick, staff or oar across the palm, then the same hand's fingers again on top, so the hand closes round it. To seat
@@ -56,36 +61,26 @@ quality 84, the cut-out pieces as WebP at quality 86.
 
 ## The camp's moving pieces
 
-The camp is drawn on a 2400 x 1350 canvas. `camp.js` places each piece by its position on that canvas, so the
-pieces sit exactly on the still picture:
+The camp is drawn on a 2400 x 1350 canvas, and everything is placed by its position on it, so what moves sits exactly on the still.
+In the drawing scripts, `layer('name')` starts a new layer. `set()` in `tools/scene-kit.mjs` renders each one, and
+`python tools/set-pack.py <outdir>/sets assets/scenes` packs them. How each layer moves (how deep it is, whether it sways, whether the fire
+lights it) is in `SETS` in `world.js`. A layer called `live` is left out, because the page draws that part itself.
 
-| Piece | Left, top | Width x height |
-|---|---|---|
-| `camp-patch` (the trees, ground and fire with nobody in front) | 1080, 430 | 1300 x 790 |
-| `camp-fore` (what stands in front of the pair) | 1080, 430 | 1300 x 790 |
-| `camp-flames.svg` | whole canvas | groups `.fire` (`.f1 .f2 .f3`) and `.mallow` |
-
-The fire is laid over the whole picture, so `.fire` also holds what stands in front of the fire ring in the still: the sawn
-end of the log and three tufts of grass. Bing and Beti are the
-puppets in `assets/puppets/`, drawn at 0.86 of the master's size from 1346, 380 (Bing) and 1430, 400 (Beti).
+`camp-hearth` sits at 1040, 1000, 420 x 220. The flames are drawn live at 1205, 1096. Bing and Beti are the
+puppets in `assets/puppets/`, drawn at 0.86 of the master's size.
 
 The phone picture is the slice from x 1085 to x 2335.
 
 If you redraw the scene, render the pieces from the same run so they still line up, and check the last frame of the
 animation against the still. `node tools/check.mjs` fails if a piece is missing.
 
-The free seat is the same canvas with Beti gone. `spot-patch` sits where `camp-patch` does (1080, 430, 1300 x 790),
-and `camp.js` puts Bing and the camp's flames over it.
+The free seat is the same canvas with Beti gone.
 
 ## The lake's moving pieces
 
-The lake is drawn on a 2400 x 1000 canvas. All four pieces cover the same box, left 1240, top 30, 1160 x 840:
-
-| Piece | What it holds |
-|---|---|
-| `lake-patch` | The water, the hall and the far shore with no ship |
-| `lake-sail`, `lake-hull` | The longship in two halves, with Bing and Beti between them (drawn at 1.5x for sharpness) |
-| `lake-fore` | The near shore, trees and shade that sit in front of the ship |
+The lake is drawn on a 2400 x 1000 canvas. `lake-sail` and `lake-hull` are the longship in two halves, with Bing and Beti between them (drawn at
+1.5x for sharpness). Both cover the same box: left 1240, top 30, 1160 x 840. The rest is `set-lake`. The water in it is drawn live, with the hall, the
+trees and the ship upside down in it.
 
 `lake.js` rocks the ship about the keel at 1912, 812. The phone picture is the 1000 x 1000 slice from x 1400.
 

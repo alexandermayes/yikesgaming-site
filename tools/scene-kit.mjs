@@ -185,6 +185,29 @@ export function tent(x, y, s, lit) {
 }
 export function tuft(x, y, s, c) { let d = ''; const n = 5 + Math.floor(R() * 3); for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * 7, h = rr(18, 40) * s; d += `M${f(x + a * s - 4 * s)} ${f(y)}L${f(x + a * s * 1.9 + rr(-4, 4))} ${f(y - h)}L${f(x + a * s + 4 * s)} ${f(y)}Z`; } return `<path d="${d}" fill="${c}"/>`; }
 
+// --- the living settings ------------------------------------------------------------------------------------------------------
+// layer('trees') in a drawing says: from here on this belongs to the layer "trees". The mark is a comment, so the still doesn't change.
+// set() then pictures each layer on its own, a little wider than the scene so it can drift, and writes down where the stars are and every
+// blade of grass, which assets/js/world.js draws itself. tools/set-pack.py packs the layers into one sheet. A layer called "live" is left out:
+// it is something the page draws live.
+export const layer = n => `<!--@${n}-->`;
+export async function set(out, id, drawing, w, h) {
+  const dir = path.join(out, 'set-' + id), M = 40, defs = (drawing.match(/<defs>[\s\S]*?<\/defs>/g) || []).join(''), bits = drawing.replace(/<defs>[\s\S]*?<\/defs>/g, '').split(/<!--@(.+?)-->/), info = { w, h, margin: M, names: [], stars: [], grass: {} };
+  fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  const at = {}; for (let i = 1; i < bits.length; i += 2) if (bits[i] !== 'live') { if (!(bits[i] in at)) info.names.push(bits[i]); at[bits[i]] = (at[bits[i]] || '') + bits[i + 1]; }
+  for (const n of info.names.slice()) {
+    let s = at[n];
+    if (n === 'stars') { for (const m of s.matchAll(/<circle cx="([\d.-]+)" cy="([\d.-]+)" r="([\d.]+)"[^>]*opacity="([\d.]+)"|<path d="M([\d.-]+) ([\d.-]+)L[\d.-]+ [\d.-]+L([\d.-]+) ([\d.-]+)[^>]*opacity="([\d.]+)"/g)) info.stars.push(m[1] ? [+m[1], +m[2], +m[3], +m[4]] : [+m[5], f(+m[8]), f((+m[7] - +m[5]) / 4), +m[9], 1]); info.names = info.names.filter(k => k !== n); continue; }
+    s = s.replace(/<path class="live"[^>]*>/g, '');   // smoke and steam: the page has its own
+    const blades = {};
+    s = s.replace(/<path d="((?:M[\d.-]+ [\d.-]+L[\d.-]+ [\d.-]+L[\d.-]+ [\d.-]+Z){5,7})" fill="(#\w+)"\/>/g, (_, d, c) => { for (const b of d.split('M').slice(1)) (blades[c] ||= []).push(...b.match(/-?[\d.]+/g).map(v => Math.round(v))); return ''; });
+    if (Object.keys(blades).length) info.grass[n] = blades;
+    if (!s.trim()) { info.names = info.names.filter(k => k !== n); continue; }
+    await shot(dir, n, [[defs + `<g transform="translate(${M} ${M})">${s}</g>`, h + 2 * M]], [0, 0, w + 2 * M, h + 2 * M], true, 1, w + 2 * M);
+  }
+  fs.writeFileSync(path.join(dir, 'set.json'), JSON.stringify(info));
+}
+
 export const wrap = (b, h, w = W) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${b}</svg>`;
 const uri = s => 'data:image/svg+xml;base64,' + Buffer.from(s).toString('base64');
 export async function shot(out, name, layers, [x, y, w, h], clear, scale = clear ? 1.5 : 1, sw = W) {

@@ -10,13 +10,13 @@ them. Every place they move uses these: the camp, the free seat, the climb, the 
 
 `node tools/puppets.mjs <outdir>` cuts the layers from the approved master and draws the parts it doesn't have: the
 sides the arms used to cover, Bing's angry brows, drops and tears, and the things they hold. The bodies have no arms and no legs. `tools/limbs.mjs`
-draws those and the hands, straight, and `mascots.js` bends them. The feet are the master's own. A head is several pieces that
-slide over each other when it turns, and Bing's come in two sets, one for each side (`-l` as drawn, `-r` for the mirrored one, lit from our
+draws those and the hands, straight, and `mascots.js` bends them. The feet are the master's own. A head is the fur (`skull` or
+`mane`) with a hole in it, and the skin (`face`) that slides about behind it. Bing's head comes in two sets, one for each side (`-l` as drawn, `-r` for the mirrored one, lit from our
 left). The eyes and mouths aren't here: `mascots.js` paints them as they move. The master's own two mouths are (`own`). Then
-`python tools/puppet-pack.py <outdir> assets/puppets` packs the sheets. Legs, soles, pack, flag, staff and oar are in `tools/pair.mjs`,
+`python tools/puppet-pack.py <outdir> assets/puppets` packs the sheets. Every hand comes as its palm and as its back (`-k`). Legs, soles, pack, flag, staff, lantern and oar are in `tools/pair.mjs`,
 which the scenes share.
 
 The master is private and is only read, never changed. Only finished pictures are kept here, never its vector shapes. Keep
 `BY_SCENE_CACHE` outside this repo for the same reason. No image generator was used.
 
-How they should move is in `design/ANIMATION.md`. To check a change, open `design/mascots.html`. If a first pose or a prop changed, run `node tools/cameo-stills.mjs` as well.
+How they should move is in `design/ANIMATION.md`. To check a change, open `design/mascots.html`. If a first pose or a prop changed, run `node tools/cameo-stills.mjs` and `node tools/walker-still.mjs` as well.

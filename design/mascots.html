@@ -64,6 +64,7 @@
       <li><b>Beti is wide, Bing is tall.</b> Her shoulders are much wider than her head. Bing's are about as wide as his.</li>
       <li><b>An arm is one bent shape.</b> There's never a joint to see. The upper arm goes first, then the forearm, then the hand, and the fingers drag behind.</li>
       <li><b>They can touch.</b> In a scene with both of them, Beti's near arm can pass in front of Bing to point, pat or elbow him. A hand that touches him stops on him.</li>
+      <li><b>The fur frames the face.</b> It lies over the edge of the skin and throws a small shadow on it. The face never sits on top of the fur.</li>
       <li><b>The outline is the same thickness on both</b>, about 13 units of the 1,080 unit drawing. A head shown bigger gets a thicker line with it.</li>
     </ul>
   </section>
@@ -82,7 +83,7 @@
 
   <section class="sheet" id="angles" aria-labelledby="h-an">
     <h2 id="h-an">Head angles</h2>
-    <p>The head is a stack of solid pieces that slide over each other, the nose furthest. Nothing on it bends, so the ink stays as thick as it was drawn. Bing has a drawing for each side and blinks as he changes over. When they look at something, the eyes go first and the head swings round after them. This is as far as it goes. A side or back view needs a new drawing.</p>
+    <p>The fur is in front and stays with the head. The face turns behind it, the nose going furthest, and nothing on it bends. Bing has a drawing for each side and blinks as he changes over. When they look at something, the eyes go first and the head swings round after them. This is as far as it goes. A side or back view needs a new drawing.</p>
     <ul class="cells six" data-angles="bing"></ul>
     <ul class="cells six" data-angles="beti" style="margin-top: var(--s2)"></ul>
   </section>
@@ -122,20 +123,20 @@
       <li>Each part uses three flat tones and black ink. Gradients, soft shadows and texture take them off model.</li>
       <li>Hands have four fingers and a thumb. Feet show three or four toes from the front or the side.</li>
       <li>Give every face an uneven side: one brow up, one lid lower, the mouth pulled to one corner.</li>
-      <li>Big faces are short. Shock lasts under a second, then it settles into worry or a grin.</li>
+      <li>Big faces are short. Shock lasts under a second, then it settles back to a plain face.</li>
       <li>The approved master drawing is never changed. New parts are drawn beside it, in its tones and ink.</li>
     </ul>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous"></script>
 <script>window.BYSite = { motionOK: true };</script>
-<script src="/assets/js/puppet.js"></script>
-<script src="/assets/js/mascots.js"></script>
+<!-- Always the scripts as they are on disk: this page isn't built, so it has no version number, and a browser would keep an old copy. -->
+<script>['puppet', 'mascots'].forEach(function (n) { document.write('<script src="/assets/js/' + n + '.js?t=' + Date.now() + '"><\/script>'); });</script>
 <script>
 {
   const M = window.BYMascots, $ = s => document.querySelector(s), names = { bing: 'Bing', beti: 'Beti' };
   const FACE_BOX = { bing: [80, 95, 400, 400], beti: [505, 175, 370, 370] }, BUST = { bing: [60, 90, 470, 520], beti: [390, 170, 620, 686] };
-  const LABEL = { me: 'who, me?', palm: 'can’t look', fret: 'fretting', thumbs: 'thumbs up', hello: 'wave', pointLaugh: 'point and laugh', pump: 'charge', hips: 'hands on hips', sideeye: 'side-eye', warcry: 'war cry', caught: 'caught out', wow: 'amazed', soft: 'fond', blow: 'blowing', relieved: 'phew', wince: 'ouch' };
+  const LABEL = { me: 'who, me?', palm: 'can’t look', fret: 'fretting', thumbs: 'thumbs up', hello: 'wave', pointLaugh: 'point and laugh', slap: 'slap her knee', duck: 'ducking', pump: 'charge', hips: 'hands on hips', sideeye: 'side-eye', warcry: 'war cry', caught: 'caught out', wow: 'amazed', soft: 'fond', blow: 'blowing', relieved: 'phew', wince: 'ouch' };
   // A figure in a box. It rests while it is off screen. ready() runs once it is in the page.
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.target.mascot) e.target.mascot.resting = !e.isIntersecting; }), { rootMargin: '80px' });
   async function put(into, who, pose, box, ready) {
@@ -170,22 +171,23 @@
   const POSE = { fret: ['Fretting', 'worry'], knee: ['Hand on his knee', 'sad'], stop: ['Keep it away', 'shock'], me: ['Me?', 'shock'], palm: ['Can’t look', 'wince'], phew: ['Phew', 'relieved'], hips: ['Hands on hips', 'proud', 'grin'], yay: ['Yes!', 'laugh'], thumb: ['Thumbs up', 'happy', 'wink'], shrug: ['Who knows', 'uneasy', 'caught'], point: ['Pointing', 'annoyed', 'laugh'], hug: ['Belly laugh', 'laugh'], cheek: ['Chin in his hand', 'bored'], offer: ['This one’s yours', 'happy'],
     claws: ['Claws', 'fierce', 'fierce'], high: ['Big claws', '', 'warcry'], wave: ['Wave', '', 'grin'], belly: ['Belly laugh', '', 'laugh'], fists: ['Come on!', '', 'grin'], pump: ['Charge', '', 'warcry'], plot: ['Plotting', '', 'scheming'], shout: ['Shouting across', '', 'wow'], reach: ['Reaching over', '', 'soft'], knees: ['Hands on knees', '', 'smirk'] };
   for (const list of document.querySelectorAll('[data-poses]')) { const who = list.dataset.poses;
-    for (const n in M.poses[who]) { if (n === 'hang' || !POSE[n]) continue; const f = POSE[n][who === 'bing' ? 1 : 2]; put(cell(list, POSE[n][0]), who, who === 'bing' ? 'free' : 'wave', WHOLE[who], m => { if (STILL) { m.rest(n, true); m.face(f, true); return; } let on = false; again(m, () => { on = !on; if (on) { m.strike(n); m.face(f); } else { m.settle(); m.face(who === 'bing' ? 'worry' : 'soft'); } }, 2200); }); } }
+    for (const n in M.poses[who]) { if (n === 'hang' || !POSE[n]) continue; const f = POSE[n][who === 'bing' ? 1 : 2]; put(cell(list, POSE[n][0]), who, who === 'bing' ? 'free' : 'wave', WHOLE[who], m => { if (STILL) { m.rest(n, true); m.face(f, true); return; } let on = false; again(m, () => { on = !on; if (on) { m.strike(n); m.face(f); } else { m.settle(); m.face('neutral'); } }, 2200); }); } }
 
   const walk = m => { m.p.stride = 1.5; gsap.to(m.p, { step: 2000, duration: 900, ease: 'none' }); };
   const then = (m, go, face, after, every) => again(m, () => { go(); setTimeout(() => { m.face(face); m.settle(); }, after); }, every);
   const MOVES = [
     ['beti', 'wave', 'Wave', '', m => then(m, () => m.hello(), 'grin', 1900, 3600)],
     ['beti', 'wave', 'Cheer', '', m => then(m, () => m.cheer(), 'soft', 2400, 4000)],
+    ['beti', 'sit', 'Knee slap', 'When one laugh isn’t enough', m => then(m, () => m.slap(3), 'smirk', 2600, 4400)],
     ['beti', 'wave', 'Got him', 'Pointing and laughing', m => then(m, () => m.pointLaugh(), 'smirk', 2000, 3800)],
     ['beti', 'wave', 'Plotting', '', m => then(m, () => m.plot(), 'smirk', 2000, 3800)],
     ['beti', 'wave', 'Dance', '', m => again(m, () => m.dance(), 3800)],
     ['beti', 'wave', 'Charge', '', m => then(m, () => m.pump(), 'grin', 1300, 3200)],
     ['beti', 'sit', 'Claws', '', m => then(m, () => m.claws(), 'grin', 1700, 3600)],
     ['beti', 'stand', 'March', 'With the flag', m => { m.express('grin', true); walk(m); }],
-    ['bing', 'sit', 'Recoil', 'Then settle', m => then(m, () => { m.face('shock', true); m.recoil(); }, 'worry', 1200, 3200)],
+    ['bing', 'sit', 'Recoil', 'Then settle', m => then(m, () => { m.face('shock', true); m.recoil(); }, 'neutral', 1200, 3200)],
     ['bing', 'sit', 'Blow it out', '', m => then(m, () => m.blow(), 'relieved', 1700, 4200)],
-    ['bing', 'free', 'Who, me?', '', m => then(m, () => m.me(), 'worry', 1700, 3600)],
+    ['bing', 'free', 'Who, me?', '', m => then(m, () => m.me(), 'neutral', 1700, 3600)],
     ['bing', 'free', 'Can’t look', '', m => then(m, () => m.palm(), 'uneasy', 1900, 3800)],
     ['bing', 'free', 'Phew', '', m => then(m, () => m.phew(), 'happy', 1700, 3600)],
     ['bing', 'free', 'Fretting', '', m => then(m, () => m.fret(), 'uneasy', 2300, 4200)],
@@ -198,7 +200,7 @@
   { const s = $('#lineup'), W = 1500, H = 840, K = .9, GROUND = 815, HEAD = { bing: [140, 497, 900], beti: [202, 457, 893] };
     const at = { bing: [190, 'free'], beti: [365, 'wave'] };
     for (const who in at) { const [ox, pose] = at[who], box = WHOLE[who], [top, chin, foot] = HEAD[who], oy = GROUND - foot * K;
-      M.make(who, pose, { box }).then(m => { m.curious = false; m.canvas.style.cssText = `left:${(ox + box[0] * K) / W * 100}%;top:${(oy + box[1] * K) / H * 100}%;width:${box[2] * K / W * 100}%`; s.append(m.canvas); M.fit(m); m.face(who === 'bing' ? 'worry' : 'soft', true); });
+      M.make(who, pose, { box }).then(m => { m.curious = false; m.canvas.style.cssText = `left:${(ox + box[0] * K) / W * 100}%;top:${(oy + box[1] * K) / H * 100}%;width:${box[2] * K / W * 100}%`; s.append(m.canvas); M.fit(m); m.face('neutral', true); });
       const h = (chin - top) * K, x = who === 'bing' ? 1 : 89; for (let i = 0; i <= Math.floor((foot - top) / (chin - top)); i++) s.insertAdjacentHTML('beforeend', `<div class="mark" style="left:${x}%;width:10%;top:${(oy + top * K + i * h) / H * 100}%">${i ? i + (i > 1 ? ' heads' : ' head') : 'Top of ' + names[who]}</div>`); }
     s.insertAdjacentHTML('afterbegin', `<div class="rule" style="top:${GROUND / H * 100}%"></div>`); }
 
@@ -209,7 +211,7 @@
       const form = document.createElement('form'); form.className = 'say'; form.innerHTML = `<input id="say-${who}" aria-label="What ${names[who]} says" value="${who === 'bing' ? 'Are we sure about this?' : 'Pull it! Pull the whole room!'}"><button class="btn small">Say it</button>`;
       form.onsubmit = e => { e.preventDefault(); m.talk(form.querySelector('input').value); }; box.append(form);
       keys(Object.keys(M.faces[who]), n => m.express(n), 'ghost');
-      keys((who === 'bing' ? ['nod', 'no', 'hop', 'shiver', 'recoil', 'blow', 'sigh', 'me', 'palm', 'phew', 'fret', 'yay', 'thumbs', 'shrug', 'laugh', 'toes', 'settle'] : ['nod', 'no', 'hop', 'laugh', 'claws', 'cheer', 'hello', 'shrug', 'pointLaugh', 'plot', 'pump', 'shout', 'hips', 'thumbs', 'pat', 'dance', 'nudge', 'settle']), n => m[n](), 'text');
+      keys((who === 'bing' ? ['nod', 'no', 'hop', 'shiver', 'recoil', 'blow', 'sigh', 'me', 'palm', 'phew', 'fret', 'yay', 'thumbs', 'shrug', 'laugh', 'toes', 'settle'] : ['nod', 'no', 'hop', 'laugh', 'claws', 'cheer', 'hello', 'shrug', 'pointLaugh', 'plot', 'pump', 'shout', 'hips', 'thumbs', 'pat', 'dance', 'nudge', 'slap', 'settle']), n => m[n](), 'text');
       keys(['nothing', ...M.props[who]], n => m.hold(n === 'nothing' ? null : n), 'text');
     }); }
 

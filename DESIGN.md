@@ -216,9 +216,16 @@ December 17, 2026, and their puppets and small drawings on December 19; a new on
 acts follow each other with a rest between: the marshmallow flares, he blows it out and it lights again, she bumps him, scares him
 or pats him on the back. The same act never plays twice running. They look at the pointer, and react when they're tapped or when
 someone points at the Join button. It starts only when GSAP, WebGL 2 and every piece have loaded within fifteen seconds. In every
-other case the still picture is the whole hero. The picture itself never scales or pans.
+other case the still picture is the whole hero. The picture as a whole never scales or pans.
 
-**The free seat** is the same drawing with Beti gone (`data-scene="seat"`, piece `spot-patch`). Bing minds his marshmallow, looks at
+**The settings are alive too** (`assets/js/world.js`). The camp, the free seat, the lake and the mountain are each drawn again in layers, and
+the page moves them. One wind blows through everything in a scene: the treetops, the grass, the smoke, the flags and the pair's fur. One
+fire lights everything near it: the ground, the trees, the log and the side of each face. The far layers follow the pointer a little
+less than the near ones. The stars twinkle, the water carries a real reflection, snow blows off the summit, and now and then
+something small happens: a shooting star, or eyes in the woods that blink and go. Nothing in the background may pull the eye from the
+pair or the words. On a slow machine it draws a smaller picture, then every second frame. Without WebGL 2 the still stays.
+
+**The free seat** is the same drawing with Beti gone (`data-scene="seat"`). Bing minds his marshmallow, looks at
 the empty place, sighs, then notices you.
 
 **The lake rocks** (`assets/js/lake.js`, home page and Valheim page). Bing rows, Beti doesn't. She waves, dances until the ship
@@ -251,7 +258,7 @@ sure of herself, uses her whole body and likes winding him up. They like each ot
 - Both are always drawn at one scale. Bing is just over two heads tall, Beti a bit under three, and her horns reach his hairline.
 - Heads, hands and fur come from the approved master. Anything drawn new uses its tones and about 13 units of ink. Never edit the master.
 - An arm is one bent shape with no joint to see. It stretches a little when it's quick and is always the same length at rest.
-- The head is a stack of solid pieces that slide over each other when it turns. None of them bends. The body bends along a spine. Never slant
+- The fur is in front of the face. The fur stays with the head, and the skin, eyes, nose and mouth slide about behind it. No piece of the head bends. The body bends along a spine. Never slant
   or squash the picture. To go down, bend the knees. To change a pose,
   move the hips, never lengthen the legs.
 - What they hold sits across the palm with the fingers over it.
@@ -283,7 +290,8 @@ GSAP 3 core only, from jsDelivr with an integrity hash (`src/partials/gsap.html`
 - The camp, the free seat, the lake, the climb and the small drawings above. Scenes loop, with a rest between rounds so the words next to them
   can be read. Reveals (`data-rise`, `data-wipe`) never loop: text and photos that have arrived stay put.
 - Things to press answer back: a class jumps when picked, an emote on the wall throws a few copies of itself, a button
-  gives a little when pressed, and Bing and Beti react wherever they are.
+  gives a little when pressed. Poke Bing or Beti and they flinch where you poked and say something in a speech bubble; keep poking and
+  they get annoyed (design/ANIMATION.md, "Being poked").
 - Going between pages: the header stays put and the page under it fades over, the new one rising 12px (CSS view
   transitions, `--t-sheet` out, `--t-reveal` in). Browsers without them just load the page.
 - The 404 picture drops in once.

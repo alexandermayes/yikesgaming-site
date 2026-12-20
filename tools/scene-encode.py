@@ -2,7 +2,7 @@
 # Stills: AVIF at quality 58 and WebP at 84. Cut-out pieces: WebP at 86. Needs Pillow with AVIF support.
 #
 #   python tools/scene-encode.py <png dir> assets/scenes
-import os, shutil, sys
+import os, sys
 from PIL import Image
 
 src, dst = sys.argv[1], sys.argv[2]
@@ -22,9 +22,8 @@ for n in ['camp', 'spot']:
     still(n + '-wide', n + '-wide-2400', 2400); still(n + '-wide', n + '-wide-1600', 1600); still(n + '-phone', n + '-phone-1050', 1050)
 still('lake-wide', 'lake-wide-2400', 2400); still('lake-wide', 'lake-wide-1600', 1600); still('lake-phone', 'lake-phone-1000', 1000)
 still('climb-wide', 'climb-wide-2400', 2400); still('climb-wide', 'climb-wide-1600', 1600); still('climb-tall', 'climb-tall-1000', 1000)
-# The patches are as big as their box. The longship turns, so it is kept at 1.5x to stay sharp.
-piece('camp-patch', 1300, False); piece('camp-fore', 1300); piece('spot-patch', 1300, False); piece('lake-patch', 1160, False); piece('lake-fore', 1160)
+# The moving settings have their own packer: set-pack.py. The longship turns, so it is kept at 1.5x to stay sharp.
+piece('camp-hearth', 630)
 piece('lake-sail', 1740); piece('lake-hull', 1740)
 for n in ['climb-bing', 'climb-beti']:   # 560 tall
     im = load(n).convert('RGBA'); im.resize((round(im.width * 560 / im.height), 560), Image.LANCZOS).save(os.path.join(dst, n + '.webp'), quality=86, method=6)
-shutil.copyfile(os.path.join(src, 'camp-flames.svg'), os.path.join(dst, 'camp-flames.svg'))

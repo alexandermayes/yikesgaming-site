@@ -56,6 +56,7 @@
 <script src="/assets/js/site.js?v={{site.assetVersion}}" defer></script>
 <script src="/assets/js/puppet.js?v={{site.assetVersion}}" defer></script>
 <script src="/assets/js/mascots.js?v={{site.assetVersion}}" defer></script>
+<script src="/assets/js/world.js?v={{site.assetVersion}}" defer></script>
 <script src="/assets/js/camp.js?v={{site.assetVersion}}" defer></script>
 <script src="/assets/js/cameo.js?v={{site.assetVersion}}" defer></script>
 <script src="/assets/js/climb.js?v={{site.assetVersion}}" defer></script>
@@ -94,7 +95,7 @@
   </section>
 
   <section class="climb" id="progress" data-raid="{{guild.raidNow}}" aria-labelledby="progress-title">
-    <div class="climb-scene" data-climb>
+    <div class="climb-scene" data-climb="{{site.assetVersion}}">
       <picture>
         <source media="(max-width: 700px)" type="image/avif" srcset="/assets/scenes/climb-tall-1000.avif">
         <source media="(max-width: 700px)" type="image/webp" srcset="/assets/scenes/climb-tall-1000.webp">

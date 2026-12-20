@@ -53,7 +53,7 @@ const MFLAME = `<g transform="translate(${f(TIP[0])} ${f(TIP[1])}) scale(${K})">
 
 // --- standing: what they carry up the mountain -----------------------------------------------
 const o = ink;
-// Bing: a pack with a bedroll, a strap over his shoulder, and a staff with a lantern that he holds in his raised fist.
+// Bing: a pack with a bedroll, a strap over his shoulder, a staff in his raised fist and a lantern in the other.
 const pack = `<g ${O}>
 <path d="M440 404C470 384 592 386 612 406C640 446 646 612 624 674C612 702 470 708 440 686Z" fill="#6A5A33"/>
 <path d="M598 400C640 446 646 612 624 674C618 690 604 698 584 703C606 640 612 484 598 400Z" fill="#4E4226" stroke="none"/>
@@ -69,8 +69,10 @@ const pack = `<g ${O}>
 </g>`;
 const strap = `<path d="M500 398C478 404 452 430 414 470L436 484C462 446 486 424 512 412Z" fill="#8A7440" ${o(10)}/><path d="M480 414C462 428 444 446 428 466" fill="none" stroke="#B9A468" stroke-width="5" stroke-linecap="round"/>`;
 const G1 = [130, 292], G2 = [40, 896];     // the staff: its top beside his head, its foot by his toes. It runs through the fist at about 101, 495.
-const lantern = `<defs><radialGradient id="w-glow"><stop offset="0" stop-color="#FFB347" stop-opacity=".5"/><stop offset=".45" stop-color="#FFB347" stop-opacity=".2"/><stop offset="1" stop-color="#FFB347" stop-opacity="0"/></radialGradient></defs><g ${o(9)}><path d="M${G1[0] - 2} ${G1[1] + 14}C${G1[0] - 30} ${G1[1] - 10} ${G1[0] - 52} ${G1[1] + 4} ${G1[0] - 50} ${G1[1] + 30}" fill="none" stroke-width="16"/><path d="M${G1[0] - 2} ${G1[1] + 14}C${G1[0] - 30} ${G1[1] - 10} ${G1[0] - 52} ${G1[1] + 4} ${G1[0] - 50} ${G1[1] + 30}" fill="none" stroke="#4A5557" stroke-width="6"/>
-<g transform="translate(${G1[0] - 50} ${G1[1] + 30})"><circle cy="46" r="92" fill="url(#w-glow)" stroke="none"/><path d="M-6 0h12v10h-12Z" fill="#4A5557"/><path d="M-22 12L0 2L22 12L18 22H-18Z" fill="#3A4748"/><path d="M-18 22H18L21 66H-21Z" fill="#FFD27A"/><path d="M-6 30C-10 44 0 46 0 58C8 50 8 40 4 32C2 38 -2 38 -6 30Z" fill="#F27B2C" stroke="none"/><path d="M-21 66H21L16 78H-16Z" fill="#3A4748"/><path d="M-18 22L-21 66M18 22L21 66M0 22V30" fill="none" stroke-width="6"/></g></g>`;
+// His lantern, drawn about the top of its bail (0, 0): he carries it in his other fist and it hangs from there (mascots.js swings it).
+const lanternGlow = `<defs><radialGradient id="w-glow"><stop offset="0" stop-color="#FFB347" stop-opacity=".5"/><stop offset=".45" stop-color="#FFB347" stop-opacity=".2"/><stop offset="1" stop-color="#FFB347" stop-opacity="0"/></radialGradient></defs><circle cy="130" r="100" fill="url(#w-glow)"/>`;
+const lantern = `<g ${o(9)}><path d="M-13 74C-13 -24 13 -24 13 74" fill="none" stroke-width="15"/><path d="M-13 74C-13 -24 13 -24 13 74" fill="none" stroke="#4A5557" stroke-width="6"/>
+<g transform="translate(0 66) scale(1.35)"><path d="M-6 0h12v10h-12Z" fill="#4A5557"/><path d="M-22 12L0 2L22 12L18 22H-18Z" fill="#3A4748"/><path d="M-18 22H18L21 66H-21Z" fill="#FFD27A"/><path d="M-6 30C-10 44 0 46 0 58C8 50 8 40 4 32C2 38 -2 38 -6 30Z" fill="#F27B2C" stroke="none"/><path d="M-21 66H21L16 78H-16Z" fill="#3A4748"/><path d="M-18 22L-21 66M18 22L21 66M0 22V30" fill="none" stroke-width="6"/></g></g>`;
 const staff = wood(G1, G2) + `<path d="M${G1[0] - 9} ${G1[1] + 22}l20 3" fill="none" ${o(6)}/>`
   + [0.5, 0.53, 0.56].map(t => { const [x, y] = along(G1, G2, t); return `<path d="M${f(x - 10)} ${f(y - 2)}l20 3" fill="none" stroke="#3B2A18" stroke-width="6" stroke-linecap="round"/>`; }).join('')
   + (() => { const [x, y] = along(G1, G2, .965); return `<path d="M${f(x)} ${f(y)}L${G2[0]} ${G2[1]}" fill="none" stroke="${INK}" stroke-width="31" stroke-linecap="round"/><path d="M${f(x)} ${f(y)}L${G2[0]} ${G2[1]}" fill="none" stroke="#8C979A" stroke-width="17" stroke-linecap="round"/>`; })();
@@ -86,4 +88,4 @@ const GRIP_CLIPS = `<defs><clipPath id="w-fingers"><path d="M876 200H938V286L920
 // Bing rows the longship with this.
 const oar = wood([70, 730], [136, 200], 15, ['#8A5528', '#C98A4A', '#5A3519'], 13) + `<g transform="translate(141 160) rotate(7)"><path d="M-9 104C-28 74 -30 -18 -20 -52Q0 -76 20 -52C30 -18 28 74 9 104Z" fill="#A9682F" ${O}/><path d="M0 -62C12 -58 22 -44 24 -20C26 20 22 70 9 104H0Z" fill="#C98A4A"/><path d="M0 -50V96" fill="none" stroke="#5A3519" stroke-width="5" stroke-linecap="round"/><path d="M-9 104C-28 74 -30 -18 -20 -52Q0 -76 20 -52C30 -18 28 74 9 104Z" fill="none" ${O}/></g>`;
 
-export { K, BX, EX, OYB, OYE, BFUR, EFUR, ESKIN, TH, EL, SX, SY, rot, CLIPS, at, FE, FB, SHOULDERS, MALLOW, stick, SIDE, UP, upper, TIP, MFLAME, shank, sole, pack, strap, lantern, staff, flag, pole, GRIP_CLIPS, oar, G1, G2, P1, P2, wood };
+export { K, BX, EX, OYB, OYE, BFUR, EFUR, ESKIN, TH, EL, SX, SY, rot, CLIPS, at, FE, FB, SHOULDERS, MALLOW, stick, SIDE, UP, upper, TIP, MFLAME, shank, sole, pack, strap, lantern, lanternGlow, staff, flag, pole, GRIP_CLIPS, oar, G1, G2, P1, P2, wood };

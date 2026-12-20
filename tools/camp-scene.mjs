@@ -8,7 +8,7 @@
 // Needs Playwright (borrowed from ../raid/node_modules). Writes PNGs. assets/scenes/README.md has the crops and how they were encoded.
 import fs from 'node:fs';
 import path from 'node:path';
-import { W, H, INK, R, rr, f, P, openMaster, img, pine, forest, ridge, tent, tuft, wood, stone, lump, cloud, stars, mountain, ink, shot, browser, reseed, MASCOTS } from './scene-kit.mjs';
+import { W, H, INK, R, rr, f, P, openMaster, img, pine, forest, ridge, tent, tuft, wood, stone, lump, cloud, stars, mountain, ink, shot, layer, set, browser, reseed, MASCOTS } from './scene-kit.mjs';
 import { K, BX, EX, OYB, OYE, BFUR, EFUR, ESKIN, rot, CLIPS, at, FE, FB, SHOULDERS, MALLOW, stick, SIDE, upper, TIP, MFLAME, shank, sole, oar } from './pair.mjs';
 
 const out = path.resolve(process.argv[2] || 'scene-out');
@@ -37,10 +37,10 @@ const peak = (c, w, h, p = 1.1) => x => { const d = Math.abs(x - c) / w; return 
 const ROCK = ['#3D7185', '#5690A1', '#2F6074', '#DCE9E4', '#9DBFC4'];   // far rock: shade, lit, rib, snow, snow in shade
 // The sky and the far range, shared by the camp and the lake. The moon goes wherever the scene has room for it.
 function sky(mx, my) {
-  let s = DEFS + `<rect width="${W}" height="${H}" fill="url(#sky)"/>` + stars(120, W, 20, 480, 620);
+  let s = DEFS + layer('sky') + `<rect x="-40" width="${W + 80}" height="${H}" fill="url(#sky)"/>` + layer('stars') + stars(120, W, 20, 480, 620) + layer('moon');
   s += `<circle cx="${mx}" cy="${my}" r="190" fill="#8FB3BC" opacity=".03"/><circle cx="${mx}" cy="${my}" r="112" fill="#8FB3BC" opacity=".07"/>
 <mask id="moon"><rect width="${W}" height="${H}" fill="#fff"/><circle cx="${mx + 30}" cy="${my - 16}" r="52" fill="#000"/></mask><circle cx="${mx}" cy="${my}" r="60" fill="#EEF4EE" mask="url(#moon)"/>`;
-  s += cloud(430, 566, 520, '#9CC3C6', .16) + cloud(1210, 520, 380, '#9CC3C6', .2) + cloud(2060, 548, 560, '#9CC3C6', .18) + cloud(1700, 470, 300, '#5E97A8', .3) + cloud(760, 470, 260, '#5E97A8', .26);
+  s += layer('cloud1') + cloud(430, 566, 520, '#9CC3C6', .16) + layer('cloud2') + cloud(1210, 520, 380, '#9CC3C6', .2) + layer('cloud3') + cloud(2060, 548, 560, '#9CC3C6', .18) + layer('cloud4') + cloud(1700, 470, 300, '#5E97A8', .3) + layer('cloud5') + cloud(760, 470, 260, '#5E97A8', .26) + layer('peaks');
   s += ridge(712, 20, 46, ROCK[0], 940, x => Math.max(peak(1560, 620, 200)(x), peak(2180, 420, 120)(x), peak(820, 520, 110)(x), peak(260, 420, 70)(x)));
   s += mountain([820, 506], [[720, 580], [600, 650], [470, 716]], [[930, 590], [1040, 660], [1130, 716]], 760, ROCK, .55, 1);
   s += mountain([2196, 486], [[2090, 570], [1990, 640], [1900, 712]], [[2290, 560], [2380, 620], [2440, 660]], 760, ROCK, .6, 1);
@@ -49,13 +49,13 @@ function sky(mx, my) {
   return s;
 }
 reseed(7);
-let back = sky(1880, 176);
+let back = sky(1880, 176) + layer('ridge');
 back += ridge(770, 22, 34, '#27566B', 960, x => Math.max(peak(1980, 520, 120)(x), peak(1120, 560, 110)(x), peak(300, 560, 130)(x)));
-back += `<rect y="640" width="${W}" height="230" fill="url(#mist)"/>`;
+back += layer('mist1') + `<rect x="-40" y="640" width="${W + 80}" height="230" fill="url(#mist)"/>` + layer('far');
 back += forest(64, -40, W + 40, 900, 14, 120, 230, '#1A4153');
-back += `<rect y="740" width="${W}" height="190" fill="url(#mist)" opacity=".8"/>`;
+back += layer('mist2') + `<rect x="-40" y="740" width="${W + 80}" height="190" fill="url(#mist)" opacity=".8"/>` + layer('mid');
 back += forest(40, -60, W + 60, 935, 14, 220, 390, '#12303F', x => x > 1330 && x < 2010 && R() < .72);
-back += `<rect width="${W}" height="${H}" fill="url(#left)"/>`;
+back += layer('left') + `<rect width="${W}" height="${H}" fill="url(#left)"/>`;
 
 // --- front layer --------------------------------------------------------
 reseed(11);
@@ -67,30 +67,34 @@ let fr = `<defs>
 <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090908" stop-opacity="0"/><stop offset="1" stop-color="#090908"/></linearGradient>
 </defs>`;
 const FX = 1205, FY = 1092; // fire
+fr += layer('ground');
 // ground
 { const pts = [[-20, H + 20]]; for (let x = -20; x <= W + 40; x += 40) pts.push([x, 918 - 22 * Math.sin((x - 300) / 420) + rr(-4, 4)]); pts.push([W + 40, H + 20]); fr += `<path d="${P(pts)}" fill="url(#ground)"/>`; }
 const blob = (cx, cy, rx, ry, c) => { const n = 44, pts = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, k = rr(.965, 1.035); pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); } return `<path d="${P(pts)}" fill="${c}"/>`; };
 let POOL = blob(FX + 130, FY + 34, 900, 186, '#1D2A24') + blob(FX + 110, FY + 34, 690, 146, '#3A2A1A') + blob(FX + 80, FY + 34, 480, 106, '#653A1B') + blob(FX + 40, FY + 34, 290, 68, '#A35A23') + blob(FX + 14, FY + 34, 178, 42, '#E39139');
+POOL = layer('live') + POOL + layer('pebbles');   // world.js draws the pool itself, so it can move with the fire
 // pebbles in the firelight, so the ground is not one flat pool
 for (let i = 0; i < 26; i++) { const a = rr(0, Math.PI * 2), d = rr(.34, .96), x = FX + 110 + Math.cos(a) * 690 * d, y = FY + 40 + Math.sin(a) * 140 * d, w = rr(7, 15); if (y < 1010) continue; POOL += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(w)}" ry="${f(w * .5)}" fill="${d < .6 ? '#3A2413' : '#16150F'}"/><path d="M${f(x - w * .7)} ${f(y - w * .12)}q${f(w * .7)} ${f(-w * .5)} ${f(w * 1.3)} ${f(-w * .06)}" fill="none" stroke="${d < .6 ? '#D08A45' : '#5A4630'}" stroke-width="3" stroke-linecap="round"/>`; }
 fr += '@@POOL@@';
 // tents, small and far; each one lit from inside
+fr += layer('tents');
 fr += tent(596, 948, .5, false) + tent(706, 940, .58, true) + tent(1330, 920, .62, true);
 // mid trees that frame the clearing
+fr += layer('trees');
 fr += pine(1010, 962, 600, 236, ['#0B1E28', '#06121A', '#0A1410'], 9, { dir: 1, c: '#1F4450' });
 fr += pine(2130, 985, 760, 300, ['#0A1920', '#050F14', '#0A1410'], 10, { dir: -1, c: '#1D363B' });
 fr += pine(2300, 1010, 900, 360, ['#071318', '#040B0E', '#0A1410'], 10, { dir: -1, c: '#15292D' });
 fr += pine(60, 990, 760, 320, ['#071217', '#040A0D', '#060C0E'], 10) + pine(300, 975, 520, 210, ['#091820', '#050E13', '#060C0E'], 9) + pine(-60, 1040, 980, 400, ['#060E12', '#03080A', '#060C0E'], 10) + pine(520, 960, 330, 140, ['#0A1B23', '#06121A', '#060C0E'], 8);
 // big tent, far right, behind the table: seams, a rolled door, a guy rope, a light inside
-fr += `<g stroke="${INK}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+fr += layer('camp') + `<g stroke="${INK}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
 <path d="M2148 880L2040 1040M2052 1022l-18 30" fill="none" stroke-width="5"/>
 <path d="M2084 1030L2262 640L2520 1040Z" fill="#23454C"/><path d="M2084 1030L2262 640L2322 1034Z" fill="#4A7873"/>
 <path d="M2262 640L2400 1038M2262 640L2470 1039" fill="none" stroke-width="4" opacity=".5"/>
 <path d="M2176 1032L2260 708L2286 1034Z" fill="#0B1417"/><path d="M2204 1033L2258 860L2282 1034Z" fill="#7A3F1C" stroke="none"/><path d="M2226 1033L2260 940L2280 1034Z" fill="#E88D35" stroke="none"/>
 <path d="M2176 1032L2260 708L2214 1032Z" fill="#3A615E"/><path d="M2222 870l-30 10" fill="none" stroke="#E9D7AE" stroke-width="5"/>
 <path d="M2084 1030L2262 640L2120 1030Z" fill="#E0A055" stroke="none" opacity=".75"/><path d="M2084 1030L2262 640L2520 1040" fill="none"/><path d="M2262 640L2250 486" fill="none" stroke-width="13"/><path d="M2262 640L2250 486" fill="none" stroke="#8A5528" stroke-width="5"/>
-<path d="M2250 490c44 -28 70 22 124 -8l-20 44 30 28c-50 28 -84 -18 -130 8Z" fill="#FDCD00"/></g>
-<path d="M2258 548c42 -22 74 18 118 -4l7 8c-50 26 -82 -18 -126 6Z" fill="#B88F00"/><circle cx="2250" cy="484" r="9" fill="#FDCD00" stroke="${INK}" stroke-width="5"/>`;
+</g>${layer('flag')}<path d="M2250 490c44 -28 70 22 124 -8l-20 44 30 28c-50 28 -84 -18 -130 8Z" fill="#FDCD00" ${ink(9)}/>
+<path d="M2258 548c42 -22 74 18 118 -4l7 8c-50 26 -82 -18 -126 6Z" fill="#B88F00"/>${layer('props')}<circle cx="2250" cy="484" r="9" fill="#FDCD00" stroke="${INK}" stroke-width="5"/>`;
 
 // tally sign: one scratch per pull. Three planks nailed to a post, lit from the fire side.
 {
@@ -107,7 +111,7 @@ fr += `<g stroke="${INK}" stroke-width="9" stroke-linejoin="round" stroke-lineca
 }
 // fire: a ring of stones, crossed logs on a bed of coals, the flame, and the stones nearest us in front of it
 reseed(31);
-fr += `<ellipse cx="${FX}" cy="${FY - 60}" rx="420" ry="330" fill="url(#glow)"/>`;
+fr += layer('glow') + `<ellipse cx="${FX}" cy="${FY - 60}" rx="420" ry="330" fill="url(#glow)"/>` + layer('live');
 fr += `<path d="M${FX - 8} ${FY - 250}c-34 -52 30 -84 2 -150c-22 -52 26 -78 10 -128" fill="none" stroke="#DCE9EC" stroke-width="16" stroke-linecap="round" opacity=".08"/><path d="M${FX + 30} ${FY - 270}c-22 -40 26 -70 6 -118c-14 -36 14 -56 6 -92" fill="none" stroke="#DCE9EC" stroke-width="10" stroke-linecap="round" opacity=".07"/>`;
 const HOT = ['#7A5A3A', '#E8A45A', '#3A2A1E'], COLD = ['#2F3A3C', '#B9763A', '#1B2223'];
 {
@@ -120,13 +124,14 @@ const HOT = ['#7A5A3A', '#E8A45A', '#3A2A1E'], COLD = ['#2F3A3C', '#B9763A', '#1
   <path class="f2" d="M-58 14C-92 -26 -82 -66 -84 -100C-66 -86 -54 -70 -48 -44C-44 -110 -8 -138 -14 -212C28 -172 40 -128 28 -78C44 -90 54 -108 56 -134C86 -92 88 -30 60 14C28 28 -32 28 -58 14Z" fill="#FB8E1E"/>
   <path class="f3" d="M-34 16C-54 -10 -46 -34 -46 -52C-34 -44 -28 -36 -24 -22C-20 -66 4 -84 2 -124C26 -96 32 -66 20 -32C30 -38 36 -46 40 -60C54 -30 50 -6 34 16C16 24 -20 24 -34 16Z" fill="#FFDF7E"/>
 </g>`;
-  s += '@@FLAME@@'; globalThis.FLAME = FLAME;
+  s = layer('props') + s + '@@FLAME@@'; globalThis.FLAME = FLAME;
   // what stands in front of the flame: the two crossed logs, a few coals, and the near stones
   let F = wood([FX - 104, FY + 30], [FX + 58, FY - 40], 24, LOG, 14) + end(FX - 106, FY + 31, 15) + wood([FX + 106, FY + 30], [FX - 30, FY - 28], 24, ['#6B3E1D', '#E08A35', '#2E1A0E'], 14) + end(FX + 108, FY + 31, 15);
   F += `<path d="${lump([[FX - 30, FY + 30], [FX - 8, FY + 14], [FX + 22, FY + 18], [FX + 30, FY + 34], [FX, FY + 42]], .8)}" fill="#FF8A1F" ${ink(6)}/><path d="${lump([[FX - 12, FY + 30], [FX + 2, FY + 22], [FX + 16, FY + 30], [FX + 2, FY + 36]], .8)}" fill="#FFE08A"/>`;
   F += stone(FX - 150, FY + 22, 34, 24, COLD, 1) + stone(FX - 92, FY + 48, 40, 27, COLD, 1) + stone(FX - 18, FY + 62, 44, 28, COLD, 1) + stone(FX + 60, FY + 58, 42, 27, COLD, -1) + stone(FX + 128, FY + 40, 38, 26, COLD, -1) + stone(FX + 168, FY + 12, 28, 20, COLD, -1);
   globalThis.FRONT = F; fr += s + F;
   // sparks caught in the still
+  fr += layer('live');
   for (const [dx, dy, r] of [[-46, -330, 5], [22, -372, 4], [64, -318, 3.5], [-12, -430, 3.5], [92, -404, 3], [-74, -396, 3], [38, -470, 2.6]]) fr += `<circle cx="${FX + dx}" cy="${FY + dy}" r="${r}" fill="#FFC24A" opacity="${f(.5 + r / 10)}"/>`;
 }
 
@@ -160,20 +165,20 @@ log += SAWN;
 const sx = (o, x) => f(o + K * x), sy = (o, y) => f(o + K * y);
 // the shade on the ground under each foot is drawn with its owner, so the free seat has none where Beti would be
 const under = (o, oy, feet) => feet.map(([x, y, w]) => `<ellipse cx="${sx(o, x)}" cy="${sy(oy, y)}" rx="${f(K * w)}" ry="${f(K * w * .2)}" fill="#14100C" opacity=".55"/>`).join('');
-const SHADE_B = under(BX, OYB, [[150, 874, 70], [464, 876, 70]]), SHADE_E = under(EX, OYE, [[530, 872, 66], [804, 874, 66]]);
+const SHADE_B = layer('shade-bing') + under(BX, OYB, [[150, 874, 70], [464, 876, 70]]), SHADE_E = layer('shade-beti') + under(EX, OYE, [[530, 872, 66], [804, 874, 66]]);
 const LUP = -14;   // the log sits this much higher than its numbers say, so its top meets the hem of their fur
 // The fire ring lies behind the near end of the log. camp.js lays the moving fire over the whole picture, so that end goes with it.
 const LOG_END = `<g transform="translate(0 ${LUP})"><path d="M${LX0} 1090H${LX0 + 45}V1141.6L${LX0} 1142Z" fill="#432816"/><path d="M${LX0} 1142L${LX0 + 45} 1141.6" fill="none" stroke="${INK}" stroke-width="13"/>${SAWN}</g>`;
-fr += CLIPS + `<g transform="translate(0 ${LUP})">${log}</g>` + '@@SHADE@@';
+fr += CLIPS + layer('props') + `<g transform="translate(0 ${LUP})">${log}</g>` + '@@SHADE@@';
 // the free half of the log: a mug left for whoever sits down, and a second stick ready
-const WAITING = `<g ${ink(9)}><path d="M1996 1000c30 -6 38 34 4 40" fill="none" stroke-width="20"/><path d="M1996 1000c30 -6 38 34 4 40" fill="none" stroke="#8C979A" stroke-width="7"/><path d="M1934 982l7 68c10 11 46 11 56 -2l6 -68Z" fill="#7F8A8D"/><path d="M1934 982l7 68c6 5 12 7 20 8l-7 -76Z" fill="#E8EEEE" stroke="none"/><ellipse cx="1968" cy="982" rx="35" ry="11" fill="#3A2415"/></g>
-<path d="M1958 960c-12 -18 12 -28 0 -50M1980 956c-10 -14 10 -24 2 -40" fill="none" stroke="#DCE9EC" stroke-width="6" stroke-linecap="round" opacity=".5"/>
+const WAITING = layer('waiting') + `<g ${ink(9)}><path d="M1996 1000c30 -6 38 34 4 40" fill="none" stroke-width="20"/><path d="M1996 1000c30 -6 38 34 4 40" fill="none" stroke="#8C979A" stroke-width="7"/><path d="M1934 982l7 68c10 11 46 11 56 -2l6 -68Z" fill="#7F8A8D"/><path d="M1934 982l7 68c6 5 12 7 20 8l-7 -76Z" fill="#E8EEEE" stroke="none"/><ellipse cx="1968" cy="982" rx="35" ry="11" fill="#3A2415"/></g>
+<path class="live" d="M1958 960c-12 -18 12 -28 0 -50M1980 956c-10 -14 10 -24 2 -40" fill="none" stroke="#DCE9EC" stroke-width="6" stroke-linecap="round" opacity=".5"/>
 ${wood([2136, 1140], [2186, 868], 10, ['#A9682F', '#D9944A', '#6E411E'], 11)}<g transform="translate(2182 892) rotate(10) scale(.86)">${MALLOW}<path d="M-13 -12v26" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
 fr += '@@BETI@@' + '@@ARMS@@' + '@@BING@@';
 
 // table, right foreground: a lantern, a mug, the map
-fr += '<g transform="translate(150 62)">';
-fr += `<circle cx="2156" cy="962" r="230" fill="url(#lamp)"/><g stroke="${INK}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+fr += layer('lamp') + '<circle cx="2306" cy="1024" r="230" fill="url(#lamp)"/>' + layer('table') + '<g transform="translate(150 62)">';
+fr += `<g stroke="${INK}" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
 <path d="M2058 1116l22 150 34 0 -10 -150Z" fill="#6B3E1D"/><path d="M2330 1110l14 160 34 0 -4 -164Z" fill="#3B2414"/><path d="M2092 1180l250 -6 2 26 -248 4Z" fill="#4A2C17"/>
 <path d="M2030 1094l96 -98 330 -8 0 118 -420 12Z" fill="#9A6130"/><path d="M2030 1094l-2 26 428 -10 0 -26Z" fill="#5B3519"/>
 <path d="M2062 1062l394 -10M2094 1028l362 -10" fill="none" stroke-width="5"/></g>
@@ -186,25 +191,24 @@ fr += `<g stroke="${INK}" stroke-width="8" stroke-linejoin="round" stroke-lineca
 fr += `<g ${ink(8)}><path d="M2132 912c0 -38 48 -38 48 0" fill="none"/><path d="M2124 914h64l-10 -16h-44Z" fill="#3A4748"/><path d="M2130 914h52v74h-52Z" fill="#FFC15E"/><path d="M2156 978c-16 -16 -4 -30 0 -46c10 16 16 30 0 46Z" fill="#FFF1C2" stroke="none"/><path d="M2147 914v74M2165 914v74" fill="none" stroke-width="4"/><path d="M2122 988h68v16h-68Z" fill="#3A4748"/><path d="M2128 992h20" fill="none" stroke="#8C979A" stroke-width="4"/></g>`;
 // mug
 fr += `<g stroke="${INK}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"><path d="M2072 1032c-30 -6 -40 40 -2 44" fill="none" stroke-width="20"/><path d="M2072 1032c-30 -6 -40 40 -2 44" fill="none" stroke="#8C979A" stroke-width="7"/><path d="M2064 1008l8 78c10 12 46 12 58 -2l6 -78Z" fill="#7F8A8D"/><path d="M2064 1008l8 78c6 6 14 8 22 8l-8 -86Z" fill="#E8EEEE" stroke="none"/><ellipse cx="2100" cy="1008" rx="36" ry="11" fill="#3A2415"/></g>
-<path d="M2092 986c-14 -20 14 -30 0 -54M2112 982c-12 -16 12 -26 2 -44" fill="none" stroke="#DCE9EC" stroke-width="6" stroke-linecap="round" opacity=".5"/>`;
+<path class="live" d="M2092 986c-14 -20 14 -30 0 -54M2112 982c-12 -16 12 -26 2 -44" fill="none" stroke="#DCE9EC" stroke-width="6" stroke-linecap="round" opacity=".5"/>`;
 fr += '</g>';
 
 // grass and stones: dark tufts over feet and along the front edge, so things sit in the ground
 reseed(57);
+fr += layer('grass');
 for (const [x, y, s] of [[1566, 1172, .7], [1752, 1168, .7], [1800, 1180, .7], [1968, 1184, .8], [2014, 1176, .7], [2208, 1186, .8]]) fr += tuft(x, y, s, '#2B1D12') + tuft(x + 14, y + 10, s * .9, '#17110C');
 let GRASS = '';   // the tufts in front of the fire ring; they go with the moving fire as well
 for (const [x, y, s] of [[1010, 1146, 1], [1052, 1160, .8], [1336, 1180, .9], [956, 1108, .8]]) { const t = tuft(x, y, s, '#5A3A1C') + tuft(x + 12, y + 8, s * .8, '#2B1D12'); fr += t; if (y > 1140) GRASS += t; }
 fr += stone(1010, 1188, 40, 22, ['#2A3032', '#6B4A2C', '#15191A'], 1) + stone(520, 1212, 54, 28, ['#141B1E', '#22323A', '#0B0F11'], 1) + stone(1700, 1236, 46, 22, ['#1B2022', '#3A3024', '#0E1112'], -1);
 for (let i = 0; i < 120; i++) { const x = rr(-20, W + 20), y = rr(1215, 1330); if (y < 1250 && x > 820 && x < 1160) continue; fr += tuft(x, y, rr(.9, 1.7), y > 1270 ? '#0B0E0D' : '#131C19'); }
 for (let i = 0; i < 40; i++) { const x = rr(-20, 1000), y = rr(960, 1100); if (x > 830) continue; fr += tuft(x, y, rr(.5, .9), '#132226'); }
-fr += `<rect y="1210" width="${W}" height="${H - 1210}" fill="url(#foot)"/>`;
+fr += layer('foot') + `<rect x="-40" y="1210" width="${W + 80}" height="${H - 1210}" fill="url(#foot)"/>`;
 
 fr = fr.replace('@@POOL@@', POOL);
 const FLAME = globalThis.FLAME, FRONT = globalThis.FRONT;
 // The closing scene: the same camp with the other half of the log free.
 const spot = fr.replace('@@SHADE@@', SHADE_B).replace('@@FLAME@@', FLAME).replace('@@BETI@@', WAITING).replace('@@ARMS@@', '').replace('@@BING@@', bing + MFLAME);
-// ...and the same scene with no flames and no Bing, so camp.js can lay the moving fire and Bing over it.
-const spotBase = fr.replace('@@SHADE@@', SHADE_B).replace('@@FLAME@@', '').replace(FRONT, '').replace('@@BETI@@', WAITING).replace('@@ARMS@@', '').replace('@@BING@@', '');
 // ...and the camp's own picture cut in two round the pair: what is behind them, with no flames, and what stands in front of them.
 const [behind, inFront] = fr.replace('@@SHADE@@', SHADE_B + SHADE_E).replace('@@FLAME@@', '').replace(FRONT, '').split('@@BETI@@@@ARMS@@@@BING@@');
 fr = fr.replace('@@SHADE@@', SHADE_B + SHADE_E).replace('@@BETI@@', beti);
@@ -214,10 +218,10 @@ const full = fr.replace('@@FLAME@@', FLAME).replace('@@ARMS@@', betiArms.l + bet
 reseed(23);
 const LH = 1000, WY = 640; // water line
 let lake = sky(1496, 150);
-lake += ridge(770, 22, 34, '#27566B', 960, x => Math.max(peak(1980, 520, 120)(x), peak(1120, 560, 110)(x), peak(300, 560, 130)(x)));
-lake += `<rect y="470" width="${W}" height="${WY - 470}" fill="url(#mist)"/>`;
+lake += layer('ridge') + ridge(770, 22, 34, '#27566B', 960, x => Math.max(peak(1980, 520, 120)(x), peak(1120, 560, 110)(x), peak(300, 560, 130)(x)));
+lake += layer('mist1') + `<rect x="-40" y="470" width="${W + 80}" height="${WY - 470}" fill="url(#mist)"/>` + layer('trees');
 lake += forest(90, -40, W + 40, WY + 4, 5, 60, 130, '#1D4557') + forest(30, -60, 900, WY + 8, 6, 130, 250, '#12303F') + forest(26, 1500, W + 60, WY + 8, 6, 120, 240, '#12303F');
-lake += `<defs><linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B7588"/><stop offset=".3" stop-color="#1D4A60"/><stop offset="1" stop-color="#090908"/></linearGradient>
+lake += layer('live') + `<defs><linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B7588"/><stop offset=".3" stop-color="#1D4A60"/><stop offset="1" stop-color="#090908"/></linearGradient>
 <radialGradient id="torch"><stop offset="0" stop-color="#FFC15E" stop-opacity=".6"/><stop offset=".5" stop-color="#F27B2C" stop-opacity=".16"/><stop offset="1" stop-color="#F27B2C" stop-opacity="0"/></radialGradient></defs><rect y="${WY}" width="${W}" height="${LH - WY}" fill="url(#water)"/>`;
 // the far shore in the water: a dark band under the trees that breaks up into ripples
 lake += `<rect y="${WY}" width="${W}" height="22" fill="#12303F" opacity=".62"/>`;
@@ -227,6 +231,7 @@ for (let i = 0; i < 90; i++) { const y = rr(WY + 10, 900), w = rr(30, 190) * (1 
 for (let i = 0; i < 13; i++) { const y = WY + 34 + i * 15, w = 150 - i * 6 + rr(-26, 26); lake += `<path d="M${f(1420 - w / 2 + rr(-12, 12))} ${f(y)}h${f(w)}" stroke="${i < 5 ? '#F0A04B' : '#B8662B'}" stroke-width="7" stroke-linecap="round" opacity="${f(.95 - i * .06)}"/>`; }
 for (const tx of [1020, 1396]) for (let i = 0; i < 7; i++) { const y = WY + 40 + i * 15, w = 46 - i * 3 + rr(-10, 10); lake += `<path d="M${f(tx - w / 2 + rr(-8, 8))} ${f(y)}h${f(w)}" stroke="#D9823A" stroke-width="5" stroke-linecap="round" opacity="${f(.7 - i * .08)}"/>`; }
 // point of land, hall, pier
+lake += layer('hall');
 lake += '<g transform="translate(-210 0)">';
 lake += `<path d="M1020 ${WY + 22}C1130 ${WY - 34} 1260 ${WY - 46} 1420 ${WY - 46}C1620 ${WY - 46} 1830 ${WY - 30} 1960 ${WY + 24}C1760 ${WY + 40} 1240 ${WY + 42} 1020 ${WY + 22}Z" fill="#0F2226"/>`;
 lake += `<path d="M1210 ${WY - 30}C1330 ${WY - 40} 1560 ${WY - 40} 1690 ${WY - 28}C1640 ${WY + 6} 1280 ${WY + 8} 1210 ${WY - 30}Z" fill="#3A2A1A"/><path d="M1330 ${WY - 30}C1400 ${WY - 36} 1470 ${WY - 36} 1530 ${WY - 30}C1500 ${WY - 8} 1370 ${WY - 8} 1330 ${WY - 30}Z" fill="#7A4A20"/>`;
@@ -235,7 +240,7 @@ lake += pine(1130, WY - 10, 300, 124, ['#0B1E28', '#06121A', '#0A1410'], 9, { di
   const B = WY - 34, T = WY - 112, RY = WY - 222;   // wall foot, wall top, eave ends of the ridge
   let h = `<g ${ink(7)}>`;
   // smoke from the roof
-  h += `<path d="M1450 ${RY - 26}c-26 -40 22 -64 2 -112c-16 -40 20 -60 8 -100" fill="none" stroke="#DCE9EC" stroke-width="13" opacity=".1"/>`;
+  h += `<path class="live" d="M1450 ${RY - 26}c-26 -40 22 -64 2 -112c-16 -40 20 -60 8 -100" fill="none" stroke="#DCE9EC" stroke-width="13" opacity=".1"/>`;
   // wall: planks, posts, a strip of stone under it
   h += `<path d="M1250 ${B}V${T}H1640V${B}Z" fill="#6B3E1D"/>`;
   for (let x = 1276; x < 1640; x += 26) h += `<path d="M${x} ${T + 4}V${B - 4}" fill="none" stroke="#4A2C17" stroke-width="3"/>`;
@@ -273,6 +278,7 @@ lake += '</g>';
 const bx = 1912, by = WY + 74, GW = by - 40, HL = 380; // middle of the hull, its rail, half its length
 const LK = .66, seat = (cx, unit) => cx - unit * LK, LY = GW + 22 - 700 * LK;
 const put = (x, b) => `<g transform="translate(${x} ${LY}) scale(${LK})">${b}</g>`;
+lake += layer('live');
 const boatFrom = lake.length;   // lake.js rocks the longship: the water behind it, the ship, and what stands in front of it are cut apart below
 const BLAMP = `<defs><radialGradient id="blamp"><stop offset="0" stop-color="#FFC15E" stop-opacity=".6"/><stop offset=".5" stop-color="#F27B2C" stop-opacity=".16"/><stop offset="1" stop-color="#F27B2C" stop-opacity="0"/></radialGradient></defs>`;
 lake += CLIPS + BLAMP;
@@ -324,37 +330,33 @@ lake += `<path d="M${bx - HL - 70} ${GW + 128}C${bx - 330} ${GW + 96} ${bx - 250
 <path d="M${bx - HL - 60} ${GW + 127}C${bx - 330} ${GW + 98} ${bx - 250} ${GW + 138} ${bx - 120} ${GW + 116}C${bx} ${GW + 98} ${bx + 90} ${GW + 140} ${bx + 220} ${GW + 116}C${bx + 330} ${GW + 100} ${bx + 390} ${GW + 122} ${bx + HL + 60} ${GW + 125}" fill="none" stroke="#9CC3C6" stroke-width="5" stroke-linecap="round"/>
 <path d="M${bx - HL - 20} ${GW + 150}h90M${bx - 150} ${GW + 158}h130M${bx + 120} ${GW + 154}h110M${bx - HL - 96} ${GW + 136}h40" fill="none" stroke="#7FB0B8" stroke-width="4" stroke-linecap="round" opacity=".5"/>`;
 const boatTo = lake.length;
-lake += `<path d="M-20 ${WY + 96}C160 ${WY + 92} 330 ${WY + 112} 470 ${WY + 152}C560 ${WY + 180} 600 ${WY + 214} 560 ${WY + 262}L420 ${LH}H-20ZM${W + 20} ${WY + 150}C2360 ${WY + 152} 2290 ${WY + 176} 2270 ${WY + 214}C2260 ${WY + 250} 2300 ${WY + 290} 2340 ${LH}H${W + 20}Z" fill="#0A1012"/>`;
-lake += pine(80, 800, 760, 320, ['#071217', '#040A0D', '#060C0E'], 10) + pine(330, 760, 480, 200, ['#091820', '#050E13', '#060C0E'], 9) + pine(-70, 900, 900, 380, ['#060E12', '#03080A', '#060C0E'], 10) + pine(2420, 850, 780, 320, ['#071217', '#040A0D', '#060C0E'], 10, { dir: -1, c: '#11262B' });
+lake += layer('shore') + `<path d="M-20 ${WY + 96}C160 ${WY + 92} 330 ${WY + 112} 470 ${WY + 152}C560 ${WY + 180} 600 ${WY + 214} 560 ${WY + 262}L420 ${LH}H-20ZM${W + 20} ${WY + 150}C2360 ${WY + 152} 2290 ${WY + 176} 2270 ${WY + 214}C2260 ${WY + 250} 2300 ${WY + 290} 2340 ${LH}H${W + 20}Z" fill="#0A1012"/>`;
+lake += layer('pines') + pine(80, 800, 760, 320, ['#071217', '#040A0D', '#060C0E'], 10) + pine(330, 760, 480, 200, ['#091820', '#050E13', '#060C0E'], 9) + pine(-70, 900, 900, 380, ['#060E12', '#03080A', '#060C0E'], 10) + pine(2420, 850, 780, 320, ['#071217', '#040A0D', '#060C0E'], 10, { dir: -1, c: '#11262B' });
 // reeds at the water's edge
+lake += layer('reeds');
 for (const [x, y, n] of [[520, WY + 236, 7], [590, WY + 270, 5], [2262, WY + 226, 6], [2300, WY + 268, 5]]) for (let i = 0; i < n; i++) { const rx = x + i * 13 + rr(-4, 4), hh = rr(70, 130), lean = rr(-14, 14); lake += `<path d="M${f(rx)} ${f(y + 20)}Q${f(rx + lean * .3)} ${f(y - hh * .5)} ${f(rx + lean)} ${f(y - hh)}" fill="none" stroke="#0A1012" stroke-width="5" stroke-linecap="round"/>` + (i % 2 ? `<path d="M${f(rx + lean * .8)} ${f(y - hh * .82)}L${f(rx + lean)} ${f(y - hh - 4)}" fill="none" stroke="#1F1710" stroke-width="12" stroke-linecap="round"/>` : ''); }
-lake += stone(610, WY + 300, 40, 20, ['#10191C', '#22323A', '#090D0F'], 1, 6) + stone(2236, WY + 290, 34, 18, ['#10191C', '#22323A', '#090D0F'], -1, 6);
+lake += layer('bank') + stone(610, WY + 300, 40, 20, ['#10191C', '#22323A', '#090D0F'], 1, 6) + stone(2236, WY + 290, 34, 18, ['#10191C', '#22323A', '#090D0F'], -1, 6);
 for (let i = 0; i < 46; i++) { const L = R() < .5, x = L ? rr(-20, 500) : rr(2300, W + 20); lake += tuft(x, L ? rr(WY + 130 + x * .1, 900) : rr(WY + 180, 920), rr(.9, 1.6), '#101B1C'); }
-lake += `<defs><linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090908" stop-opacity="0"/><stop offset="1" stop-color="#090908"/></linearGradient></defs><rect y="760" width="${W}" height="${LH - 760}" fill="url(#lf)"/>`;
-lake += `<rect width="${W}" height="${LH}" fill="url(#left)"/>`;
+lake += layer('foot') + `<defs><linearGradient id="lf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090908" stop-opacity="0"/><stop offset="1" stop-color="#090908"/></linearGradient></defs><rect y="760" width="${W}" height="${LH - 760}" fill="url(#lf)"/>`;
+lake += layer('left') + `<rect width="${W}" height="${LH}" fill="url(#left)"/>`;
 
 // --- render -------------------------------------------------------------
-// The box the home page moves (assets/js/camp.js has the same numbers).
-const PATCH = [1080, 430, 1300, 790];
+// What stands in front of the campfire, and where it goes (assets/js/camp.js has the same numbers).
+const HEARTH = [1040, 1000, 420, 220];
 const camp = [[back, H], [full, H]];
 await snap(out, 'camp-wide', camp, [0, 0, 2400, 1350]);
 await snap(out, 'spot-wide', [[back, H], [spot, H]], [0, 0, 2400, 1350]);
 await snap(out, 'spot-phone', [[back, H], [spot, H]], [1085, 0, 1250, 1350]);
 await snap(out, 'camp-phone', camp, [1085, 0, 1250, 1350]);
-// What the home page lays over the still: the same picture with nobody on the log, then the fire, Bing and Beti themselves (the
-// moving figures from tools/puppets.mjs), and what stands in front of them. At rest they line up with the still, so nothing jumps.
-await snap(out, 'camp-patch', [[back, H], [behind, H]], PATCH);   // starts above Bing's head, so the still never shows behind him when he leans
-await snap(out, 'camp-fore', [[DEFS + behind.match(/<defs>[\s\S]*?<\/defs>/)[0] + inFront, H]], PATCH, true);
-if (!want.length || want.includes('camp-flames')) fs.writeFileSync(path.join(out, 'camp-flames.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1350"><g class="fire">${FLAME}${FRONT}${LOG_END}${GRASS}</g><g class="mallow">${MFLAME}</g></svg>`);
+await snap(out, 'camp-hearth', [[FRONT + LOG_END + GRASS, H]], HEARTH, true);
 await snap(out, 'lake-wide', [[lake, LH]], [0, 0, 2400, 1000]);
 await snap(out, 'lake-phone', [[lake, LH]], [1400, 0, 1000, 1000]);
-// The free seat moves like the camp: a patch without the flames or Bing, then the flames and Bing on top (they line up here too).
-await snap(out, 'spot-patch', [[back, H], [spotBase, H]], PATCH);
-// The longship (assets/js/lake.js): the water and the hall with no ship, the sail, the hull (Bing and Beti stand between those two),
-// and the shore, trees and shade that sit in front of it all. Stacked at rest they are the still. The box leaves room on the left for the ship to sail toward the hall.
+// The longship (assets/js/lake.js): the sail and the hull. Bing and Beti stand between the two. The box leaves room on the left for the ship to sail toward the hall.
 const LAKE_BOX = [1240, 30, 1160, 840];
-await snap(out, 'lake-patch', [[lake.slice(0, boatFrom), LH]], LAKE_BOX);
 await snap(out, 'lake-sail', [[lake.slice(boatFrom, pairFrom), LH]], LAKE_BOX, true);
 await snap(out, 'lake-hull', [[DEFS + BLAMP + lake.slice(pairTo, boatTo), LH]], LAKE_BOX, true);
-await snap(out, 'lake-fore', [[DEFS + lake.slice(boatTo), LH]], LAKE_BOX, true);
+// The layers the page moves (assets/js/world.js), packed by tools/set-pack.py.
+const going = n => !want.length || want.includes('set-' + n);
+if (going('camp')) await set(out, 'camp', back + behind + WAITING + inFront, W, H);
+if (going('lake')) await set(out, 'lake', lake, W, LH);
 await browser.close();

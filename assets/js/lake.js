@@ -2,17 +2,18 @@
 // you scroll past it sails a little way toward the hall. Tap either of them and the ship wobbles. The picture is complete without this
 // file. It runs only when GSAP and WebGL 2 are there, loads its pieces once the lake is near, and rests when you
 // scroll away or switch tabs.
-// The pieces are cut by tools/camp-scene.mjs, in the drawing's own units (2400 by 1000): the water and the hall with no ship, the sail
-// and mast, the hull, and the shore, trees and shade in front of it. Bing and Beti are the puppets from mascots.js, between sail and hull.
+// The lake itself, with its sky, its water and the trees in front, is a living setting from world.js. The ship's two pieces are cut by
+// tools/camp-scene.mjs, in the drawing's own units (2400 by 1000): the sail and mast, and the hull. Bing and Beti are the puppets from
+// mascots.js, between the two.
 (function () {
-  var lake = document.querySelector('[data-lake]'), gsap = window.gsap, site = window.BYSite || {}, cast = window.BYMascots;
-  if (!lake || !gsap || !cast || !site.motionOK || !('IntersectionObserver' in window)) return;
+  var lake = document.querySelector('[data-lake]'), gsap = window.gsap, site = window.BYSite || {}, cast = window.BYMascots, worlds = window.BYWorld;
+  if (!lake || !gsap || !cast || !worlds || !site.motionOK || !('IntersectionObserver' in window)) return;
   var img = lake.querySelector('picture img'), live = lake.querySelector('.lake-live');
   if (!img || !live) return;
   var W = 2400, H = 1000, dir = '/assets/scenes/', v = lake.getAttribute('data-lake') ? '?v=' + lake.getAttribute('data-lake') : '';
   var BOX = [1240, 30, 1160, 840];             // where all the pieces sit
   // How big the pair are drawn, where each one's drawing starts, and how much of it: the hull hides the rest.
-  var K = 0.66, CREW = { beti: ['wave', 1574.6, 234, [110, 90, 1150, 622]], bing: ['row', 1586, 234, [-60, 40, 660, 720]] };
+  var K = 0.66, CREW = { beti: ['wave', 1574.6, 234, [-80, 90, 1340, 622]], bing: ['row', 1586, 234, [-100, 0, 860, 760]] };
   var KEEL = [1912, 812];                      // the middle of the hull at the waterline: the ship rocks about this point
   var SAIL = 140, SAIL_PHONE = 60;             // how far the ship sails toward the hall while the lake scrolls past
   var small = window.matchMedia('(max-width: 700px)');
@@ -27,6 +28,8 @@
     var ox = (bw - src[2] * k) * (pos[0] / 100 || 0), oy = (bh - src[3] * k) * (isNaN(pos[1]) ? 0.5 : pos[1] / 100);
     live.style.left = (img.offsetLeft + ox - src[0] * k) + 'px'; live.style.top = (img.offsetTop + oy - src[1] * k) + 'px';
     live.style.width = (W * k) + 'px'; live.style.height = (H * k) + 'px';
+    var lx = ox - src[0] * k, ly = oy - src[1] * k;   // and cut off where the picture is, so the water doesn't run under the words
+    live.style.clipPath = 'inset(' + Math.max(0, -ly) + 'px ' + Math.max(0, lx + W * k - bw) + 'px ' + Math.max(0, ly + H * k - bh) + 'px ' + Math.max(0, -lx) + 'px)';
   }
 
   function load(name) { return cast.picture(dir + name + '.webp' + v); }
@@ -43,7 +46,7 @@
   var near = new IntersectionObserver(function (es) {
     if (!es[0].isIntersecting) return;
     near.disconnect();
-    Promise.all(['lake-patch', 'lake-sail', 'lake-hull', 'lake-fore'].map(load).concat(['beti', 'bing'].map(crew))).then(start).catch(function () { live.textContent = ''; });
+    Promise.all([worlds.open('lake', { v: v })].concat(['lake-sail', 'lake-hull'].map(load), ['beti', 'bing'].map(crew))).then(start).catch(function () { live.textContent = ''; });
   }, { rootMargin: '50% 0px' });
   near.observe(lake);
 
@@ -53,15 +56,34 @@
     ship.className = 'ship'; put(ship, BOX[0], BOX[1], BOX[2], BOX[3]);
     var keel = pct(KEEL[0] - BOX[0], BOX[2]) + ' ' + pct(KEEL[1] - BOX[1], BOX[3]);
     [hull, tip].forEach(function (e) { e.className = 'hull'; e.style.transformOrigin = keel; });
-    [p[0], p[3]].forEach(function (e) { put(e, BOX[0], BOX[1], BOX[2], BOX[3]); });
-    [p[1], p[4].canvas, p[5].canvas, p[4].over(), p[2]].forEach(function (e) { tip.appendChild(e); }); hull.appendChild(tip); ship.appendChild(hull);
-    live.appendChild(p[0]); live.appendChild(ship); live.appendChild(p[3]);
-    var beti = p[4], bing = p[5];
+    [p[1], p[3].canvas, p[4].canvas, p[3].over(), p[2]].forEach(function (e) { tip.appendChild(e); }); hull.appendChild(tip); ship.appendChild(hull);
+    var world = p[0], beti = p[3], bing = p[4], wake = worlds.paper(W, H, 1180, 720, 1220, 280);
+    [world.back, ship, wake.el, world.front].forEach(function (e) { live.appendChild(e); });
     beti.over().style.cssText = beti.canvas.style.cssText;
     fit();
     window.addEventListener('resize', fit);
     small.addEventListener('change', fit);
     live.classList.add('on');
+    world.start(lake, live, img);
+    // Under the ship: its own reflection, cut into strips that slide about, then foam that runs back along the hull, and drops off the bow.
+    var foam = [], i; for (i = 0; i < 26; i++) foam.push({ a: i / 26, y: Math.random(), s: 0.6 + Math.random() * 0.8 });
+    world.each = function (t, dt) {
+      var x = wake.begin(), by = gsap.getProperty(hull, 'yPercent') / 100 * BOX[3], at = gsap.getProperty(ship, 'xPercent') / 100 * BOX[2], roll = gsap.getProperty(hull, 'rotation'), top = 800, px = p[2].naturalWidth / BOX[2], y, d;
+      x.save(); x.globalAlpha = 0.5;
+      for (y = 0; y < 200; y += 5) {
+        d = Math.sin(y * 0.21 - t * 2.6) * (2 + y * 0.07) + Math.sin(y * 0.077 + t * 1.3) * (1 + y * 0.05) - roll * y * 0.02 * 10;
+        if (Math.sin(y * 0.5 - t * 3.4) > 0.86 - y * 0.002) continue;   // a crest, with the sky in it
+        [p[1], p[2]].forEach(function (im) { x.drawImage(im, 0, (top - y * 1.25 - 6 - BOX[1]) * px, BOX[2] * px, 6 * px, BOX[0] + at + d, top + y + by, BOX[2], 5.6); });
+      }
+      x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.62; x.fillStyle = '#0E2A36'; x.fillRect(1180, 720, 1220, 280); x.restore();
+      x.lineCap = 'round';
+      foam.forEach(function (f) {
+        f.a += dt * 0.2 * f.s; if (f.a > 1) { f.a -= 1; f.y = Math.random(); }
+        var u = f.a, fx = 1912 + at - 300 + u * 640, fy = top + by - 6 + f.y * 10 + u * u * 26 * f.y + Math.sin(t * 3 + f.y * 20 + u * 9) * 2.5, l = (14 + 34 * Math.sin(Math.PI * u)) * f.s;
+        x.globalAlpha = Math.min(1, u * 8) * (1 - u) * 0.9; x.strokeStyle = f.y > 0.6 ? '#7FB0B8' : '#DCEBEC'; x.lineWidth = 5 * f.s * (1 - u * 0.4); x.beginPath(); x.moveTo(fx - l, fy); x.quadraticCurveTo(fx, fy - 5 * f.s, fx + l, fy); x.stroke();
+      });
+      x.globalAlpha = 1;
+    };
 
     // Rocking: a roll and a rise and fall on different beats, both starting from the drawn pose so nothing jumps.
     var rock = [
@@ -86,35 +108,26 @@
 
     function wobble(big) { gsap.fromTo(tip, { rotation: 0 }, { keyframes: [{ rotation: -2.4 * (big || 1), duration: 0.14, ease: 'power2.out' }, { rotation: 1.6 * (big || 1), duration: 0.3, ease: 'sine.inOut' }, { rotation: -0.8, duration: 0.3, ease: 'sine.inOut' }, { rotation: 0, duration: 0.4, ease: 'sine.out' }], overwrite: true }); }
     // Little things that happen on board. Bing never stops rowing.
-    function calm() { bing.p.row = 1; bing.home(); bing.face(cast.pick(['uneasy', 'worry'])); bing.settle(); beti.look(0, 0); beti.face(cast.pick(['grin', 'smirk', 'soft'])); beti.settle(); }
+    function calm() { bing.p.row = 1; bing.home(); bing.face(Math.random() < 0.7 ? 'neutral' : 'uneasy'); bing.settle(); beti.look(0, 0); beti.face(Math.random() < 0.6 ? 'neutral' : cast.pick(['smirk', 'soft'])); beti.settle(); }
     function hello(tl) { tl.call(function () { beti.look(0, 0); beti.hello(); }, null, 0).call(function () { bing.look(0, 0); bing.face('happy'); bing.nod(2); }, null, 1).call(calm, null, 3); }
     function dances(tl) {   // she rocks the boat
       tl.call(function () { beti.look(0, 0); beti.dance(); }, null, 0).call(wobble, [0.7], 0.3).call(function () { bing.look(1, 0); bing.face('panic', true); bing.recoil(); }, null, 0.5)
         .call(wobble, [0.9], 1).call(function () { beti.laugh(5); }, null, 1.8).call(function () { bing.face('annoyed'); bing.settle(); }, null, 2.2).call(calm, null, 4);
     }
     function orders(tl) {   // land ahead, and she has opinions about the rowing
-      tl.call(function () { beti.look(-1, -0.1); beti.point(); beti.face('wow'); }, null, 0).call(function () { beti.look(-0.7, 0); beti.face('warcry'); beti.shout(); }, null, 1).call(function () { beti.talk('faster row faster'); }, null, 1.3).call(function () { bing.look(1, 0); bing.face('annoyed'); }, null, 2)
-        .call(function () { bing.talk('you row'); bing.nod(1); }, null, 3.1).call(function () { beti.look(0, 0); beti.face('caught'); beti.strike({ R: [22, 152, -36, 'flat', 1], up1: 14, tilt: 7 }, { t: 0.18, over: 1.8 }); }, null, 3.9).call(function () { bing.look(0, 0); bing.face('deadpan'); }, null, 4.4).call(calm, null, 5.9);
+      tl.call(function () { beti.look(-1, -0.1); beti.point(); beti.face('wow'); }, null, 0).call(function () { beti.look(-0.7, 0); beti.face('warcry'); beti.shout(); }, null, 1).call(function () { beti.talk('Faster! Row faster!'); }, null, 1.3).call(function () { bing.look(1, 0); bing.face('annoyed'); }, null, 2)
+        .call(function () { bing.talk('You row.'); bing.nod(1); }, null, 3.1).call(function () { beti.look(0, 0); beti.face('caught'); beti.strike({ R: [22, 152, -36, 'flat', 1], up1: 14, tilt: 7 }, { t: 0.18, over: 1.8 }); }, null, 3.9).call(function () { bing.look(0, 0); bing.face('deadpan'); }, null, 4.4).call(calm, null, 5.9);
     }
     function tired(tl) { tl.call(function () { bing.look(-0.4, 0.6); bing.sigh(); }, null, 0).call(function () { bing.face('sleepy'); }, null, 2).call(function () { beti.look(-1, 0); beti.claws(); }, null, 2.9).call(function () { bing.face('shock', true); bing.hop(20); wobble(0.6); }, null, 3.1).call(function () { beti.laugh(5); }, null, 4.2).call(calm, null, 6); }
     beti.rest('hips', true); calm();   // the captain
     var prog = cast.show(lake, [hello, dances, orders, tired], { first: hello, start: 0.8, rest: 2.4 });
-    var ASK = {
-      'Poke Bing': function (tl) { tl.call(function () { bing.look(0, 0); bing.me(); }, null, 0).call(function () { beti.look(-1, 0); beti.laugh(4); }, null, 0.8).call(calm, null, 2.6); },
-      'Poke Beti': function (tl) { tl.call(function () { beti.look(0, 0); beti.cheer(); bing.look(1, 0); bing.face('panic', true); }, null, 0).call(calm, null, 2.4); }
-    };
 
-    // Tap Bing or Beti: an emote, the ship lurches and settles, and they react when nothing else is going on.
-    [['Poke Bing', 1650, 330, 250, 350, ['bingsmile', 'bingwink', 'bingyikes']], ['Poke Beti', 1900, 380, 340, 300, ['beti', 'lfg', 'joinvc']]].forEach(function (d) {
-      var b = document.createElement('button'), n = 0;
+    // Poke Bing or Beti: the boat lurches, and they react; keep at it and they get annoyed.
+    [['Poke Bing', 1650, 330, 250, 350, bing, beti], ['Poke Beti', 1900, 380, 340, 300, beti, bing]].forEach(function (d) {
+      var b = document.createElement('button');
       b.type = 'button'; b.className = 'poke'; b.setAttribute('aria-label', d[0]);
       b.style.left = pct(d[1] - BOX[0], BOX[2]); b.style.top = pct(d[2] - BOX[1], BOX[3]); b.style.width = pct(d[3], BOX[2]); b.style.height = pct(d[4], BOX[3]);
-      b.addEventListener('click', function () {
-        var r = b.getBoundingClientRect();
-        if (site.pop) site.pop(r.left + r.width / 2, Math.max(60, r.top + 10), d[5][n++ % d[5].length], (Math.random() - 0.5) * 60);
-        wobble();
-        if (prog.busy() || prog.quiet()) (d[0] === 'Poke Bing' ? bing : beti).boing(); else prog.play(ASK[d[0]]);
-      });
+      cast.pester(d[5], { button: b, show: prog, other: d[6], cast: [bing, beti], poke: function () { wobble(); } });
       tip.appendChild(b);
     });
   }

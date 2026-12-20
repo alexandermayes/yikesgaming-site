@@ -11,13 +11,14 @@
   function shader(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
   function setup() {
     prog = gl.createProgram();
-    gl.attachShader(prog, shader(gl.VERTEX_SHADER, 'attribute vec3 p;attribute vec2 t;uniform vec4 box;varying vec2 uv;varying float side,show;void main(){uv=t;show=p.z;vec2 q=(p.xy-box.xy)/box.zw;side=q.x;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0.,1.);}'));
-    // glow: how much the fire lights the side it is on. show: a layer can be there at one end and gone at the other, with a ragged edge
-    // like fur between, which is how the light on an arm changes sides. Colours in the sheet already carry their alpha.
-    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D s;uniform float glow;varying vec2 uv;varying float side,show;void main(){vec4 c=texture2D(s,uv);if(show<.999)c*=clamp((show-.5+(abs(fract(uv.y*48.)-.5)-.25)*.5)*14.+.5,0.,1.);c.rgb+=c.rgb*vec3(.42,.16,-.1)*glow*(1.-smoothstep(0.,.8,side));gl_FragColor=c;}'));
+    gl.attachShader(prog, shader(gl.VERTEX_SHADER, '#version 300 es\nin vec3 p;in vec2 t;uniform vec4 box;out vec2 uv;out float side,show;void main(){uv=t;show=p.z;vec2 q=(p.xy-box.xy)/box.zw;side=q.x;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0.,1.);}'));
+    // glow: how much the fire lights the side it is on. rim: how bright the fire is this moment, which the yellow edges follow. shade: how
+    // much darker the far side is. show: a layer can be there at one end and gone at the other, with a clean ragged edge like fur
+    // between, which is how the light on an arm changes sides. Above 1 it is see-through instead: 1.3 is a layer at 30%. Colours in the sheet already carry their alpha.
+    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float;uniform sampler2D s;uniform float glow,rim,shade;in vec2 uv;in float side,show;out vec4 o;void main(){vec4 c=texture(s,uv);if(show<.999){float r=uv.y*62.,k=show-.5+(abs(fract(r)-.5)-.25)*.3+(abs(fract(r*.43+.3)-.5)-.25)*.2;c*=clamp(k/max(fwidth(k),1e-4)+.5,0.,1.);}if(show>1.0001)c*=show-1.;float y=smoothstep(.5,.72,(c.r-c.b)/max(c.a,.01));c.rgb*=mix(vec3(1.),vec3(1.+rim*.06,1.+rim*.2,1.+rim*.5),y);c.rgb*=1.-shade*smoothstep(.25,1.,side)*vec3(1.,.86,.7);c.rgb+=c.rgb*vec3(.42,.16,-.1)*glow*(1.-smoothstep(0.,.8,side));o=vec4(min(c.rgb,vec3(c.a)),c.a);}'));
     gl.bindAttribLocation(prog, 0, 'p'); gl.bindAttribLocation(prog, 1, 't'); gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('puppet shader');
-    gl.useProgram(prog); ['box', 'glow'].forEach(function (n) { loc[n] = gl.getUniformLocation(prog, n); });
+    gl.useProgram(prog); ['box', 'glow', 'rim', 'shade'].forEach(function (n) { loc[n] = gl.getUniformLocation(prog, n); });
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   }
   function texture(img) {
@@ -58,7 +59,7 @@
   }
 
   // layers: [{ name, step (size of a grid square), bend (point), when (), order () }], back to front. A point is
-  // [x, y, how much of it shows]. order: where it goes in the stack now, when that changes (an arm can pass behind the body or over the face).
+  // [x, y, how much of it shows]; bend is also told which point of the layer it is. order: where it goes in the stack now, when that changes (an arm can pass behind the body or over the face).
   // live: { box, key (), paint (context) } instead of a picture: drawn fresh whenever key changes, which is how the mouths and the eyes move.
   // A layer whose order is FRONT or more goes on a second canvas, if over() was asked for one: a scene puts that one in front of somebody
   // else, so an arm can reach across them.
@@ -66,7 +67,7 @@
   var FRONT = 1000;
   function Figure(s, layers, box) {
     var self = this, top = null, topx = null, used = false, cv = document.createElement('canvas'), ctx = cv.getContext('2d'), rest = [], uvs = [], idx = [], S = s.map.scale;
-    this.canvas = cv; this.box = box; this.glow = 0; cv.setAttribute('aria-hidden', 'true'); cv.className = 'puppet';
+    this.canvas = cv; this.box = box; this.glow = this.rim = this.shade = 0; cv.setAttribute('aria-hidden', 'true'); cv.className = 'puppet';
     this.layers = layers.map(function (l, at) {
       var m = l.live ? [0, 0, 1, 1, l.live.box[0], l.live.box[1]] : s.map.layers[l.name], w = l.live ? l.live.box[2] : m[2] / S, h = l.live ? l.live.box[3] : m[3] / S, sw = l.live ? 1 : s.map.size[0], sh = l.live ? 1 : s.map.size[1];
       var nx = Math.max(1, Math.round(w / (l.step || 26))), ny = Math.max(1, Math.round(h / (l.step || 26))), from = rest.length / 2, first = idx.length;
@@ -103,9 +104,9 @@
       if (dead || cv.width < 3) return;
       var W = cv.width, H = cv.height, live = self.layers.filter(function (l) { l.on = !l.when || l.when(); if (l.on) l.z = l.order ? l.order() : l.at; return l.on; });
       live.sort(function (a, b) { return a.z - b.z; });
-      live.forEach(function (l) { for (var i = l.from; i < l.to; i++) { q[0] = rest[i * 2]; q[1] = rest[i * 2 + 1]; q[2] = 1; l.bend(q); now[i * 3] = q[0]; now[i * 3 + 1] = q[1]; now[i * 3 + 2] = q[2]; } if (l.live) paint(l); });
+      live.forEach(function (l) { for (var i = l.from; i < l.to; i++) { q[0] = rest[i * 2]; q[1] = rest[i * 2 + 1]; q[2] = 1; l.bend(q, i - l.from); now[i * 3] = q[0]; now[i * 3 + 1] = q[1]; now[i * 3 + 2] = q[2]; } if (l.live) paint(l); });
       gl.viewport(0, stage.height - H, W, H); gl.clearColor(0, 0, 0, 0);
-      gl.uniform4f(loc.box, box[0], box[1], box[2], box[3]); gl.uniform1f(loc.glow, self.glow);
+      gl.uniform4f(loc.box, box[0], box[1], box[2], box[3]); gl.uniform1f(loc.glow, self.glow); gl.uniform1f(loc.rim, self.rim); gl.uniform1f(loc.shade, self.shade);
       gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, now);
       var cut = live.length; while (top && cut && live[cut - 1].z >= FRONT) cut--;
       pass(live.slice(0, cut), ctx, W, H);
@@ -122,5 +123,11 @@
       to.drawImage(stage, 0, 0, W, H, 0, 0, W, H);
     }
   }
-  window.BYPuppet = { sheet: sheet, Figure: Figure, twice: twice, picture: picture };
+  // One wind for everything in a scene: hair, trees, flames, smoke. It comes in gusts that cross the picture from left to right. x: how far
+  // across, 0 to 1. Around 0.3 in a lull, up to about 1.4.
+  function wind(x) { var s = performance.now() / 1000 - (x || 0) * 1.6, g = Math.sin(s * 0.41) + 0.7 * Math.sin(s * 0.23 + 1.3) + 0.35 * Math.sin(s * 0.97); return 0.3 + 0.1 * Math.sin(s * 2.3) + Math.max(0, g - 0.35) * 0.68; }
+  // And one fire: how bright it burns right now, from about -1 to 1. Everything it lights goes by this, so the flames, the ground and their
+  // fur flicker together.
+  function burn() { var s = performance.now() / 1000; return 0.5 * Math.sin(s * 9.1) * Math.sin(s * 5.3) + 0.3 * Math.sin(s * 2.7 + 1) + 0.2 * Math.sin(s * 14.3) * Math.sin(s * 1.9) - 0.15 * (wind(0.5) - 0.3); }
+  window.BYPuppet = { wind: wind, burn: burn, sheet: sheet, Figure: Figure, twice: twice, picture: picture };
 })();
