@@ -89,13 +89,13 @@
   function rgb(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
 
   // One canvas with a few of the layers on it.
-  function Plate(img, info, layers, cfg) {
+  function Plate(pic, info, layers, cfg) {   // pic: the picture, ready for the graphics card (puppet.card)
     var cv = this.canvas = document.createElement('canvas'), opaque = layers[0].l === 'sky';
     var gl = cv.getContext('webgl2', { alpha: !opaque, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' });
     if (!gl) throw new Error('world: no WebGL 2');
     var P, D, G, grid, dotv, dotb, grass = {}, tex, mirror, NX = 72, NY = 10, count, self = this, view = [0, 0, info.w, info.h];
     cv.className = 'world'; cv.setAttribute('aria-hidden', 'true');
-    function setup() {
+    function setup(src) {
       P = program(gl, VS, FS, 'box view uvs wave sway off t wide s r fire warm alpha lit burn mode water'); D = program(gl, DV, DF, 'view off px'); G = program(gl, GV, GF, 'view off t wide burn warm');
       var v = [], ix = [], x, y; for (y = 0; y <= NY; y++) for (x = 0; x <= NX; x++) v.push(x / NX, y / NY);
       for (y = 0; y < NY; y++) for (x = 0; x < NX; x++) { var i = y * (NX + 1) + x; ix.push(i, i + 1, i + NX + 1, i + 1, i + NX + 2, i + NX + 1); }
@@ -106,13 +106,13 @@
       layers.forEach(function (l) { var b = l.l && info.grass[l.l]; if (!b) return; var a = []; Object.keys(b).forEach(function (c) { var k = rgb(c), q = b[c], i; for (i = 0; i < q.length; i += 6) { var h = q[i + 1] - q[i + 3], ph = q[i] * 0.03; [[q[i], q[i + 1], 0], [q[i + 2], q[i + 3], h], [q[i + 4], q[i + 5], 0]].forEach(function (z) { a.push(z[0], z[1], z[2], ph, k[0], k[1], k[2]); }); } }); grass[l.l] = [vao(G.p, a, [['a', 4], ['c', 3]])[0], a.length / 7]; });
       gl.bindVertexArray(null);
       tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
       [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (q) { gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]); });
       mirror = null; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     }
-    setup();
+    setup(pic.src);
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); self.lost = true; });
-    cv.addEventListener('webglcontextrestored', function () { setup(); self.lost = false; });
+    cv.addEventListener('webglcontextrestored', function () { pic.again().then(function (src) { setup(src); if (src.close) src.close(); self.lost = false; }); });
     this.size = function (v, w, h) { view = v; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; mirror = null; } };
     this.draw = function (t, move, burn, dots) {
       if (self.lost) return;
@@ -183,11 +183,12 @@
   function open(name, o) {
     o = o || {}; var cfg = SETS[name], id = cfg.set || name, v = o.v || '';
     sets = sets || fetch(dir + 'sets.json' + v).then(function (r) { if (!r.ok) throw new Error('sets'); return r.json(); });
-    var img = new Image(); img.decoding = 'async'; img.src = dir + 'set-' + id + (small || o.small ? '-s' : '') + '.webp' + v;
-    return Promise.all([sets, img.decode()]).then(function (g) {
+    var pic = puppet.card(dir + 'set-' + id + (small || o.small ? '-s' : '') + '.webp' + v, false);
+    return Promise.all([sets, pic]).then(function (g) {
       var info = g[0][id], skip = cfg.skip || [], use = cfg.layers.filter(function (l) { return !l.l || (skip.indexOf(l.l) < 0 && (info.layers[l.l] || info.grass[l.l])); }), cut = use.findIndex(function (l) { return l.front; }), want = {};
       use.forEach(function (l) { if (l.dots) want[l.dots] = 1; });
-      var back = new Plate(img, info, use.slice(0, cut), cfg), front = new Plate(img, info, use.slice(cut + 1), cfg), alive = lives(info, cfg, want), world = { back: back.canvas, front: front.canvas, info: info, on: null };
+      var back = new Plate(g[1], info, use.slice(0, cut), cfg), front = new Plate(g[1], info, use.slice(cut + 1), cfg), alive = lives(info, cfg, want), world = { back: back.canvas, front: front.canvas, info: info, on: null };
+      g[1].done();
       world.start = function (host, frame, clip) {   // frame: the element the drawing fills. clip: the one that cuts it off
         var at = [0, 0], to = [0, 0], k = 1, slow = 0, skipOne = false, t0 = performance.now() / 1000, fine = window.matchMedia('(pointer: fine)').matches;
         function fit() {   // only the part that shows is drawn

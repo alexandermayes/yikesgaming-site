@@ -36,7 +36,11 @@
     if (!gl) { dead = true; return false; }
     setup();
     stage.addEventListener('webglcontextlost', function (e) { e.preventDefault(); dead = true; });
-    stage.addEventListener('webglcontextrestored', function () { dead = false; setup(); Object.keys(sheets).forEach(function (k) { if (sheets[k].img) sheets[k].tex = texture(sheets[k].img); }); all.forEach(function (f) { f.upload(); }); });
+    stage.addEventListener('webglcontextrestored', function () {
+      setup();
+      Promise.all(Object.keys(sheets).map(function (k) { var s = sheets[k]; return s.pic && s.pic.again().then(function (src) { s.tex = texture(src); if (src.close) src.close(); }); }))
+        .then(function () { all.forEach(function (f) { f.upload(); }); dead = false; });
+    });
     return true;
   }
   // Downloads sometimes drop. One more try, a moment later, before a scene gives up and keeps its still picture.
@@ -47,12 +51,25 @@
       return (img.decode ? img.decode() : new Promise(function (ok, no) { img.onload = ok; img.onerror = no; })).then(function () { return img; });
     });
   }
+  // A picture for the graphics card: { src, again (), done () }. Chrome and Firefox decode a picture again, on the page's own thread, when
+  // it goes to the card, and a sheet held a phone up for a quarter of a second. So they get a bitmap decoded on another thread from the file
+  // itself, and keep the file in case the card is lost and it has to go over again. Safari has had bugs with a bitmap's alpha: it keeps the picture.
+  var ua = navigator.userAgent, bits = typeof window.createImageBitmap === 'function' && !(/AppleWebKit/.test(ua) && !/Chrome|Chromium/.test(ua));
+  function card(src, premultiply) {
+    if (!bits) return picture(src).then(function (img) { return { src: img, again: function () { return Promise.resolve(img); }, done: function () {} }; });
+    var how = { premultiplyAlpha: premultiply ? 'premultiply' : 'none' };
+    return twice(function () {
+      return fetch(src).then(function (r) { if (!r.ok) throw new Error(src); return r.blob(); }).then(function (file) {
+        return createImageBitmap(file, how).then(function (b) { return { src: b, again: function () { return createImageBitmap(file, how); }, done: function () { b.close(); } }; });
+      });
+    });
+  }
   function sheet(who) {
     if (!sheets[who]) {
       var s = sheets[who] = { img: null, tex: null };
-      s.ready = Promise.all([parts || (parts = twice(function () { return fetch(dir + 'parts.json' + ver).then(function (r) { if (!r.ok) throw new Error('parts'); return r.json(); }); })), picture(dir + who + '.webp' + ver)]).then(function (got) {
+      s.ready = Promise.all([parts || (parts = twice(function () { return fetch(dir + 'parts.json' + ver).then(function (r) { if (!r.ok) throw new Error('parts'); return r.json(); }); })), card(dir + who + '.webp' + ver, true)]).then(function (got) {
         if (!open()) throw new Error('no WebGL');
-        s.img = got[1]; s.map = got[0][who]; s.tex = texture(s.img); return s;
+        s.pic = got[1]; s.map = got[0][who]; s.tex = texture(s.pic.src); s.pic.done(); return s;
       });
     }
     return sheets[who].ready;
@@ -129,5 +146,5 @@
   // And one fire: how bright it burns right now, from about -1 to 1. Everything it lights goes by this, so the flames, the ground and their
   // fur flicker together.
   function burn() { var s = performance.now() / 1000; return 0.5 * Math.sin(s * 9.1) * Math.sin(s * 5.3) + 0.3 * Math.sin(s * 2.7 + 1) + 0.2 * Math.sin(s * 14.3) * Math.sin(s * 1.9) - 0.15 * (wind(0.5) - 0.3); }
-  window.BYPuppet = { wind: wind, burn: burn, sheet: sheet, Figure: Figure, twice: twice, picture: picture };
+  window.BYPuppet = { wind: wind, burn: burn, sheet: sheet, Figure: Figure, twice: twice, picture: picture, card: card };
 })();

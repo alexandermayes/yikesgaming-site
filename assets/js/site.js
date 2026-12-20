@@ -19,7 +19,9 @@
     var els = Array.prototype.slice.call(document.querySelectorAll('[data-rise]'));
     if (!els.length || !('IntersectionObserver' in window)) return;
     var vh = window.innerHeight, waiting = [];
-    els.forEach(function (el) { if (el.getBoundingClientRect().top > vh * 0.9) { waiting.push(el); gsap.set(el, { opacity: 0, y: 18 }); } });
+    // Measure them all first and hide them after: a measure after each change makes the phone lay the page out again every time.
+    var tops = els.map(function (el) { return el.getBoundingClientRect().top; });
+    els.forEach(function (el, i) { if (tops[i] > vh * 0.9) waiting.push(el); }); gsap.set(waiting, { opacity: 0, y: 18 });
     var io = new IntersectionObserver(function (entries) {
       var seen = [];
       entries.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); seen.push(e.target); } });
@@ -38,7 +40,8 @@
     var els = Array.prototype.slice.call(document.querySelectorAll('[data-wipe]'));
     if (!els.length || !('IntersectionObserver' in window)) return;
     var vw = window.innerWidth, vh = window.innerHeight, waiting = [];
-    els.forEach(function (el) { var r = el.getBoundingClientRect(); if (el.parentElement && (r.left > vw * 0.9 || r.top > vh * 0.9)) { waiting.push(el); gsap.set(el, { clipPath: 'inset(0 100% 0 0)' }); } });
+    var rs = els.map(function (el) { return el.getBoundingClientRect(); });   // all measured first, as with rise
+    els.forEach(function (el, i) { var r = rs[i]; if (el.parentElement && (r.left > vw * 0.9 || r.top > vh * 0.9)) waiting.push(el); }); gsap.set(waiting, { clipPath: 'inset(0 100% 0 0)' });
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
