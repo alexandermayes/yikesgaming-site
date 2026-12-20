@@ -4,7 +4,7 @@ Game icons for the guild's World of Warcraft pages. One folder, so every page sh
 
 - `icons/<name>.jpg`: 56 x 56 icons, named the way Wowhead names them (`spell_nature_starfall`, `classicon_druid`).
 - Source: Wowhead's icon set, https://www.wowhead.com/forever. Files come from `https://wow.zamimg.com/images/wow/icons/large/<name>.jpg`.
-- The art belongs to Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment, Inc. This is a fan site with no tie to Blizzard or Wowhead. A page that shows these icons says where they come from.
+- The art belongs to Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment, Inc. This is a fan site with no tie to Blizzard or Wowhead. That note lives here, not on the pages.
 
 ## Add or find an icon
 

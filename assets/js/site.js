@@ -6,6 +6,8 @@
   var root = document.documentElement;
   root.classList.add('js');
   var live = document.getElementById('live');
+  var footYear = document.getElementById('foot-year');
+  if (footYear) footYear.textContent = new Date().getFullYear();   // the page carries the year it was written
   var gsap = window.gsap;
   // The scenes play for everyone (Zev, December 19, 2026). Many people turn animations off in Windows for speed, and browsers pass
   // that on as reduced motion. Someone who asked for it (calm) still gets no reveals, smooth scrolling or page fades.

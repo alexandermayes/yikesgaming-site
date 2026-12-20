@@ -172,9 +172,9 @@ A page is bands, top to bottom. `.band` is one section with a 1px rule above it.
   says where it leads when that is not this site ("Members", "In Discord", "On Wago").
 - **Tables** (`.nights`) stack into labelled rows on phones.
 
-The header is the wordmark, four links, and the join button. The footer repeats every link and carries the one
-credit line for game art. On phones the header shows the join button and a Menu button that opens a sheet; without
-scripts the Menu button jumps to the footer links.
+The header is the wordmark, four links, and the join button. The footer repeats every link and ends with our own
+copyright line. Pages carry no credits for game art. On phones the header shows the join button and a Menu button that
+opens a sheet; without scripts the Menu button jumps to the footer links.
 
 ## The scenes
 
@@ -284,7 +284,7 @@ One source and one folder, so every WoW page shows the same art.
 - **Source**: Wowhead's icon set, the one behind https://www.wowhead.com/forever. Each icon has a name such as
   `spell_nature_starfall` or `classicon_druid`.
 - **Where they live**: `assets/wow/icons/<name>.jpg`, 56 x 56. Pages load them from there, never from Wowhead's
-  servers. `assets/wow/README.md` has the credit line.
+  servers. `assets/wow/README.md` says whose art it is.
 - **Find one**: `node tools/wow-icons.mjs --find "Starfall"` searches the Forever database and prints the icon
   name of each hit. Use the icon of the exact spell, item or boss when it has one. When it has none, pick the
   nearest thing a player would recognise (a class spell that does the same job) and skip the cog placeholder
