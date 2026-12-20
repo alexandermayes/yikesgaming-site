@@ -1,11 +1,12 @@
-# Tells Bing and the other IndexNow search engines which pages changed. sitemap.xml only changes when a page does
-# (tools/build.mjs), so a push that touches it is a push that changed a page. The script waits for GitHub Pages to
+# Tells Bing and the other IndexNow search engines which pages changed. src/lastmod.json changes whenever a page does
+# (tools/build.mjs keeps a fingerprint of each one there), so a push that touches it is a push that changed a page.
+# sitemap.xml wouldn't do: it only has the day, so a second change on the same day leaves it as it was. The script waits for GitHub Pages to
 # publish before it sends anything. Run it by hand from the Actions tab to send every page.
 name: IndexNow
 on:
   push:
     branches: [main]
-    paths: [sitemap.xml]
+    paths: [src/lastmod.json]
   workflow_dispatch:
 permissions:
   contents: read
