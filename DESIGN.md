@@ -111,6 +111,7 @@ every other template.
 | Steps | `.steps` | A real sequence, in order. |
 | Progress | `.meters`, `.bar`, `.journey`, `.trophies` | How far the guild has got. |
 | Menu | `.rail`, `.nav-group`, `.where`, `.nav-sheet` (in `shell.css`) | The one menu of HQ and the raid tool. |
+| Loading | `.skel`, `.skel.line`, `.skel.title`, `.skel.card`, `.skel-frame` (in `shell.css`) | What is still coming, drawn where it will land, under the page's real title. A `.sr-only` status line says what is loading. |
 
 ## Words the interface uses
 
@@ -120,7 +121,8 @@ The same thing is said the same way in every project.
   ":00", lower-case am and pm, and always the zone, because raiders live in several. The game shows the player's own
   clock, so the addon leaves the zone off and says "In your local time" once.
 - **How long ago** is spelled out: "just now", "5 minutes ago", "1 hour ago", "3 days ago". No "5 h ago".
-- **Loading** names what is loading: "Loading the plan…".
+- **Loading** names what is loading: "Loading the plan…". In HQ and the raid tool only a screen reader hears it, and the
+  page shows its shape instead.
 - **Saving** is quiet. A toast says what was saved and what it changes: "Boss setup saved. Tuesday's raid uses it now."
 - **Errors** say what failed and what to do: "Couldn't reach the server. Check your connection and try again."
 - **Confirms** name what goes: "Remove Onyxia from this raid night? Its assignments go with it." The buttons are the
@@ -301,6 +303,10 @@ GSAP 3 core only, from jsDelivr with an integrity hash (`src/partials/gsap.html`
   dialogs play for them too (December 20, 2026). Those visitors get no reveals, smooth
   scrolling or page fades. Since nothing can stop a scene, keep it calm: no flashing, and a rest between acts.
 - `window.BYSite.motionOK` is the one place that answers "may this page animate".
+- **Loading in HQ and the raid tool** (`shell.css`). A page shows its title and its shape at once. The blocks wait .15s,
+  then breathe slowly. What lands takes their place with no fade, a new page fades in, and pictures fade in as they arrive.
+  Going between HQ and Raids the menu stays put and the page fades over. All of it is opacity, and it plays for everyone,
+  reduced motion included (December 20, 2026).
 
 ## Seasonal theming
 

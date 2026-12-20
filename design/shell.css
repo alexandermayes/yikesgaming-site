@@ -78,6 +78,30 @@ html:not([data-menu="small"]) .rail-size .label { position: absolute; width: 1px
 }
 @media (min-width: 900px) and (min-height: 620px) { [data-menu="small"] .rail { overflow: visible; } }
 
+/* ---- loading. A page shows its own title at once and draws what is still coming in its own shape: .skel blocks where
+   the cards, rows or map will be, so nothing moves when they land. A .skel-frame is drawn like the real thing (a card)
+   and holds .skel blocks for its words. A .sr-only status line says what is loading ("Loading the plan…") for screen
+   readers. The blocks wait .15s, so a quick page never flashes them, then breathe slowly. What lands takes their place
+   as it is, and a new page fades in (.view.enter). Pictures fade in as they arrive: the app marks one that isn't there
+   yet data-pic="wait", then "late" when it comes, or "now" when it came at once. Going between HQ and the raid tool,
+   the menu stays put and the page fades over. All of it is opacity, and it plays for everyone, reduced motion
+   included, like the scenes and the hovers (December 20, 2026). */
+.skel-frame { animation: skel-in var(--t-sheet) var(--ease) .15s backwards; }
+.skel { display: block; border-radius: var(--r-control); background: var(--surface-2); animation: skel-in var(--t-sheet) var(--ease) .15s backwards, skel-breathe 1.8s ease-in-out .4s infinite; }
+.skel.line { inline-size: var(--w, 60%); max-inline-size: 100%; block-size: .8em; margin-block: .35em; }
+.skel.title { inline-size: var(--w, 12ch); max-inline-size: 100%; block-size: 1em; font-size: var(--fs-app); margin-block: .1em; }
+.skel.card { background: var(--surface); border-radius: var(--r-overlay); }
+.view.enter { animation: skel-in var(--t-sheet) var(--ease) both; }
+.app img[data-pic="wait"] { opacity: 0; }
+.app img[data-pic="late"] { animation: skel-in var(--t-reveal) var(--ease) both; }
+@keyframes skel-in { from { opacity: 0; } }
+@keyframes skel-breathe { 50% { opacity: .5; } }
+@view-transition { navigation: auto; }
+.rail { view-transition-name: hq-rail; }
+::view-transition-old(root) { animation: var(--t-control) var(--ease) both skel-out; }
+::view-transition-new(root) { animation: var(--t-sheet) var(--ease) both skel-in; }
+@keyframes skel-out { to { opacity: 0; } }
+
 /* ---- the menu's sheet on a phone: <dialog class="sheet nav-sheet">. .sheet-head is any sheet's title row with its close button. */
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin: calc(-1 * var(--s2)) 0 var(--s3); }
 .sheet-title { font: 800 var(--fs-h3)/1.2 var(--display); letter-spacing: -.035em; }
