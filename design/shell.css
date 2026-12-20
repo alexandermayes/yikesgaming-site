@@ -81,13 +81,14 @@ html:not([data-menu="small"]) .rail-size .label { position: absolute; width: 1px
 /* ---- loading. A page shows its own title at once and draws what is still coming in its own shape: .skel blocks where
    the cards, rows or map will be, so nothing moves when they land. A .skel-frame is drawn like the real thing (a card)
    and holds .skel blocks for its words. A .sr-only status line says what is loading ("Loading the plan…") for screen
-   readers. The blocks wait .15s, so a quick page never flashes them, then breathe slowly. What lands takes their place
+   readers. The blocks wait --t-control, so a quick page never flashes them, then breathe slowly. What lands takes their place
    as it is, and a new page fades in (.view.enter). Pictures fade in as they arrive: the app marks one that isn't there
    yet data-pic="wait", then "late" when it comes, or "now" when it came at once. Going between HQ and the raid tool,
    the menu stays put and the page fades over. All of it is opacity, and it plays for everyone, reduced motion
    included, like the scenes and the hovers (December 20, 2026). */
-.skel-frame { animation: skel-in var(--t-sheet) var(--ease) .15s backwards; }
-.skel { display: block; border-radius: var(--r-control); background: var(--surface-2); animation: skel-in var(--t-sheet) var(--ease) .15s backwards, skel-breathe 1.8s ease-in-out .4s infinite; }
+.skel-frame { animation: skel-in var(--t-sheet) var(--ease) var(--t-control) backwards; }
+.skel { display: block; border-radius: var(--r-control); background: var(--surface-2); animation: skel-in var(--t-sheet) var(--ease) var(--t-control) backwards,
+  skel-breathe calc(var(--t-control) * 10) ease-in-out calc(var(--t-control) + var(--t-sheet)) infinite; }
 .skel.line { inline-size: var(--w, 60%); max-inline-size: 100%; block-size: .8em; margin-block: .35em; }
 .skel.title { inline-size: var(--w, 12ch); max-inline-size: 100%; block-size: 1em; font-size: var(--fs-app); margin-block: .1em; }
 .skel.card { background: var(--surface); border-radius: var(--r-overlay); }

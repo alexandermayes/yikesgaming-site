@@ -311,8 +311,8 @@ GSAP 3 core only, from jsDelivr with an integrity hash (`src/partials/gsap.html`
   dialogs play for them too (December 20, 2026). Those visitors get no reveals, smooth
   scrolling or page fades. Since nothing can stop a scene, keep it calm: no flashing, and a rest between acts.
 - `window.BYSite.motionOK` is the one place that answers "may this page animate".
-- **Loading in HQ and the raid tool** (`shell.css`). A page shows its title and its shape at once. The blocks wait .15s,
-  then breathe slowly. What lands takes their place with no fade, a new page fades in, and pictures fade in as they arrive.
+- **Loading in HQ and the raid tool** (`shell.css`). A page shows its title and its shape at once. The blocks wait `--t-control`,
+  then breathe slowly (ten of it a breath). What lands takes their place with no fade, a new page fades in, and pictures fade in as they arrive.
   Going between HQ and Raids the menu stays put and the page fades over. All of it is opacity, and it plays for everyone,
   reduced motion included (December 20, 2026).
 
