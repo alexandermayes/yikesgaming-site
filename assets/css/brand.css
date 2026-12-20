@@ -16,6 +16,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 ::selection { background: var(--action); color: var(--on-action); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
 
+/* ---- how things answer. A control answers quickly and goes back to rest slowly, so the pointer leaves a soft trail behind it and
+   nothing flips like a switch. --t is the time that applies right now: the control under the pointer sets it, and the parts inside
+   it follow. Write a transition as "color var(--t) var(--ease)". Movement on hover goes inside @media (hover: hover), so a tap
+   never leaves a part stuck halfway. This plays for everyone, also with reduced motion: it is small, and the person caused it. */
+:root { --t: var(--t-settle); }
+:is(a, button, summary, label, input, select, textarea, [role="option"]):is(:hover, :focus-visible, :active) { --t: var(--t-control); }
+
 /* ---- layout */
 .wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: clamp(20px, 4.5vw, 64px); }
 .page { width: 100%; max-width: calc(720px + 2 * clamp(20px, 4.5vw, 64px)); margin-inline: auto; padding: var(--s7) clamp(20px, 4.5vw, 64px) var(--s8); }
@@ -34,7 +41,7 @@ p + p { margin-top: var(--s3); }
 .lead { font-size: var(--fs-lead); line-height: 1.48; max-width: 56ch; }
 .muted { color: var(--muted); }
 strong, b { font-weight: 700; }
-a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; text-decoration-color: var(--edge); transition: text-decoration-color var(--t-control); }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; text-decoration-color: var(--edge); transition: color var(--t) var(--ease), text-decoration-color var(--t) var(--ease); }
 a:hover { text-decoration-color: var(--action); }
 code, .mono { font-family: var(--mono); font-size: .9em; font-variant-ligatures: none; }
 code { padding: .1em .35em; border-radius: 3px; background: var(--surface-2); overflow-wrap: anywhere; }
@@ -48,10 +55,11 @@ code { padding: .1em .35em; border-radius: 3px; background: var(--surface-2); ov
   background: var(--action); color: var(--on-action);
   font: 700 1.0625rem/1.2 var(--body); text-align: center; text-decoration: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color var(--t-control), border-color var(--t-control), color var(--t-control);
+  transition: background-color var(--t) var(--ease), border-color var(--t) var(--ease), color var(--t) var(--ease), text-decoration-color var(--t) var(--ease), transform var(--t) var(--ease);
 }
 .btn:hover { background: var(--action-hover); }
 .btn:active { background: var(--action); }
+.btn:active:not([disabled], [aria-disabled="true"]) { transform: scale(.97); }
 .btn.small { min-height: var(--tap); padding: 8px 14px; font-size: 1rem; }
 .btn.ghost, .btn.secondary { background: transparent; border-color: var(--edge); color: var(--ink); font-weight: 600; }
 .btn.ghost:hover, .btn.secondary:hover { background: var(--surface-2); border-color: var(--muted); }
@@ -64,8 +72,9 @@ code { padding: .1em .35em; border-radius: 3px; background: var(--surface-2); ov
 /* For the two seconds after a press worked ("Copied"). Something that stays finished is not a button: use .done. */
 .btn.is-done { background: var(--ink); border-color: var(--ink); color: var(--on-action); }
 /* An icon on its own, with a name for screen readers. */
-.icon-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--r-control); background: none; color: var(--ink); cursor: pointer; }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--r-control); background: none; color: var(--ink); cursor: pointer; transition: background-color var(--t) var(--ease), color var(--t) var(--ease), transform var(--t) var(--ease); }
 .icon-btn:hover { background: var(--surface-2); }
+.icon-btn:active { transform: scale(.94); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
 
 /* ---- fields */
@@ -73,7 +82,7 @@ label, .label { font-weight: 600; }
 .hint { color: var(--muted); font-size: var(--fs-meta); }
 input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea {
   width: 100%; min-width: 0; min-height: var(--tap); padding: 9px 12px; border: 1px solid var(--edge); border-radius: var(--r-control); background: var(--ground); color: var(--ink); font-size: 1rem; font-weight: 400; line-height: 1.4;
-  transition: border-color var(--t-control);
+  transition: border-color var(--t) var(--ease);
 }
 input:hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled) { border-color: var(--muted); }
 textarea { min-height: 112px; line-height: 1.45; resize: vertical; }
@@ -85,10 +94,14 @@ input:disabled, select:disabled, textarea:disabled { border-color: var(--line); 
 .error { color: var(--danger); font-weight: 600; }
 input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--action); }
 .check { display: flex; align-items: center; gap: 12px; min-height: var(--tap); font-weight: 400; cursor: pointer; }
-input[type="checkbox"].switch { appearance: none; position: relative; width: 44px; height: 26px; border: 1px solid var(--edge); border-radius: 13px; background: var(--ground); cursor: pointer; transition: background-color var(--t-control); }
-input[type="checkbox"].switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform var(--t-control), background-color var(--t-control); }
+input[type="checkbox"].switch { appearance: none; position: relative; width: 44px; height: 26px; border: 1px solid var(--edge); border-radius: 13px; background: var(--ground); cursor: pointer; transition: background-color var(--t) var(--ease), border-color var(--t) var(--ease); }
+input[type="checkbox"].switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform var(--t-sheet) var(--ease), width var(--t-sheet) var(--ease), background-color var(--t-sheet) var(--ease); }
+input[type="checkbox"].switch:hover:not(:disabled, :checked) { border-color: var(--muted); }
 input[type="checkbox"].switch:checked { background: var(--ink); border-color: var(--ink); }
 input[type="checkbox"].switch:checked::after { transform: translateX(18px); background: var(--ground); }
+/* Held down, the knob leans towards where it is going. */
+input[type="checkbox"].switch:active:not(:disabled)::after { width: 20px; }
+input[type="checkbox"].switch:checked:active:not(:disabled)::after { transform: translateX(14px); }
 /* The switch with its words: <label class="sw"><input type="checkbox" role="switch" class="switch"> Name <span class="sw-word" aria-hidden="true"></span></label>.
    The word says the state, so it never rides on the track alone. Put your own word in the span when On and Off don't fit ("Yes", "No"). */
 .sw { display: inline-flex; align-items: center; gap: var(--s3); min-height: var(--tap); font-weight: 400; cursor: pointer; }
@@ -132,26 +145,44 @@ input.switch:disabled, input.switch:disabled ~ * { opacity: .55; cursor: not-all
 /* ---- disclosure */
 details { border-top: 1px solid var(--line); }
 details:last-of-type { border-bottom: 1px solid var(--line); }
-summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 52px; padding-block: 12px; font-weight: 600; list-style: none; cursor: pointer; }
+summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 52px; padding-block: 12px; font-weight: 600; list-style: none; cursor: pointer; text-decoration: underline 1px transparent; text-underline-offset: .25em; transition: color var(--t) var(--ease), text-decoration-color var(--t) var(--ease); }
 summary::-webkit-details-marker { display: none; }
-summary:hover { text-decoration: underline; text-decoration-color: var(--action); text-underline-offset: .25em; text-decoration-thickness: 1px; }
-summary .icon { color: var(--muted); transition: transform var(--t-control); }
+summary:hover { text-decoration-color: var(--action); }
+summary .icon { color: var(--muted); transition: transform var(--t-reveal) var(--ease), color var(--t) var(--ease); }
+summary:hover .icon { color: var(--ink); }
 details[open] > summary .icon { transform: rotate(180deg); }
 details > div { padding-bottom: var(--s5); }
+/* It opens by growing. It only clips while it moves, so a ring or a note inside can reach over the edge. A browser that can't do this
+   opens it at once. A script that opens one and jumps to something in it adds .at-once, or the jump measures a page that is still growing. */
+@supports (interpolate-size: allow-keywords) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content { block-size: 0; opacity: 0; overflow: clip; transition: block-size var(--t-reveal) var(--ease), opacity var(--t-sheet) var(--ease), content-visibility var(--t-reveal) allow-discrete; }
+  details[open]::details-content { block-size: auto; opacity: 1; overflow: visible; transition: block-size var(--t-reveal) var(--ease), opacity var(--t-reveal) var(--ease), content-visibility var(--t-reveal) allow-discrete, overflow var(--t-reveal) step-end allow-discrete; }
+  details.at-once::details-content { transition: none; }
+}
 
-/* ---- tabs: the current one is underlined */
+/* ---- tabs: the current one is underlined. The line grows in from the left; under the pointer it is grey, on the current one yellow. */
 .tabs-line { display: flex; gap: var(--s5); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
-.tabs-line > * { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.tabs-line > * { position: relative; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; transition: color var(--t) var(--ease); }
+.tabs-line > *::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--edge); transform: scaleX(0); transform-origin: left; transition: transform var(--t) var(--ease), background-color var(--t) var(--ease); }
 .tabs-line > :hover { color: var(--ink); }
-.tabs-line > [aria-current], .tabs-line > [aria-selected="true"], .tabs-line > [aria-pressed="true"] { color: var(--ink); border-color: var(--action); }
+@media (hover: hover) { .tabs-line > :hover::after { transform: none; } }
+.tabs-line > :is([aria-current], [aria-selected="true"], [aria-pressed="true"]) { color: var(--ink); }
+.tabs-line > :is([aria-current], [aria-selected="true"], [aria-pressed="true"])::after { background: var(--action); transform: none; }
 
 /* ---- overlays */
 dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: var(--s5); border: 1px solid var(--edge); border-radius: var(--r-overlay); background: var(--surface); color: var(--ink); box-shadow: var(--overlay-shadow); overflow: auto; overscroll-behavior: contain; }
 dialog::backdrop { background: var(--backdrop); }
+/* It arrives with a short rise and leaves a little faster. */
+dialog, dialog::backdrop { opacity: 0; transition: opacity var(--t-control) var(--ease), transform var(--t-control) var(--ease), display var(--t-control) allow-discrete, overlay var(--t-control) allow-discrete; }
+dialog { --from: translateY(10px) scale(.985); transform: var(--from); }
+dialog:not([open]) { pointer-events: none; }
+dialog[open], dialog[open]::backdrop { opacity: 1; transform: none; transition-duration: var(--t-sheet); }
+@starting-style { dialog[open], dialog[open]::backdrop { opacity: 0; } dialog[open] { transform: var(--from); } }
 dialog h2 { font-size: var(--fs-overlay); line-height: 1.2; margin-bottom: var(--s3); }
 dialog .actions { margin-top: var(--s5); justify-content: flex-end; }
 @media (max-width: 640px) {
-  dialog.sheet { width: 100%; max-width: none; max-height: 88dvh; margin: auto 0 0; border-width: 1px 0 0; border-radius: var(--r-overlay) var(--r-overlay) 0 0; padding: var(--s5) 20px max(20px, env(safe-area-inset-bottom)); }
+  dialog.sheet { --from: translateY(32px); width: 100%; max-width: none; max-height: 88dvh; margin: auto 0 0; border-width: 1px 0 0; border-radius: var(--r-overlay) var(--r-overlay) 0 0; padding: var(--s5) 20px max(20px, env(safe-area-inset-bottom)); }
   dialog .actions { flex-direction: column-reverse; } dialog .actions .btn { width: 100%; }
 }
 .toast { position: fixed; z-index: 70; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: var(--s4); width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px; border: 1px solid var(--edge); border-radius: var(--r-overlay); background: var(--surface-2); font-weight: 600; box-shadow: var(--overlay-shadow); }
@@ -194,5 +225,7 @@ dialog .actions { margin-top: var(--s5); justify-content: flex-end; }
 .trophy .vi { width: 40px; height: 40px; grid-row: span 2; } .trophy b { align-self: end; line-height: 1.2; } .trophy small { align-self: start; }
 .trophy.locked b, .node.locked b { color: var(--muted); }
 
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+/* Reduced motion takes away what carries you across a page or moves by itself, not the small answers above. Anything bigger than those
+   (a reveal on scroll, a slide from page to page, a walk across the map) asks for prefers-reduced-motion: no-preference where it is written. */
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto !important; } }
 @media (forced-colors: active) { .btn, .note, dialog { border-color: ButtonText; } .tabs-line > [aria-current] { border-color: Highlight; } }

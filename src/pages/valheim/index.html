@@ -262,6 +262,8 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); return true; } catch (e) { return false; } }
   function say(text) { if (live) live.textContent = text; }
   function title(d) { return d.querySelector('h3').textContent; }
+  // Opens or closes a step with no slide, for when the page jumps somewhere right after and has to know how long it is.
+  function setOpen(d, open) { d.classList.add('at-once'); d.open = open; setTimeout(function () { d.classList.remove('at-once'); }, 50); }
   function paint() {
     var n = 0, next = null;
     steps.forEach(function (d) { if (done[d.dataset.step]) n++; else if (!next) next = d; });
@@ -282,16 +284,16 @@
   steps.forEach(function (d) {
     var box = d.querySelector('.q-done');
     box.parentNode.hidden = false;
-    if (done[d.dataset.step]) d.open = false;
+    if (done[d.dataset.step]) setOpen(d, false);
     box.addEventListener('change', function () {
       var s = d.dataset.step;
       if (box.checked) done[s] = true; else delete done[s];
       var where = save() ? ' Saved in this browser.' : ' Your browser couldn\'t save it, so it resets when you leave.';
       var next = paint();
       if (!box.checked) { say('Step ' + s + ' marked not done.' + where); return; }
-      d.open = false;
+      setOpen(d, false);
       if (next) {
-        next.open = true;
+        setOpen(next, true);
         next.scrollIntoView({ block: 'start', behavior: smooth });
         next.querySelector('summary').focus({ preventScroll: true });
         say('Step ' + s + ' done.' + where + ' Next: ' + title(next) + '.');
@@ -315,7 +317,7 @@
   // ---- in-game message links open the step and the fix they point to
   function openTo(id) {
     var el = document.getElementById(id); if (!el) return;
-    for (var d = el; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    for (var d = el; d; d = d.parentElement) if (d.tagName === 'DETAILS') setOpen(d, true);
     el.scrollIntoView({ block: 'center', behavior: smooth });
     el.querySelector('summary').focus({ preventScroll: true });
   }

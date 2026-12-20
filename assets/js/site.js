@@ -13,7 +13,6 @@
   // that on as reduced motion. Someone who asked for it (calm) still gets no reveals, smooth scrolling or page fades.
   var calm = !window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
   var motionOK = !!gsap;
-  if (calm && motionOK) root.classList.add('motion-on');
 
   // ---- parts marked data-rise come up once, the first time they are seen. Parts already on screen are left alone.
   function rise() {
@@ -129,8 +128,8 @@
     }
   }
 
-  // ---- FAQ answers fade in when opened
-  document.querySelectorAll('details').forEach(function (d) {
+  // ---- FAQ answers fade in when opened. A browser that can open them by growing does both in brand.css.
+  if (!(window.CSS && CSS.supports && CSS.supports('interpolate-size', 'allow-keywords'))) document.querySelectorAll('details').forEach(function (d) {
     d.addEventListener('toggle', function () {
       var body = d.querySelector('div');
       if (d.open && motionOK && body) gsap.from(body, { opacity: 0, y: -4, duration: 0.2, ease: 'power2.out', clearProps: 'opacity,transform' });

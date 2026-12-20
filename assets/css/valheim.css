@@ -27,8 +27,9 @@
 .quests { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
 .quests > li > details { border-bottom: 0; }
 .quest > summary { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto 20px; gap: var(--s3); align-items: center; min-height: 72px; padding-block: var(--s4); }
-.quest > summary:hover { text-decoration: none; }
-.quest > summary:hover h3 { text-decoration: underline; text-decoration-color: var(--action); text-underline-offset: .25em; text-decoration-thickness: 1px; }
+.quest > summary { text-decoration: none; }
+.quest > summary h3 { text-decoration: underline 1px transparent; text-underline-offset: .25em; transition: text-decoration-color var(--t) var(--ease); }
+.quest > summary:hover h3 { text-decoration-color: var(--action); }
 .q-n { justify-self: start; padding-bottom: 2px; color: var(--muted); font: 800 1.625rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
 .quest.next .q-n { color: var(--ink); box-shadow: inset 0 -2px 0 var(--action); }
 .q-t { display: grid; gap: 2px; min-width: 0; }
@@ -55,14 +56,14 @@
 .q-tips summary .t-ico.warn, .gmsg { color: var(--warning); }
 /* "Mark done" is a real checkbox laid over the whole control, so all of it is the tap target. The box beside the words
    draws its state: checked is an ink box with a dark tick. Yellow stays for the focus ring. */
-.q-check { position: relative; justify-self: start; display: inline-flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: 0 var(--s4) 0 var(--s3); border: 1px solid var(--edge); border-radius: var(--r-control); font-weight: 600; cursor: pointer; transition: background-color var(--t-control), border-color var(--t-control); }
+.q-check { position: relative; justify-self: start; display: inline-flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: 0 var(--s4) 0 var(--s3); border: 1px solid var(--edge); border-radius: var(--r-control); font-weight: 600; cursor: pointer; transition: background-color var(--t) var(--ease), border-color var(--t) var(--ease); }
 .q-check:hover { background: var(--surface-2); border-color: var(--muted); }
 .q-check input { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); margin: 0; opacity: 0; cursor: pointer; }
 .q-check:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; }
-.q-box { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border: 2px solid var(--edge); border-radius: 4px; background: var(--ground); transition: background-color var(--t-control), border-color var(--t-control); }
-.q-box::after { content: ""; width: 6px; height: 11px; margin-top: -2px; border: solid var(--ground); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); opacity: 0; }
+.q-box { display: grid; place-items: center; width: 20px; height: 20px; flex: none; border: 2px solid var(--edge); border-radius: 4px; background: var(--ground); transition: background-color var(--t) var(--ease), border-color var(--t) var(--ease); }
+.q-box::after { content: ""; width: 6px; height: 11px; margin-top: -2px; border: solid var(--ground); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) scale(.4); opacity: 0; transition: transform var(--t-sheet) var(--ease), opacity var(--t-control) var(--ease); }
 .q-check input:checked + .q-box { background: var(--ink); border-color: var(--ink); }
-.q-check input:checked + .q-box::after { opacity: 1; }
+.q-check input:checked + .q-box::after { opacity: 1; transform: rotate(45deg); }
 @media (forced-colors: active) { .q-box { border-color: ButtonText; } .q-check input:checked + .q-box { background: Highlight; border-color: Highlight; } }
 .q-finish { display: grid; gap: var(--s3); justify-items: start; margin-top: var(--s5); padding: var(--s5); }
 .q-finish > * { margin: 0; }

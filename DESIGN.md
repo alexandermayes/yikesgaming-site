@@ -59,10 +59,11 @@ A line that has to break a rule says why on the same line (`/* design-ok: the fi
 10. **Game art** only for actual game things (a boss, a biome, an item). Never as navigation.
 11. **Phone.** One column. Priority columns stay, the rest goes into expandable detail. The menu and any work that
     needs focus open in a bottom sheet (`dialog.sheet`). Nothing important sits under a sticky bar.
-12. **Motion.** 120ms for controls, 200ms for sheets and selection, 320ms for one reveal at most. In HQ and the raid
-    tool nothing loops. On the website Bing and Beti do: the scenes and their small drawings may play a story and answer
-    a click, at most one on a page that gives instructions. They have no play or pause button. Everything
-    else is static with reduced motion. Every page reads and works if the motion scripts never load.
+12. **Motion.** Nothing flips like a switch. A control answers in 180ms and settles back in 400ms, sheets take 240ms, one
+    reveal 320ms, and a picture on a card drifts for 700ms. In HQ and the raid tool nothing loops. On the website Bing and Beti do: the scenes and their small drawings may play a story and answer
+    a click, at most one on a page that gives instructions. They have no play or pause button. With
+    reduced motion the small answers to a press or a pointer still play, and what carries you across a page doesn't. Every
+    page reads and works if the motion scripts never load.
 13. **Feedback.** A copy button says what was copied. An error says what failed and what to do next. Never say
     something was posted when it was only copied.
 14. **Focus** is always visible (2px yellow ring, 2px offset) and goes to the next useful thing after an action.
@@ -267,9 +268,18 @@ GSAP 3 core only, from jsDelivr with an integrity hash (`src/partials/gsap.html`
 - The 404 picture drops in once.
 - `BYSite.ambient(scene)` rests a scene while it's off screen. A background tab stops by itself. There's no play or pause button
   (Zev's call, December 20, 2026).
-- Controls use CSS transitions at `--t-control`. The sheet uses `--t-sheet`.
+- **How things answer** (`brand.css`, the same in HQ and the raid tool). Write a transition as `color var(--t) var(--ease)`.
+  `--t` is `--t-control` while the pointer or the focus is on a control and `--t-settle` once it has left, so a row of them
+  leaves a soft trail. The parts inside a control follow it. A hover that moves something goes inside `@media (hover: hover)`.
+- **What moves on hover, and how far.** A line grows in from the left under a menu entry or a tab: grey under the pointer,
+  yellow on the current one. An arrow leans 4px the way it points. A name in a list moves 4px. A game icon grows by a
+  tenth. A boss comes 6% closer on its card. A button gives when pressed. Text that isn't a control never moves.
+- A section opens by growing (`details` in `brand.css`). A script that opens one and jumps to something inside adds
+  `.at-once` first, or the jump measures a page that is still growing.
+- Dialogs rise 10px as they arrive and leave a little faster. On a phone a sheet comes up from the bottom edge.
 - The scenes play for everyone, also when the browser asks for reduced motion (Zev's call, December 19, 2026). Many people
-  turn animations off in Windows for speed, and browsers report that the same way. Those visitors get no reveals, smooth
+  turn animations off in Windows for speed, and browsers report that the same way. The hover answers, opening sections and
+  dialogs play for them too (December 20, 2026). Those visitors get no reveals, smooth
   scrolling or page fades. Since nothing can stop a scene, keep it calm: no flashing, and a rest between acts.
 - `window.BYSite.motionOK` is the one place that answers "may this page animate".
 
