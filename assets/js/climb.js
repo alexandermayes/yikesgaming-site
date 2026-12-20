@@ -135,13 +135,13 @@
     function stride(on) { walking = on; if (pups) ['bing', 'beti'].forEach(function (n) { gsap.to(pups[n].p, { stride: on ? 1.5 : 0, duration: on ? 0.2 : 0.25, overwrite: 'auto' }); }); }
     var gap = S.size * 0.92;
     // Beti follows Bing by a distance measured along the trail. Round a switchback that can put her straight below him, one drawn
-    // over the other, so where they stop she drops back until there is clear ground between them and she isn't hiding a torch.
-    function apart(v) {
+    // over the other, so she drops back until there is clear ground between them. Where they stop she mustn't hide a torch either.
+    function apart(v, stop) {
       var p = path.point(v), usual = gap * scale(p.y), best = 0, most = -1;
       for (var g = usual; g < usual * 3.5; g += 6) {
         var l = v - g, q = path.point(Math.max(0, l)), kq = scale(q.y), tall = S.size * Math.max(scale(p.y), kq);
         var dx = (q.x + Math.min(0, l) - p.x) / (tall * 0.72), dy = (q.y - p.y) / tall, room = dx * dx + dy * dy;
-        if (at.some(function (a) {
+        if (stop && at.some(function (a) {
           var t = path.point(a), kt = scale(t.y);
           return Math.abs(t.x - q.x) < S.size * kq * 0.28 + 25 * kt && t.y - 184 * kt < q.y && t.y > q.y - S.size * kq * 0.7;
         })) continue;
@@ -150,11 +150,17 @@
       }
       return best;
     }
-    var time = Math.min(8, 2.2 + 0.72 * (last + 1)), extra = apart(goal), ease = Math.max(360, extra * 2.2);
+    var time = Math.min(8, 2.2 + 0.72 * (last + 1));
+    // Where she is for every bit of trail he has covered. She waits below a bend while he turns, then catches up: never backwards, and
+    // never more than about twice his pace.
+    var STEP = 12, trailing = [], count = Math.ceil(goal / STEP), i;
+    for (i = 0; i <= count; i++) { var v = i === count ? goal : i * STEP; trailing.push(v - gap * scale(path.point(v).y) - apart(v, i === count)); }
+    for (i = count - 1; i >= 0; i--) trailing[i] = Math.min(trailing[i], trailing[i + 1]);
+    for (i = 1; i <= count; i++) trailing[i] = Math.min(trailing[i], trailing[i - 1] + STEP * 2.2);
+    function follow(v) { var f = Math.min(count, v / STEP), lo = Math.floor(f), hi = Math.min(count, lo + 1); return trailing[lo] + (trailing[hi] - trailing[lo]) * (f - lo); }
     function walk(v, moving) {
       var step = v / 46, k = moving ? 1 : 0;
-      // She falls back to that distance over the last stretch, slowly enough that she never walks backwards.
-      var t = Math.max(0, Math.min(1, 1 - (goal - v) / ease)), back = v - gap * scale(path.point(v).y) - extra * t * t * (3 - 2 * t);
+      var back = follow(v);
       // Whoever is lower on the mountain is nearer, so they are drawn in front.
       var front = path.point(Math.max(0, back)).y > path.point(v).y ? beti : bing;
       if (svg.lastChild !== front.g) svg.appendChild(front.g);

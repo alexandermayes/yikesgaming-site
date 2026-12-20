@@ -1,34 +1,34 @@
 {
   "/": {
-    "hash": "abc803034b81668e",
+    "hash": "be30913695179197",
     "date": "2026-12-19"
   },
   "/bot/": {
-    "hash": "2dbf90689c17e500",
+    "hash": "f48f7b61721909a6",
     "date": "2026-12-19"
   },
   "/bot/privacy.html": {
-    "hash": "0151ee71bfde9589",
+    "hash": "936b552e6b86e25c",
     "date": "2026-12-19"
   },
   "/bot/terms.html": {
-    "hash": "1e9816db3005088b",
+    "hash": "333108dc043265b5",
     "date": "2026-12-19"
   },
   "/join/": {
-    "hash": "a92c14a9fa31769f",
+    "hash": "c0713a8d08f67d4d",
     "date": "2026-12-19"
   },
   "/valheim/": {
-    "hash": "990a30a61e1a4407",
+    "hash": "d06540502ed24a09",
     "date": "2026-12-19"
   },
   "/valheim/hall/": {
-    "hash": "4d4f1c0afaea94c6",
+    "hash": "637f9243d045238b",
     "date": "2026-12-19"
   },
   "/wow/": {
-    "hash": "51427137ee109178",
+    "hash": "2814aaa8924357f6",
     "date": "2026-12-19"
   }
 }
