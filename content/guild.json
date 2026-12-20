@@ -105,6 +105,7 @@
   "raidClose": "",
   "raidClosePct": "",
   "logsDate": "December 17",
+  "logsLast": "December 17",
   "raidClasses": [
     {
       "name": "Druid",
@@ -161,7 +162,7 @@
       "missing": "Fury"
     }
   ],
-  "_raid": "raidNow, raidDown, raidTotal, raidClose, raidBosses, raidClasses, logsUrl and logsDate are written by node tools/logs.mjs from the guild's public logs. Don't type them by hand: run it after a raid night, then node tools/build.mjs.",
+  "_raid": "raidNow, raidDown, raidTotal, raidClose, raidBosses, raidClasses, logsUrl, logsDate (the newest kill) and logsLast (the newest pull) come from the guild's public logs. Don't type them by hand. The raid-numbers workflow copies them from Big Yikes HQ three times a day; node tools/logs.mjs reads the logs itself, for a new raid.",
   "years": [
     {
       "when": "February 2026",

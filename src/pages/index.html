@@ -106,7 +106,7 @@
     <div class="wrap climb-copy">
       <div class="inner">
         <h2 id="progress-title">{{guild.raidNow}}: <span class="count"><span data-climb-count>{{guild.raidDown}}</span> of <span data-raid-total>{{guild.raidTotal}}</span></span> down</h2>
-        <p class="lead" id="progress-lead"><!--@if guild.raidClose-->We're closest to killing {{guild.raidClose}}, with a best pull of {{guild.raidClosePct}}. <!--@end-->This is from our logs on {{guild.logsDate}}.</p>
+        <p class="lead" id="progress-lead"><!--@if guild.raidClose-->We're closest to killing {{guild.raidClose}}, with a best pull of {{guild.raidClosePct}}. <!--@end-->This is from our logs on {{guild.logsLast}}.</p>
         <a class="more" href="{{guild.logsUrl}}">See our logs<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 18l6-6"/><path d="M13 6l6 6"/></svg></a>
       </div>
     </div>

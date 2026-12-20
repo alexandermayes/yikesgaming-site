@@ -1,0 +1,62 @@
+# Keeps the published raid numbers current without anyone running a script. Three times a day tools/raid-numbers.mjs copies raid
+# progress from Big Yikes HQ's public feed into content/guild.json. When a number changed, the pages are rebuilt and committed, which
+# publishes them. Browsers get the same numbers from HQ within ten minutes; this is for search engines and llms.txt readers.
+# The first run is after raids end (11pm Pacific is 07:00 UTC, or 06:00 in summer), the other two catch logs uploaded late. GitHub
+# often starts scheduled runs hours late. It needs no key. Run it by hand from the Actions tab to publish right away.
+# A red run means HQ's feed was down, odd, or hasn't read the logs for two days. The pages keep the numbers they had.
+name: Raid numbers
+on:
+  schedule:
+    - cron: '23 8,14,20 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: raid-numbers
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Starts over from the newest main when someone else pushed in the meantime: two builds of the same pages can't be merged.
+      - name: Read HQ, rebuild and publish if a number changed
+        id: publish
+        run: |
+          git config user.name 'big-yikes-site-bot'
+          git config user.email 'big-yikes-site-bot@users.noreply.github.com'
+          for try in 1 2 3; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            node tools/build.mjs --check
+            node tools/raid-numbers.mjs
+            if git diff --quiet; then exit 0; fi
+            node tools/build.mjs
+            node tools/build.mjs --check
+            node tools/check.mjs
+            git commit -qam "Raid numbers: $(node -p "const g = JSON.parse(fs.readFileSync('content/guild.json', 'utf8')); g.raidNow + ', ' + g.raidDown + ' of ' + g.raidTotal + ' down, logs of ' + g.logsLast")"
+            if git push -q origin HEAD:main; then
+              git log --oneline --stat -1
+              echo "published=yes" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "main moved, trying again"
+          done
+          echo "could not push after three tries"
+          exit 1
+      # A push made by a workflow doesn't start other workflows, so the IndexNow ping is run here.
+      - name: Tell search engines which pages changed
+        if: steps.publish.outputs.published == 'yes'
+        run: |
+          node tools/indexnow.mjs --wait --since HEAD~1
+      # GitHub switches off a public repo's scheduled workflows after 60 days without activity; this keeps the schedule on.
+      - name: Keep the schedule alive
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/raid-numbers.yml/enable"
