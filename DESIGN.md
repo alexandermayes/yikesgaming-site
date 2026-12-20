@@ -213,7 +213,7 @@ just jumps as they pass. While the scenes are paused they stand where they are.
 
 **Read `design/ANIMATION.md` first.** It's the method: how a move is built, how the arms, hands and faces work, and what to check.
 
-`design/mascots.html` is their character sheet: proportions, sixteen faces each, head angles, mouth shapes, hands and props, poses and
+`design/mascots.html` is their character sheet: proportions, their faces, head angles, mouth shapes, hands and props, poses and
 moves. It draws the real puppets, so it can't show something a scene can't do. Open it before writing a new act, and after any change
 to the puppets. `node tools/mascot-sheets.mjs <outdir>` saves it as pictures.
 
@@ -228,7 +228,8 @@ sure of herself, uses her whole body and likes winding him up. They like each ot
 - The head is solid and the body bends along a spine. Never slant or squash the picture. To go down, bend the knees. To change a pose,
   move the hips, never lengthen the legs.
 - What they hold sits across the palm with the fingers over it.
-- The head turns about a third of the way to each side. A side or back view needs a new drawing.
+- The head turns to a three-quarter view on each side. A side or back view needs a new drawing.
+- They can touch each other, and a hand that touches lands where it should. Never let one cover the other's face for longer than a swing.
 
 **Writing an act.** An act is one small thing that happens to somebody, two to seven seconds long.
 

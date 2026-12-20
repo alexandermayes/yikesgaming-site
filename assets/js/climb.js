@@ -124,12 +124,18 @@
       m.canvas.style.width = m.box[2] * ks + 'px'; m.canvas.style.transformOrigin = fx + 'px ' + fy + 'px';
       m.canvas.style.transform = 'translate(' + (w.x * U - fx) + 'px,' + (w.y * U - fy) + 'px) scale(' + w.k * w.dir + ',' + w.k + ')';
     }
-    function face(dir) {   // Bing is drawn facing left. Turning round takes him a moment.
+    // Bing is drawn facing left. To turn round he hops and brings his face to the front, which is where the drawing and its mirror image
+    // look alike, so that is when they swap. Then the face goes on round to the new side.
+    function face(dir) {
       if (bing.to === dir) return;
       bing.to = dir; if (bing.turn) bing.turn.kill();
       var m = pups && pups.bing; if (m) m.flip = dir;
       if (!m || !walking) { bing.dir = dir; if (m) dress(bing, m); return; }
-      bing.turn = gsap.to(bing, { dir: dir, duration: 0.16, ease: 'sine.inOut', onUpdate: function () { dress(bing, m); } });
+      var was = bing.dir < 0 ? -1 : 1;
+      bing.turn = gsap.timeline({ onUpdate: function () { dress(bing, m); } }).to(m.p, { squash: 0.07, duration: 0.07, ease: 'sine.out' }, 0).to(m.p, { hx: 1, tilt: 4, duration: 0.17, ease: 'sine.in' }, 0)
+        .to(m.p, { up: 34, squash: -0.03, duration: 0.12, ease: 'power2.out' }, 0.06).to(bing, { dir: was * 0.82, duration: 0.11, ease: 'sine.in' }, 0.06)
+        .call(function () { bing.dir = dir * 0.82; m.p.tilt = -4; }, null, 0.175).to(bing, { dir: dir, duration: 0.14, ease: 'sine.out' }, 0.18)
+        .to(m.p, { hx: 0, tilt: 0, duration: 0.3, ease: 'back.out(1.6)' }, 0.18).to(m.p, { up: 0, duration: 0.13, ease: 'power2.in' }, 0.2).to(m.p, { squash: 0.08, duration: 0.06 }, 0.33).to(m.p, { squash: 0, duration: 0.3, ease: 'back.out(2)' }, 0.39);
     }
     var walking = false;
     function stride(on) { walking = on; if (pups) ['bing', 'beti'].forEach(function (n) { gsap.to(pups[n].p, { stride: on ? 1.5 : 0, duration: on ? 0.2 : 0.25, overwrite: 'auto' }); }); }

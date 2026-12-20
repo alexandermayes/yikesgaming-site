@@ -54,9 +54,10 @@
     var keel = pct(KEEL[0] - BOX[0], BOX[2]) + ' ' + pct(KEEL[1] - BOX[1], BOX[3]);
     [hull, tip].forEach(function (e) { e.className = 'hull'; e.style.transformOrigin = keel; });
     [p[0], p[3]].forEach(function (e) { put(e, BOX[0], BOX[1], BOX[2], BOX[3]); });
-    [p[1], p[4].canvas, p[5].canvas, p[2]].forEach(function (e) { tip.appendChild(e); }); hull.appendChild(tip); ship.appendChild(hull);
+    [p[1], p[4].canvas, p[5].canvas, p[4].over(), p[2]].forEach(function (e) { tip.appendChild(e); }); hull.appendChild(tip); ship.appendChild(hull);
     live.appendChild(p[0]); live.appendChild(ship); live.appendChild(p[3]);
     var beti = p[4], bing = p[5];
+    beti.over().style.cssText = beti.canvas.style.cssText;
     fit();
     window.addEventListener('resize', fit);
     small.addEventListener('change', fit);
@@ -93,8 +94,8 @@
         .call(wobble, [0.9], 1).call(function () { beti.laugh(5); }, null, 1.8).call(function () { bing.face('annoyed'); bing.settle(); }, null, 2.2).call(calm, null, 4);
     }
     function orders(tl) {   // land ahead, and she has opinions about the rowing
-      tl.call(function () { beti.look(-1, -0.1); beti.point(); beti.face('wow'); }, null, 0).call(function () { beti.shout(); beti.talk('faster row faster'); }, null, 0.8).call(function () { bing.look(1, 0); bing.face('sideeye'); }, null, 1.6)
-        .call(function () { bing.talk('you row'); }, null, 2.7).call(function () { beti.look(-0.6, 0); beti.shrug(); }, null, 3.6).call(calm, null, 5.2);
+      tl.call(function () { beti.look(-1, -0.1); beti.point(); beti.face('wow'); }, null, 0).call(function () { beti.look(-0.7, 0); beti.face('warcry'); beti.shout(); }, null, 1).call(function () { beti.talk('faster row faster'); }, null, 1.3).call(function () { bing.look(1, 0); bing.face('annoyed'); }, null, 2)
+        .call(function () { bing.talk('you row'); bing.nod(1); }, null, 3.1).call(function () { beti.look(0, 0); beti.face('caught'); beti.strike({ R: [22, 152, -36, 'flat', 1], up1: 14, tilt: 7 }, { t: 0.18, over: 1.8 }); }, null, 3.9).call(function () { bing.look(0, 0); bing.face('deadpan'); }, null, 4.4).call(calm, null, 5.9);
     }
     function tired(tl) { tl.call(function () { bing.look(-0.4, 0.6); bing.sigh(); }, null, 0).call(function () { bing.face('sleepy'); }, null, 2).call(function () { beti.look(-1, 0); beti.claws(); }, null, 2.9).call(function () { bing.face('shock', true); bing.hop(20); wobble(0.6); }, null, 3.1).call(function () { beti.laugh(5); }, null, 4.2).call(calm, null, 6); }
     beti.rest('hips', true); calm();   // the captain

@@ -28,6 +28,10 @@ turned, it's wrong.
 | Swap one mouth picture for another | Paint the mouth from numbers, so any shape flows into any other |
 | Change the face and nothing else | Brows, lids, mouth, then head, with a small dip or a blink at the turn |
 | Slide between poses at one speed | Leave fast, arrive past the mark, ease back |
+| Swing a straight arm round from down to up | Fold it: the forearm comes toward us, so it looks short for a moment halfway |
+| Fold the arm shut to get a hand to the face | Lift the elbow out to the side (60 degrees or more). Folded tighter than that, the fur at the elbow tears |
+| Hide a point or a push behind the other one | Put that arm in front and let it land on them |
+| Squeeze somebody flat to turn them round | A small hop, the face comes to the front, then on to the other side |
 | Mirror the two arms | Give each its own angle, height and hand |
 | Loop a wobble while nothing happens | Breathe, blink, shift weight, and hold still between acts |
 
@@ -40,7 +44,8 @@ turned, it's wrong.
 5. **Go.** Most of the distance in two to four frames. Hands travel on arcs.
 6. **Arrive in order.** Hips and upper arm, forearm, wrist, fingers. Fur, pack, lamp and flag come last.
 7. **Go past it and settle.** A small overshoot, then ease back.
-8. **Hold it.** At least 0.6 seconds for a pose people should read. Keep the breath and the eyes going while it holds.
+8. **Hold it, but never freeze.** At least 0.6 seconds for a pose people should read. Every face has its own breathing (`MOODS`): fright is quick
+   and shallow with shaky hands, a sigh is slow and deep. The arms go on drifting a few degrees the whole time.
 
 `strike(pose, { t, wind, over })` does steps 4 to 7. `t` is the pose-to-pose time: 0.12 for a fright, 0.2 for most things, 0.3 to settle.
 
@@ -52,7 +57,8 @@ The order is feet, hips, chest, head. The feet stay where they are, the hips mov
 - **The spine is a curve** from the hips to the chest, and the body is laid along it. Both edges of the body keep their angle to the spine,
   so it bends and never slants. Keep a lean under about 12 degrees.
 - **The head is one solid piece.** It turns about the neck and takes less than half of the chest's lean, so it stays nearly level. When
-  they look around, the face slides a little across the head and the outline stays as drawn. Only the tips of the hair, mane and
+  they look around, the face slides across the head and the outline stays as drawn. It can go a long way: use it. `look(1, 0)` from Bing is a
+  clear turn to Beti. The eyes get there first, the head swings round with a small dip and a blink. Only the tips of the hair, mane and
   beard are loose.
 - **Going down is the knees.** `squash` lowers the hips and the legs fold. Only the belly gets a little wider. Below 0 the legs
   straighten, which is the push before a jump. On a log, the spine shortens a little instead.
@@ -92,6 +98,9 @@ wrist straight and the elbow low when they hold something. Poles and staffs stay
 
 ## Acting together
 
+- They can touch. A scene puts Beti's `over()` canvas on top of Bing's, and an arm with z 3 goes there. `pointLaugh(at)`, `pat(at)` and
+  `nudge(far)` take where he is in her units, so the hand lands on him and never covers his face.
+- Whoever is touched moves on the same frame, away from the hand.
 - One of them acts, the other reacts 0.2 to 0.6 seconds later.
 - The eyes go first. Looking at something tells people where to look too.
 - One is quiet while the other is busy.
@@ -104,7 +113,8 @@ poses and scenes need Zev's OK before they go live.
 
 ## Before you show it
 
-1. Look at the film frame by frame, about every 80 milliseconds, at twice the size it'll be shown.
+1. Film it with `node tools/film-scene.mjs` and look at every frame, about every 80 milliseconds. It steps the page's own clock, so it catches
+   what a screen recording drops. Look for hands cut off at the edge of a canvas, hands over faces, and anything hidden behind somebody.
 2. Check both elbows, both shoulders, the grip and the chin in every frame.
 3. Check the poses as black shapes.
 4. Put a ruler on the head. It should be the same height and width in every frame, and the feet shouldn't slide.

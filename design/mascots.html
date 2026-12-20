@@ -63,6 +63,7 @@
       <li><b>Short legs, long arms.</b> With an arm down, the hand reaches past the hip. Never stretch the legs to make a pose work: move the hips.</li>
       <li><b>Beti is wide, Bing is tall.</b> Her shoulders are much wider than her head. Bing's are about as wide as his.</li>
       <li><b>An arm is one bent shape.</b> There's never a joint to see. The upper arm goes first, then the forearm, then the hand, and the fingers drag behind.</li>
+      <li><b>They can touch.</b> In a scene with both of them, Beti's near arm can pass in front of Bing to point, pat or elbow him. A hand that touches him stops on him.</li>
       <li><b>The outline is the same thickness on both</b>, about 13 units of the 1,080 unit drawing. A head shown bigger gets a thicker line with it.</li>
     </ul>
   </section>
@@ -81,7 +82,7 @@
 
   <section class="sheet" id="angles" aria-labelledby="h-an">
     <h2 id="h-an">Head angles</h2>
-    <p>The face turns as if it were on a ball: the near side spreads and the far side bunches up. This is as far as it goes. A side or back view needs a new drawing.</p>
+    <p>The face turns as if it were on a ball: the near side spreads and the far side bunches up. When they look at something, the eyes go first and the head swings round after them. This is as far as it goes. A side or back view needs a new drawing.</p>
     <ul class="cells six" data-angles="bing"></ul>
     <ul class="cells six" data-angles="beti" style="margin-top: var(--s2)"></ul>
   </section>
@@ -151,9 +152,9 @@
   for (const list of document.querySelectorAll('[data-faces]')) { const who = list.dataset.faces;
     for (const f in M.faces[who]) put(cell(list, LABEL[f] || f), who, 'sit', FACE_BOX[who], m => { m.express(f, true); }); }
 
-  const TURNS = [['Left', -1.7, 0, 0], ['Half left', -0.8, 0, 0], ['Front', 0, 0, 0], ['Half right', 0.8, 0, 0], ['Up', 0.2, -1.9, 3], ['Down', -0.2, 1.8, -3]];
+  const TURNS = [['Left', -1.9, 0, 0], ['As drawn', 0, 0, 0], ['Half right', 1, 0, 0], ['Right', 1.9, 0, 0], ['Up', 0.2, -1.6, 3], ['Down', 0.2, 1.5, -3]];
   for (const list of document.querySelectorAll('[data-angles]')) { const who = list.dataset.angles;
-    for (const [t, hx, hy, tilt] of TURNS) put(cell(list, t), who, 'sit', FACE_BOX[who], m => { m.face(who === 'bing' ? 'happy' : 'soft', true); m.look(Math.max(-1, Math.min(1, hx)), Math.max(-1, Math.min(1, hy / 1.6))); m.line().to(m.p, { hx, hy, tilt, duration: 0.2 }); }); }
+    for (const [t, hx, hy, tilt] of TURNS) put(cell(list, t), who, 'sit', FACE_BOX[who], m => { m.face(who === 'bing' ? 'happy' : 'soft', true); m.home(); Object.assign(m.p, { lx: hx / 1.9, ly: hy / 1.6 }); m.line().to(m.p, { hx, hy, tilt, duration: 0.2 }); }); }
 
   const SAY = [['a', 'A, I', 'cat'], ['e', 'E, Y', 'see'], ['o', 'O', 'go'], ['u', 'U, W, Q', 'you'], ['m', 'M, B, P', 'boom'], ['f', 'F, V, S, D, K', 'five']];
   for (const list of document.querySelectorAll('[data-talk]')) { const who = list.dataset.talk;
@@ -166,7 +167,7 @@
 
   // The pose library: from at ease into the pose, and back, so the way in can be checked as well as the pose.
   const STILL = location.search === '?still';   // mascot-sheets.mjs asks for this: hold each pose for the picture
-  const POSE = { fret: ['Fretting', 'worry'], knee: ['Hand on his knee', 'sad'], stop: ['Keep it away', 'shock'], me: ['Me?', 'shock'], palm: ['Can’t look', 'wince'], phew: ['Phew', 'relieved'], hips: ['Hands on hips', 'proud', 'grin'], yay: ['Yes!', 'laugh'], thumb: ['Thumbs up', 'happy', 'wink'], shrug: ['Who knows', 'uneasy', 'caught'], point: ['Pointing', 'annoyed', 'laugh'], hug: ['Belly laugh', 'laugh'],
+  const POSE = { fret: ['Fretting', 'worry'], knee: ['Hand on his knee', 'sad'], stop: ['Keep it away', 'shock'], me: ['Me?', 'shock'], palm: ['Can’t look', 'wince'], phew: ['Phew', 'relieved'], hips: ['Hands on hips', 'proud', 'grin'], yay: ['Yes!', 'laugh'], thumb: ['Thumbs up', 'happy', 'wink'], shrug: ['Who knows', 'uneasy', 'caught'], point: ['Pointing', 'annoyed', 'laugh'], hug: ['Belly laugh', 'laugh'], cheek: ['Chin in his hand', 'bored'], offer: ['This one’s yours', 'happy'],
     claws: ['Claws', 'fierce', 'fierce'], high: ['Big claws', '', 'warcry'], wave: ['Wave', '', 'grin'], belly: ['Belly laugh', '', 'laugh'], fists: ['Come on!', '', 'grin'], pump: ['Charge', '', 'warcry'], plot: ['Plotting', '', 'scheming'], shout: ['Shouting across', '', 'wow'], reach: ['Reaching over', '', 'soft'], knees: ['Hands on knees', '', 'smirk'] };
   for (const list of document.querySelectorAll('[data-poses]')) { const who = list.dataset.poses;
     for (const n in M.poses[who]) { if (n === 'hang' || !POSE[n]) continue; const f = POSE[n][who === 'bing' ? 1 : 2]; put(cell(list, POSE[n][0]), who, who === 'bing' ? 'free' : 'wave', WHOLE[who], m => { if (STILL) { m.rest(n, true); m.face(f, true); return; } let on = false; again(m, () => { on = !on; if (on) { m.strike(n); m.face(f); } else { m.settle(); m.face(who === 'bing' ? 'worry' : 'soft'); } }, 2200); }); } }

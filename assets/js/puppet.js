@@ -60,9 +60,12 @@
   // layers: [{ name, step (size of a grid square), bend (point), mask ('set' or 'in'), when (), order () }], back to front. A point is
   // [x, y, how much of it shows]. order: where it goes in the stack now, when that changes (an arm can pass behind the body or over the face).
   // live: { box, key (), paint (context) } instead of a picture: drawn fresh whenever key changes, which is how the mouths move.
+  // A layer whose order is FRONT or more goes on a second canvas, if over() was asked for one: a scene puts that one in front of somebody
+  // else, so an arm can reach across them.
   // box: the part of the figure's own drawing its canvas shows, [left, top, width, height].
+  var FRONT = 1000;
   function Figure(s, layers, box) {
-    var self = this, cv = document.createElement('canvas'), ctx = cv.getContext('2d'), rest = [], uvs = [], idx = [], S = s.map.scale;
+    var self = this, top = null, topx = null, used = false, cv = document.createElement('canvas'), ctx = cv.getContext('2d'), rest = [], uvs = [], idx = [], S = s.map.scale;
     this.canvas = cv; this.box = box; this.glow = 0; cv.setAttribute('aria-hidden', 'true'); cv.className = 'puppet';
     this.layers = layers.map(function (l, at) {
       var m = l.live ? [0, 0, 1, 1, l.live.box[0], l.live.box[1]] : s.map.layers[l.name], w = l.live ? l.live.box[2] : m[2] / S, h = l.live ? l.live.box[3] : m[3] / S, sw = l.live ? 1 : s.map.size[0], sh = l.live ? 1 : s.map.size[1];
@@ -84,8 +87,9 @@
     this.size = function (w) {
       var d = w > 900 ? Math.min(2, window.devicePixelRatio || 1) : 2, W = Math.max(2, Math.round(w * d)), H = Math.max(2, Math.round(W * box[3] / box[2]));
       unit = W / box[2];
-      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; if (stage.width < W) stage.width = W; if (stage.height < H) stage.height = H; }
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; if (top) { top.width = W; top.height = H; } if (stage.width < W) stage.width = W; if (stage.height < H) stage.height = H; }
     };
+    this.over = function () { if (!top) { top = document.createElement('canvas'); topx = top.getContext('2d'); top.width = cv.width; top.height = cv.height; top.className = 'puppet'; top.setAttribute('aria-hidden', 'true'); } return top; };
     // A live layer is painted on a small canvas of its own, at the size it will be seen.
     function paint(l) {
       var key = l.live.key() + '|' + unit; if (key === l.was) return; l.was = key;
@@ -100,10 +104,18 @@
       var W = cv.width, H = cv.height, live = self.layers.filter(function (l) { l.on = !l.when || l.when(); if (l.on) l.z = l.order ? l.order() : l.at; return l.on; });
       live.sort(function (a, b) { return a.z - b.z; });
       live.forEach(function (l) { for (var i = l.from; i < l.to; i++) { q[0] = rest[i * 2]; q[1] = rest[i * 2 + 1]; q[2] = 1; l.bend(q); now[i * 3] = q[0]; now[i * 3 + 1] = q[1]; now[i * 3 + 2] = q[2]; } if (l.live) paint(l); });
-      gl.viewport(0, stage.height - H, W, H); gl.clearColor(0, 0, 0, 0); gl.stencilMask(255); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
-      gl.bindTexture(gl.TEXTURE_2D, s.tex); gl.uniform4f(loc.box, box[0], box[1], box[2], box[3]); gl.uniform1f(loc.glow, self.glow);
+      gl.viewport(0, stage.height - H, W, H); gl.clearColor(0, 0, 0, 0);
+      gl.uniform4f(loc.box, box[0], box[1], box[2], box[3]); gl.uniform1f(loc.glow, self.glow);
       gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, now);
-      live.forEach(function (l) {
+      var cut = live.length; while (top && cut && live[cut - 1].z >= FRONT) cut--;
+      pass(live.slice(0, cut), ctx, W, H);
+      if (top && (used || cut < live.length)) { used = cut < live.length; pass(live.slice(cut), topx, W, H); }
+      gl.bindVertexArray(null);
+    };
+    function pass(list, to, W, H) {
+      to.clearRect(0, 0, W, H); if (!list.length) return;
+      gl.stencilMask(255); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+      list.forEach(function (l) {
         if (l.mask === 'set') { gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); }
         else if (l.mask === 'in') { gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP); }
         else gl.disable(gl.STENCIL_TEST);
@@ -113,9 +125,8 @@
         }
         gl.drawElements(gl.TRIANGLES, l.count, gl.UNSIGNED_SHORT, l.first * 2);
       });
-      gl.disable(gl.STENCIL_TEST); gl.bindVertexArray(null);
-      ctx.clearRect(0, 0, W, H); ctx.drawImage(stage, 0, 0, W, H, 0, 0, W, H);
-    };
+      gl.disable(gl.STENCIL_TEST); to.drawImage(stage, 0, 0, W, H, 0, 0, W, H);
+    }
   }
   window.BYPuppet = { sheet: sheet, Figure: Figure, twice: twice, picture: picture };
 })();

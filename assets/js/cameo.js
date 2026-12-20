@@ -34,7 +34,7 @@
           tl.call(function () { c.beti.look(0, 0); c.beti.talk('looking for more come raid with us'); c.beti.line().to(c.beti.p, { armR: 14, duration: 0.2 }).to(c.beti.p, { armR: -5, duration: 0.24, repeat: 5, yoyo: true, ease: 'sine.inOut' }).to(c.beti.p, { armR: 0, duration: 0.3 }); }, null, 0)
             .call(function () { c.bing.look(1, 0); c.bing.face('sideeye'); }, null, 1).call(function () { c.bing.look(0, 0); c.bing.face('happy'); c.bing.thumbs(); }, null, 2.2).to({}, { duration: 0.8 });
         },
-        function (tl, c) { tl.call(function () { c.beti.look(-1, 0); c.beti.nudge(); }, null, 0).call(function () { c.bing.face('shock', true); c.bing.recoil(); }, null, 0.4).call(function () { c.bing.settle(); c.bing.look(0, 0); c.bing.talk('hi'); c.bing.nod(2); }, null, 1.6).call(function () { c.beti.look(0, 0); c.beti.face('wink'); }, null, 2.2); },
+        function (tl, c) { tl.call(function () { c.beti.look(-1, 0); c.beti.nudge(56); }, null, 0).call(function () { c.bing.face('shock', true); c.bing.recoil(); c.bing.line().to(c.bing.p, { x: -22, duration: 0.1, ease: 'power3.out' }).to(c.bing.p, { x: 0, duration: 0.8, ease: 'back.out(1.6)' }); }, null, 0.34).call(function () { c.bing.settle(); c.bing.look(0, 0); c.bing.talk('hi'); c.bing.nod(2); }, null, 1.6).call(function () { c.beti.look(0, 0); c.beti.face('wink'); }, null, 2.2); },
         function (tl, c) { tl.call(function () { c.bing.look(1, -0.8); c.bing.fret(); }, null, 0).call(function () { c.bing.settle(); c.bing.talk('four more please'); }, null, 2.1).call(function () { c.beti.laugh(4); }, null, 3.1).to({}, { duration: 0.8 }); }
       ]
     },
@@ -89,6 +89,7 @@
         var c = { box: box }, live = document.createElement('div'); live.className = 'cameo-live';
         // Beti stands behind Bing, so she goes in first.
         got.slice().reverse().forEach(function (m) { c[m.who] = m; live.appendChild(m.canvas); });
+        if (c.beti) { var over = c.beti.over(); over.style.cssText = c.beti.canvas.style.cssText; live.appendChild(over); }   // her arm, when she reaches across him
         c.flash = document.createElement('i'); c.flash.className = 'cameo-flash'; box.appendChild(live); box.appendChild(c.flash);
         site.ambient(box); cfg.rest(c); got.forEach(function (m) { m.tick(0.016); }); box.classList.add('on');
         function act(f) { return function (tl) { f(tl, c); tl.to({}, { duration: 0.9 }).call(function () { got.forEach(function (m) { m.settle(); }); cfg.rest(c); }); }; }

@@ -39,6 +39,7 @@ Website for the Big Yikes guild, served by GitHub Pages.
 | `tools/photos.py` | `python tools/photos.py` writes the smaller AVIF and WebP copies of each photo and logo; `--check` fails if one is missing. |
 | `design/ANIMATION.md` | How Bing and Beti move: poses, timing, arms, faces and what to check. Read it before animating them. |
 | `design/mascots.html` | Character sheets for Bing and Beti, drawn live from the puppets (not linked from the site). `tools/mascot-sheets.mjs` saves them as pictures. |
+| `tools/film-scene.mjs` | Films one act of a scene frame by frame, to check an animation properly. `design/ANIMATION.md` says what to look for. |
 | `design/parts.html`, `design/shell.css` | Every shared part drawn once (not linked from the site), and the menu HQ and the raid tool share. |
 | `.claude/skills/big-yikes-design/`, `big-yikes-voice/` | Claude Code skills that keep new pages in the design system and the guild's voice. |
 | `install`, `uninstall` | Short-URL copies of `valheim/install.ps1` and `valheim/uninstall.ps1` (so the command is `irm https://yikesgaming.com/install \| iex`). Copy them again whenever you edit the .ps1 files by hand; the mod-pin workflow re-copies them on every bump and fails its run if they drift. |
