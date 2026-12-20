@@ -2,7 +2,7 @@
 // the trail, lit when the boss is down, and Bing and Beti walk from camp to where the raid is now. The first time, when the picture
 // comes into view, the torches light and the number counts up as they pass. After a rest they set out from camp again, and from then
 // on the torches stay lit and the number stays put, so the picture never says less than the list. It all stops when you pause the
-// scenes or scroll away. With reduced motion everything is simply in place. The stops come from tools/climb-scene.mjs (climb-points.json), in the drawing's own units.
+// scenes or scroll away. If GSAP never loads, everything is simply in place. The stops come from tools/climb-scene.mjs (climb-points.json), in the drawing's own units.
 (function () {
   var box = document.querySelector('[data-climb]'), rows = Array.prototype.slice.call(document.querySelectorAll('#bosses li'));
   if (!box || !rows.length) return;

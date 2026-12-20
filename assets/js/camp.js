@@ -1,7 +1,7 @@
 // The home page's two campfires. The camp at the top opens with one gag: the marshmallow flares, Bing leans back from it, Beti's
 // claws shake, the fire flickers and a few embers rise. The free seat at the bottom opens quietly: the fire catches and a few embers
 // go up. After that each fire keeps burning and the camp's gag comes round again every few seconds, until you pause it or scroll
-// away. Tapping Bing or Beti sets them off too. The pictures are complete without this file. It runs only when GSAP loaded, the visitor allows motion, the tab is in front and the
+// away. Tapping Bing or Beti sets them off too. The pictures are complete without this file. It runs only when GSAP loaded, the tab is in front and the
 // fire is on screen. If the pieces are slow to arrive it never runs.
 // The pieces are cut by tools/camp-scene.mjs and placed in the drawing's own units (2400 by 1350). The free seat is the same drawing
 // with Beti gone, so Bing and the flames sit in the same place in both.
@@ -10,7 +10,7 @@
   if (!gsap || !window.BYSite || !window.BYSite.motionOK) return;
   if (!('IntersectionObserver' in window)) return;
   var W = 2400, H = 1350, dir = '/assets/scenes/';
-  var WAIT = 3000;          // the pieces have this long to arrive; a scene that starts late is worse than a still one
+  var WAIT = 15000;         // the pieces have this long to arrive. At rest they are the still picture, so a late start shows no jump
   var REST = 7;             // seconds between one gag and the next
   var SEAT = [1578, 1046];  // where Bing sits: he turns about this point, and so does the flame on his stick
   // file, x, y, width, height, and the point it turns about (in its own box)
@@ -111,6 +111,8 @@
       gsap.set(bing, { transformOrigin: BING[5] });
       gsap.set(movers, { willChange: 'transform' });
       if (m) gsap.set(m, { svgOrigin: '1208 735' });
+      var rest = null, round = null, poked = [];   // the wait before the next gag, the gag playing now, and what a poke set off
+      if (site.still && site.still()) { idle(); return; }   // paused on an earlier page or visit: no opening
       var tl = gsap.timeline({ delay: 0.25, onComplete: idle });
 
       // the fire: three tongues, each on its own beat, kept low so the marshmallow is the thing to watch
@@ -140,7 +142,6 @@
       }
 
       // After the opening: the fire burns on, an ember goes up now and then, and Bing and Beti can be poked.
-      var rest = null, round = null, poked = [];   // the wait before the next gag, the gag playing now, and what a poke set off
       function idle() {
         gsap.set(movers, { clearProps: 'willChange' });
         fire.querySelectorAll('.f1, .f2, .f3').forEach(function (f) { gsap.set(f, { clearProps: 'all' }); f.removeAttribute('transform'); f.classList.add('flick'); });

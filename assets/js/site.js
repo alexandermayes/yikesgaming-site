@@ -7,13 +7,13 @@
   root.classList.add('js');
   var live = document.getElementById('live');
   var gsap = window.gsap;
-  // A browser that asks for reduced motion gets a still page, with a button on each scene to play them anyway. That choice is kept
-  // until they pause. Plenty of people turned animations off in Windows for speed, and browsers pass that on as reduced motion.
-  var calm = !window.matchMedia('(prefers-reduced-motion: no-preference)').matches, chose = false;
-  function choose(on) { try { if (on) localStorage.setItem('by-motion', 'on'); else localStorage.removeItem('by-motion'); return true; } catch (e) { return false; } }
-  try { chose = localStorage.getItem('by-motion') === 'on'; } catch (e) {}
-  var motionOK = !!gsap && (!calm || chose);
+  // The scenes play for everyone (Zev, December 19, 2026). Many people turn animations off in Windows for speed, and browsers pass
+  // that on as reduced motion. Someone who asked for it (calm) still gets no reveals, smooth scrolling or page fades, and when they
+  // pause the scenes that is kept for every visit, not just this one.
+  var calm = !window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  var motionOK = !!gsap;
   if (calm && motionOK) root.classList.add('motion-on');
+  function kept() { return calm ? localStorage : sessionStorage; }
 
   // ---- parts marked data-rise come up once, the first time they are seen. Parts already on screen are left alone.
   function rise() {
@@ -30,7 +30,7 @@
     // Printing, or a jump to the page end, must never leave a part hidden.
     window.addEventListener('beforeprint', function () { gsap.set(waiting, { clearProps: 'opacity,transform' }); });
   }
-  if (motionOK) { try { rise(); } catch (e) { gsap.set('[data-rise]', { clearProps: 'all' }); } }
+  if (motionOK && !calm) { try { rise(); } catch (e) { gsap.set('[data-rise]', { clearProps: 'all' }); } }
 
   // ---- photos marked data-wipe open from the left once, the first time each is seen, also when the reel is dragged to them.
   // A photo already on screen at load is left alone. The observer watches the photo's parent: a photo clipped to nothing never
@@ -50,7 +50,7 @@
     waiting.forEach(function (el) { var p = el.parentElement; io.observe(p.tagName === 'PICTURE' && p.parentElement ? p.parentElement : p); });
     window.addEventListener('beforeprint', function () { gsap.set(waiting, { clearProps: 'clipPath' }); });
   }
-  if (motionOK) { try { wipe(); } catch (e) { gsap.set('[data-wipe]', { clearProps: 'clipPath' }); } }
+  if (motionOK && !calm) { try { wipe(); } catch (e) { gsap.set('[data-wipe]', { clearProps: 'clipPath' }); } }
 
   // ---- a number counts up to its value the first time it is set. Without motion it is just written.
   function count(el, value) {
@@ -88,21 +88,13 @@
     b.type = 'button'; b.className = 'motion'; label(b);
     b.addEventListener('click', function () {
       root.classList.toggle('still');
-      try { sessionStorage.setItem('by-still', still() && !calm ? '1' : ''); } catch (e) {}
-      if (calm) choose(!still());
+      try { kept().setItem('by-still', still() ? '1' : ''); } catch (e) {}
       document.querySelectorAll('.motion').forEach(label);
     });
     scene.appendChild(b);
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { scene.classList.toggle('away', !es[0].isIntersecting); }).observe(scene);
   }
-  try { if (sessionStorage.getItem('by-still')) root.classList.add('still'); } catch (e) {}
-  if (gsap && calm && !chose) document.querySelectorAll('[data-camp], [data-climb], [data-lake]').forEach(function (scene) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'motion ask'; b.innerHTML = PLAY + 'Play animations';
-    // The scenes set themselves up as the page loads, so it loads again, at the same place.
-    b.addEventListener('click', function () { try { sessionStorage.removeItem('by-still'); } catch (e) {} if (choose(true)) location.reload(); });
-    scene.appendChild(b);
-  });
+  try { if (kept().getItem('by-still')) root.classList.add('still'); } catch (e) {}
   window.BYSite = { count: count, motionOK: motionOK, pop: pop, ambient: ambient, still: still };
 
   // ---- what do you play: the nine classes become buttons and the list shows the one you picked
@@ -140,7 +132,7 @@
         for (var i = 0; i < 6; i++) pop(r.left + r.width / 2, r.top + r.height / 2, name, (i - 2.5) * 46 + (Math.random() - 0.5) * 30, -90 - Math.random() * 120);
       });
     });
-    if ('IntersectionObserver' in window && wall.getBoundingClientRect().top > window.innerHeight) {
+    if (!calm && 'IntersectionObserver' in window && wall.getBoundingClientRect().top > window.innerHeight) {
       var lis = wall.children;
       gsap.set(lis, { opacity: 0, scale: 1.5 });
       var landing = new IntersectionObserver(function (es) {
@@ -253,7 +245,7 @@
   // ---- photo reel: arrow buttons, and drag with a mouse
   document.querySelectorAll('[data-reel]').forEach(function (reel) {
     var box = reel.closest('section') || document;
-    var step = function (dir) { reel.scrollBy({ left: dir * reel.clientWidth * 0.8, behavior: motionOK ? 'smooth' : 'auto' }); };
+    var step = function (dir) { reel.scrollBy({ left: dir * reel.clientWidth * 0.8, behavior: calm ? 'auto' : 'smooth' }); };
     var prev = box.querySelector('[data-reel-prev]'), next = box.querySelector('[data-reel-next]');
     function ends() {
       if (!prev || !next) return;

@@ -61,8 +61,8 @@ A line that has to break a rule says why on the same line (`/* design-ok: the fi
     needs focus open in a bottom sheet (`dialog.sheet`). Nothing important sits under a sticky bar.
 12. **Motion.** 120ms for controls, 200ms for sheets and selection, 320ms for one reveal at most. In HQ, the raid
     tool and every page that gives instructions, nothing loops. The home page is the exception: its scenes may play a
-    story, answer a click and keep a fire burning, and each one that keeps moving has a pause button. Reduced motion is
-    static. Every page reads and works if the motion scripts never load.
+    story, answer a click and keep a fire burning, and each one that keeps moving has a pause button. Everything
+    else is static with reduced motion. Every page reads and works if the motion scripts never load.
 13. **Feedback.** A copy button says what was copied. An error says what failed and what to do next. Never say
     something was posted when it was only copied.
 14. **Focus** is always visible (2px yellow ring, 2px offset) and goes to the next useful thing after an action.
@@ -189,7 +189,7 @@ December 17, 2026; a new one needs its own OK. `assets/scenes/README.md` explain
 **The camp moves** (`assets/js/camp.js`). Cut-out pieces sit over the still picture and play one gag: the marshmallow
 flares, Bing leans back, Beti shakes a claw. After it the fire keeps burning and throws an ember now and then, and the gag
 comes round again after seven seconds' rest. Bing and Beti are buttons, and a click pops one of the guild's emotes. It starts only when the fire is on screen, the tab is in
-front, GSAP and every piece have loaded within three seconds, and the visitor has not asked for reduced motion. In every
+front, GSAP and every piece have loaded within fifteen seconds. If the scenes were paused before, it skips the gag. In every
 other case the still picture is the whole hero. The picture itself never scales or pans.
 
 **The free seat burns too.** It is the same drawing with Beti gone, so `camp.js` runs it as a second scene
@@ -205,7 +205,7 @@ they are the still picture, so nothing jumps when they appear. The Valheim page 
 the picture can never disagree with the words. The pair walk up the trail, a torch lights for each boss that is down, and
 the number in the title counts with them. After six seconds' rest they set out from camp again, and keep doing so. On those
 later walks the torches stay lit and the number stays put: a loop never makes the page say less than the logs do. A torch
-just jumps as they pass. With reduced motion they are already standing where they got to.
+just jumps as they pass. While the scenes are paused they stand where they are.
 
 ## Motion
 
@@ -225,9 +225,10 @@ GSAP 3 core only, from jsDelivr with an integrity hash (`src/partials/gsap.html`
 - `BYSite.ambient(scene)` adds the pause button to a scene that keeps moving. One press stops every scene on the page and
   is remembered for the visit. A scene off screen or in a background tab stops by itself.
 - Controls use CSS transitions at `--t-control`. The sheet uses `--t-sheet`.
-- A browser that asks for reduced motion gets a still page, and each scene carries a **Play animations** button. Pressing it
-  is kept in the browser until they pause. Many people turn animations off in Windows for speed, and browsers report that the
-  same way as a need for less motion, so the site never guesses: still first, motion if they ask.
+- The scenes play for everyone, also when the browser asks for reduced motion (Zev's call, December 19, 2026). Many people
+  turn animations off in Windows for speed, and browsers report that the same way. Those visitors get no reveals, smooth
+  scrolling or page fades, and pausing the scenes is remembered for good instead of for the visit. So the pause button has
+  to stay on every scene that moves.
 - `window.BYSite.motionOK` is the one place that answers "may this page animate".
 
 ## Seasonal theming
