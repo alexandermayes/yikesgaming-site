@@ -37,8 +37,8 @@ p, li, dd { text-wrap: pretty; }
 /* The button is lighter while it's quiet, so a hidden bold copy of its label holds it at the yellow width and the links beside it stay put. */
 .head-join { flex: none; display: inline-grid; place-items: center; place-content: center; gap: 0; }
 .head-join::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
-html:has([data-main-cta]):not(.cta-away) .head-join { background: transparent; border-color: var(--edge); color: var(--ink); font-weight: 600; }
-html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--surface-2); border-color: var(--muted); }
+html:has([data-main-cta]):not(.cta-away) .head-join { background: var(--fill); color: var(--ink); font-weight: 600; }
+html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--fill-hover); }
 .menu-toggle { display: none; flex: none; }
 .menu-sheet { padding-top: var(--s4); }
 .sheet-nav { display: grid; }
@@ -177,15 +177,16 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 .classes dl { display: grid; gap: var(--s3); margin: var(--s4) 0 0; }
 [data-all] dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .classes dt { color: var(--muted); } .classes dd { margin: 0; font-size: 1.1875rem; font-weight: 600; }
-.pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); margin-bottom: var(--s5); }
-.pick button { display: grid; justify-items: center; gap: 6px; min-height: 92px; padding: 10px 4px; border: 1px solid transparent; border-radius: var(--r-control); background: none; color: var(--muted); font: 600 1rem/1.2 var(--body); cursor: pointer; transition: color var(--t) var(--ease), background-color var(--t) var(--ease), border-color var(--t) var(--ease); }
+/* The classes sit in the black track, like any choice of a few (.seg), and the picked one is raised. */
+.pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s1); margin-bottom: var(--s5); padding: var(--s1); border-radius: calc(var(--r-control) + var(--s1)); background: var(--track); }
+.pick button { display: grid; justify-items: center; gap: 6px; min-height: 92px; padding: 10px 4px; border: 0; border-radius: var(--r-control); background: none; color: var(--muted); font: 600 1rem/1.2 var(--body); cursor: pointer; transition: color var(--t) var(--ease), background-color var(--t) var(--ease); }
 .pick img { width: 48px; height: 48px; border-radius: 3px; transition: transform var(--t) var(--ease); }
-.pick button:hover { color: var(--ink); }
+.pick button:hover { background: var(--surface); color: var(--ink); }
 @media (hover: hover) { .pick button:hover img { transform: translateY(-4px) scale(1.06); } }
-.pick button[aria-pressed="true"] { border-color: var(--ink); background: var(--selected); color: var(--ink); }
+.pick button[aria-pressed="true"] { background: var(--raised); color: var(--ink); }
 .picked { min-height: 13rem; } .classes .picked ul { display: block; } .classes .picked h3 img { display: none; }
 .classes .picked [hidden] { display: none; }
-@media (min-width: 700px) { .pick { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; } .picked [data-class] dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .picked { min-height: 7.5rem; } }
+@media (min-width: 700px) { .pick { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); } .picked [data-class] dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .picked { min-height: 7.5rem; } }
 
 /* ---- the years: the guild's history in one row you drag or scroll sideways. A photo fills most of the screen. */
 .reel-head { display: flex; align-items: end; justify-content: space-between; gap: var(--s5); }

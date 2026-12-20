@@ -61,8 +61,9 @@ code { padding: .1em .35em; border-radius: 3px; background: var(--surface-2); ov
 .btn:active { background: var(--action); }
 .btn:active:not([disabled], [aria-disabled="true"]) { transform: scale(.97); }
 .btn.small { min-height: var(--tap); padding: 8px 14px; font-size: 1rem; }
-.btn.ghost, .btn.secondary { background: transparent; border-color: var(--edge); color: var(--ink); font-weight: 600; }
-.btn.ghost:hover, .btn.secondary:hover { background: var(--surface-2); border-color: var(--muted); }
+/* A second action is a solid block. Never an outline, never see-through. */
+.btn.ghost, .btn.secondary { background: var(--fill); color: var(--ink); font-weight: 600; }
+.btn.ghost:hover, .btn.secondary:hover { background: var(--fill-hover); }
 .btn.text { padding-inline: 8px; background: transparent; color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: .25em; }
 .btn.text:hover { text-decoration-color: var(--action); }
 .btn.danger { background: var(--danger-fill); color: var(--on-danger); }
@@ -73,9 +74,46 @@ code { padding: .1em .35em; border-radius: 3px; background: var(--surface-2); ov
 .btn.is-done { background: var(--ink); border-color: var(--ink); color: var(--on-action); }
 /* An icon on its own, with a name for screen readers. */
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--r-control); background: none; color: var(--ink); cursor: pointer; transition: background-color var(--t) var(--ease), color var(--t) var(--ease), transform var(--t) var(--ease); }
-.icon-btn:hover { background: var(--surface-2); }
+.icon-btn:hover { background: var(--fill); }
 .icon-btn:active { transform: scale(.94); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
+
+/* ---- choices and toggles
+   One of a few (a team, an evening, an answer): the options sit in the black track and the picked one is raised.
+   Each option's transparent border is part of its 44px target, so the raised block sits 3px in from the track. */
+.seg { display: inline-flex; flex-wrap: wrap; justify-self: start; max-width: 100%; border-radius: calc(var(--r-control) + 3px); background: var(--track); }
+.seg > :is(button, a) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: var(--tap); padding: 0 14px; border: 3px solid transparent; border-radius: calc(var(--r-control) + 3px);
+  background: transparent; background-clip: padding-box; color: var(--muted);
+  font: 600 var(--fs-table)/1.2 var(--body); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--t) var(--ease), color var(--t) var(--ease), transform var(--t) var(--ease);
+}
+.seg > :is(button, a):hover { background-color: var(--surface); color: var(--ink); }
+.seg > :is(button, a):active:not([disabled], [aria-disabled="true"]) { transform: scale(.97); }
+.seg > :is([aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])) { background-color: var(--raised); color: var(--ink); font-weight: 700; }
+.seg > :is([disabled], [aria-disabled="true"]) { background-color: transparent; color: var(--disabled); cursor: not-allowed; }
+.seg > :is([disabled], [aria-disabled="true"]):is([aria-pressed="true"], [aria-checked="true"]) { background-color: var(--disabled-fill); }
+.seg .ti { width: 18px; height: 18px; }
+/* Any number of (roles, classes, abilities): solid toggles. A pressed one is raised and gets a tick, which grows in. */
+.chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.chip-toggle {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: var(--tap); padding: 0 14px; border: 0; border-radius: var(--r-control);
+  background: var(--fill); color: var(--muted); font: 600 var(--fs-table)/1.2 var(--body); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--t) var(--ease), color var(--t) var(--ease), transform var(--t) var(--ease);
+}
+.chip-toggle::before {
+  content: ""; flex: none; width: 0; height: 16px; margin-inline-end: -6px; opacity: 0;
+  background: currentColor; -webkit-mask: var(--icon-tick) center / 16px no-repeat; mask: var(--icon-tick) center / 16px no-repeat;
+  transition: width var(--t) var(--ease), margin var(--t) var(--ease), opacity var(--t) var(--ease);
+}
+.chip-toggle:hover { background: var(--fill-hover); color: var(--ink); }
+.chip-toggle:active:not([disabled], [aria-disabled="true"]) { transform: scale(.97); }
+.chip-toggle[aria-pressed="true"] { background: var(--raised); color: var(--ink); font-weight: 700; }
+.chip-toggle[aria-pressed="true"]::before { width: 16px; margin-inline-end: 0; opacity: 1; }
+.chip-toggle:is([disabled], [aria-disabled="true"]) { background: var(--disabled-fill); color: var(--disabled); cursor: not-allowed; }
+.chip-toggle .ti { width: 18px; height: 18px; }
 
 /* ---- fields */
 label, .label { font-weight: 600; }

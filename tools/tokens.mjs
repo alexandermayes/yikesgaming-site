@@ -27,6 +27,9 @@ const FONTS = ['archivo-wide-latin.woff2', 'archivo-wide-latin-ext.woff2', 'sour
 
 const CHEVRON = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23${tokens.groups.flatMap(([, v]) => Object.entries(v)).find(([k]) => k === 'muted')[1].slice(1)}' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`;
 
+// The tick on a pressed toggle. It is a mask, so it takes the text's colour.
+const TICK = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E")`;
+
 const face = (family, weight, file, range, dir) =>
   `@font-face { font-family: "${family}"; font-style: normal; font-weight: ${weight}; font-display: swap; src: url("${dir}${file}") format("woff2"); unicode-range: ${range}; }`;
 
@@ -49,6 +52,7 @@ function css(fontDir) {
     for (const [k, v] of Object.entries(values)) out.push(`  --${k}: ${v};`);
   }
   out.push('  /* The arrow on a select and on a row that opens, in --muted */', `  --icon-chevron: ${CHEVRON};`);
+  out.push('  /* The tick on a pressed toggle, as a mask */', `  --icon-tick: ${TICK};`);
   out.push('}', '');
   return out.join('\n');
 }

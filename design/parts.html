@@ -38,6 +38,9 @@
       <li><i style="background: var(--surface)"></i><span>Surface</span></li>
       <li><i style="background: var(--surface-2)"></i><span>Surface 2</span></li>
       <li><i style="background: var(--selected)"></i><span>Selected</span></li>
+      <li><i style="background: var(--fill)"></i><span>Fill</span></li>
+      <li><i style="background: var(--track)"></i><span>Track</span></li>
+      <li><i style="background: var(--raised)"></i><span>Raised</span></li>
       <li><i style="background: var(--line)"></i><span>Line</span></li>
       <li><i style="background: var(--edge)"></i><span>Edge</span></li>
       <li><i style="background: var(--ink)"></i><span>Ink</span></li>
@@ -65,7 +68,7 @@
 
   <section class="part" aria-labelledby="p-buttons">
     <h2 id="p-buttons">Buttons</h2>
-    <p class="muted">One yellow button in view. The rest are outlined or text.</p>
+    <p class="muted">One yellow button in view. The rest are solid blocks or text. Never outlined.</p>
     <div class="line">
       <button class="btn" type="button">Main action</button>
       <button class="btn ghost" type="button">Second action</button>
@@ -77,6 +80,29 @@
       <button class="btn ghost small" type="button">Small</button>
       <button class="icon-btn" type="button" aria-label="Search"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6"/></svg></button>
       <span class="done"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12l5 5L20 7"/></svg>Published</span>
+    </div>
+  </section>
+
+  <section class="part" aria-labelledby="p-choice">
+    <h2 id="p-choice">Choice and toggles</h2>
+    <p class="muted">One of a few sits in the black track, and the picked one is raised. Toggles are solid, and a pressed one is raised with a tick.</p>
+    <div class="line">
+      <div class="seg" role="group" aria-label="Which group" data-one><button type="button" aria-pressed="true">Team 1</button><button type="button" aria-pressed="false">Team 2</button></div>
+      <div class="seg" role="group" aria-label="How sure" data-one><button type="button" aria-pressed="false">Confirmed</button><button type="button" aria-pressed="true">Seen</button><button type="button" aria-pressed="false">Guessed</button><button type="button" aria-pressed="false" disabled>Untested</button></div>
+    </div>
+    <div class="chips" role="group" aria-label="Roles">
+      <button class="chip-toggle" type="button" aria-pressed="true">Tank</button>
+      <button class="chip-toggle" type="button" aria-pressed="true">Healer</button>
+      <button class="chip-toggle" type="button" aria-pressed="false">Melee</button>
+      <button class="chip-toggle" type="button" aria-pressed="false">Ranged</button>
+      <button class="chip-toggle" type="button" aria-pressed="false" disabled>Can't be picked</button>
+    </div>
+    <div class="surface-sample" style="padding: var(--s4); background: var(--surface)">
+      <div class="line">
+        <div class="seg" role="group" aria-label="On a surface" data-one><button type="button" aria-pressed="false">Thu</button><button type="button" aria-pressed="true">Sun</button></div>
+        <button class="chip-toggle" type="button" aria-pressed="true">On a surface</button>
+        <button class="btn ghost small" type="button">Second action</button>
+      </div>
     </div>
   </section>
 
@@ -171,8 +197,15 @@
   </section>
 </main>
 <script>
-  // The one script: the sample dialog needs a real open, so its backdrop and focus are the real ones.
+  // The sample dialog needs a real open, so its backdrop and focus are the real ones. Choices and toggles answer a press.
   document.getElementById('open-dialog').addEventListener('click', function () { document.getElementById('sample-dialog').showModal(); });
+  document.querySelectorAll('.seg[data-one] > button, .chip-toggle').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var group = b.closest('.seg[data-one]');
+      if (group) group.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      else b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+    });
+  });
 </script>
 </body>
 </html>

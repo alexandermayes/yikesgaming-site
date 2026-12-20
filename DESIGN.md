@@ -38,12 +38,13 @@ A line that has to break a rule says why on the same line (`/* design-ok: the fi
 ## Rules
 
 1. **One yellow action in view.** `--action` is for the main action, the focus ring and the current marker. Nothing
-   else is yellow. Second actions are `.btn.ghost`, third are `.btn.text`. The header's "Join the guild" button goes
-   quiet while the page's own main button (`data-main-cta`) is on screen.
+   else is yellow. Second actions are `.btn.ghost`, a solid block in `--fill`, third are `.btn.text`. The header's
+   "Join the guild" button goes quiet while the page's own main button (`data-main-cta`) is on screen.
 2. **Space and 1px lines do the grouping.** No card around a paragraph, a list or a single value. A surface
    (`--surface`) is for a thing you act on as a unit: a dialog, an open editor, a selected person's detail.
 3. **No lips, coins, medals, keycaps, icon boxes, pills, tinted washes, glass, gradients, side stripes or glow.**
-   No uppercase labels. No small label above a heading.
+   No outlined buttons and no see-through fills on anything you press (see "Pressing and picking"). No uppercase labels.
+   No small label above a heading.
 4. **State is a word.** Colour only repeats it. Use `.state.good|warn|bad|stale|off` or plain text. Danger colour is
    for harm and failure, not for "needs you".
 5. **Type.** `--display` (Archivo at its widest, weight 800) for page titles, section titles and the one line that
@@ -69,7 +70,23 @@ A line that has to break a rule says why on the same line (`/* design-ok: the fi
 14. **Focus** is always visible (2px yellow ring, 2px offset) and goes to the next useful thing after an action.
 
 Contrast, measured on `--ground`: ink 19.1, muted 9.5, action 13.2, success 10.8, warning 9.4, danger 7.9,
-stale 9.7, edge 4.6, disabled 5.7.
+stale 9.7, edge 4.6, disabled 5.7. On the controls: ink on `--fill` 13.7, on `--raised` 9.2; muted on `--fill` 6.8,
+on `--track` 10.1.
+
+## Pressing and picking
+
+Nothing you press has an outline, and nothing you press is see-through. Outlines belong to fields and notes, the things
+you type in or read. Set on December 20, 2026: the outlined buttons, with a grey wash in the picked one, looked like
+every other template.
+
+- **A button is a solid block.** Yellow (`--action`) for the one main action, `--fill` for every other one, a little
+  lighter (`--fill-hover`) under the pointer.
+- **A choice of a few** (a team, an evening, an answer) is a `.seg`: the options sit in one black strip (`--track`)
+  and the picked one is a raised block (`--raised`) in ink. The unpicked ones are muted words. Two to five options;
+  more than that is a select.
+- **Toggles** (any number of: roles, classes, abilities) are solid `--fill` blocks in a `.chips` row. A pressed one is
+  raised, in ink, and a tick grows in front of its word.
+- **Views of the same thing** (the parts of a page) stay `.tabs-line`: ink over the yellow line.
 
 ## Parts
 
@@ -77,7 +94,9 @@ stale 9.7, edge 4.6, disabled 5.7.
 
 | Part | Class | Use it for |
 |---|---|---|
-| Buttons | `.btn`, `.btn.ghost`, `.btn.text`, `.btn.danger`, `.btn.small`, `.icon-btn` | One `.btn` in view. `.icon-btn` always has an `aria-label`. |
+| Buttons | `.btn`, `.btn.ghost`, `.btn.text`, `.btn.danger`, `.btn.small`, `.icon-btn` | One `.btn` in view. `.btn.ghost` is solid `--fill`, never outlined. `.icon-btn` always has an `aria-label`. |
+| Choice | `.seg` with buttons, `aria-pressed` on the picked one | One of a few, picked in place: a team, an evening, an answer. The picked one is raised in the black track. |
+| Toggles | `.chips` with `.chip-toggle` | Any number of: roles, classes, abilities. A pressed one is raised with a tick. |
 | Fields | `input`, `select`, `textarea`, `.hint`, `.error` | The label sits above. The hint says what to type. The error replaces the hint. |
 | Switch | `.sw` with `.switch` and `.sw-word` | A setting that takes effect at once. The word beside it says On or Off. |
 | Rows | `.rows`, `.table` | Any list. A table stacks into labelled rows on phones. |
@@ -333,7 +352,8 @@ rules, with the differences the game forces.
 - **Shape.** Windows 10, controls 5, lines 1 unit, the same as the sites. A full button is 44 units tall. The small
   button (`UI.small`, 24 tall) is for a row inside a window, where a full one would shout.
 - **One yellow action per window.** In the daily update that is "Sign up" on the next raid. Every other button is the
-  outlined one. A tab or nav entry is plain text, and the current one is ink over a 2-unit yellow line.
+  solid `fill` block, never outlined. A choice of a few sits in the black `track` with the picked one raised, as on
+  the sites. A tab or nav entry is plain text, and the current one is ink over a 2-unit yellow line.
 - **State is a word** here too: a dot and "Loaded", "Update ready", "Not installed". A switch has "On" or "Off" beside
   it. Yours is marked "You".
 - **Chat lines** start with the guild's name in yellow and then speak in the game's own chat colours. A state inside a
