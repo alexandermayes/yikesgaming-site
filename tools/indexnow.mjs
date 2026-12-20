@@ -3,14 +3,17 @@
 //
 //   node tools/indexnow.mjs                    send every page in sitemap.xml
 //   node tools/indexnow.mjs <url> <url>        send these pages
-//   node tools/indexnow.mjs --since <commit>   send the pages whose sitemap line changed since that commit (none: nothing sent)
-//   --wait   first wait, up to ten minutes, until the live sitemap.xml matches this one (GitHub Pages has published)
+//   node tools/indexnow.mjs --since <commit>   send the pages that changed since that commit (none: nothing sent). It compares the
+//                                              page fingerprints in src/lastmod.json, not the sitemap: the sitemap only has
+//                                              the day, so a second change on the same day doesn't show in it
+//   --wait   first wait, up to ten minutes, until the live copies of those pages match this build (GitHub Pages has published)
 //   --dry    print what would be sent
 //
 // The key is indexNowKey in src/site.json. The build writes it to <key>.txt at the site's root, which is how a search
 // engine checks that the ping came from the site. It is public on purpose.
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -26,12 +29,13 @@ const given = args.filter((a, i) => a.startsWith('https://') && i !== sinceAt + 
 const locs = (text) => [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').replace(/\r\n/g, '\n');
 const all = locs(sitemap);
+const pages = JSON.parse(fs.readFileSync(path.join(root, 'src', 'lastmod.json'), 'utf8'));   // page path -> { hash, date }
 
 let urls = given.length ? given : all;
 if (!given.length && since) {
   try {
-    const diff = execFileSync('git', ['diff', since, 'HEAD', '--', 'sitemap.xml'], { cwd: root, encoding: 'utf8' });
-    urls = locs(diff.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).join('\n'));
+    const was = JSON.parse(execFileSync('git', ['show', `${since}:src/lastmod.json`], { cwd: root, encoding: 'utf8' }));
+    urls = Object.keys(pages).filter((p) => !was[p] || was[p].hash !== pages[p].hash).map((p) => origin + p);
   } catch { console.log(`couldn't compare with ${since}, so every page is sent`); }
 }
 const strangers = urls.filter((u) => !all.includes(u));
@@ -43,8 +47,11 @@ if (flag('--wait')) {
   let live = false;
   while (!live && Date.now() < until) {
     try {
-      const [map, keyFile] = await Promise.all([`sitemap.xml`, `${key}.txt`].map((f) => fetch(`${origin}/${f}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.text() : ''))));
-      live = map.replace(/\r\n/g, '\n') === sitemap && keyFile.trim() === key;
+      const get = (url) => fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.text() : ''));
+      const [keyFile, ...html] = await Promise.all([`${origin}/${key}.txt`, ...urls].map(get));
+      // The same fingerprint tools/build.mjs takes of each page.
+      const hashes = html.map((t) => crypto.createHash('sha256').update(t.replace(/\r\n/g, '\n')).digest('hex').slice(0, 16));
+      live = keyFile.trim() === key && urls.every((u, i) => hashes[i] === pages[u.slice(origin.length)].hash);
     } catch { /* the site was unreachable for a moment: try again */ }
     if (!live) await new Promise((r) => setTimeout(r, 15000));
   }

@@ -38,8 +38,8 @@
     {
       "n": "4",
       "name": "Kathris the Haunted",
-      "state": "In progress",
-      "note": "Best pull, 17% left"
+      "state": "Down",
+      "note": "December 17"
     },
     {
       "n": "5",
@@ -50,32 +50,32 @@
     {
       "n": "6",
       "name": "Time-Lost Battalion",
-      "state": "In progress",
-      "note": "Best pull, 51% left"
+      "state": "Down",
+      "note": "December 17"
     },
     {
       "n": "7",
       "name": "Sylvestris Dusksong",
-      "state": "Not yet",
-      "note": ""
+      "state": "Down",
+      "note": "December 17"
     },
     {
       "n": "8",
       "name": "Anara Chillwind",
-      "state": "Not yet",
-      "note": ""
+      "state": "Down",
+      "note": "December 17"
     },
     {
       "n": "9",
       "name": "Elder Minderel",
-      "state": "Not yet",
-      "note": ""
+      "state": "In progress",
+      "note": "Best pull, 100% left"
     },
     {
       "n": "10",
       "name": "Tracker Stillwind",
-      "state": "Not yet",
-      "note": ""
+      "state": "Down",
+      "note": "December 17"
     },
     {
       "n": "11",
@@ -101,10 +101,11 @@
   "_openings": "Specs the raid is short on, used when Big Yikes HQ has no live list: [{\"count\":\"1\",\"spec\":\"Restoration Shaman\"}]. Leave empty when nobody has checked this week; the page then points to Discord.",
   "openingsChecked": "",
   "raidTotal": "13",
-  "raidDown": "4",
-  "raidClose": "Kathris the Haunted",
-  "raidClosePct": "17%",
-  "logsDate": "December 15",
+  "raidDown": "9",
+  "raidClose": "",
+  "raidClosePct": "",
+  "logsDate": "December 17",
+  "logsLast": "December 17",
   "raidClasses": [
     {
       "name": "Druid",
@@ -121,8 +122,8 @@
     {
       "name": "Mage",
       "icon": "classicon_mage",
-      "had": "1 Fire",
-      "missing": "Arcane and Frost"
+      "had": "1 Arcane",
+      "missing": "Fire and Frost"
     },
     {
       "name": "Paladin",
@@ -139,7 +140,7 @@
     {
       "name": "Rogue",
       "icon": "classicon_rogue",
-      "had": "2 Combat and 3 Subtlety",
+      "had": "1 Combat and 4 Subtlety",
       "missing": "Assassination"
     },
     {
@@ -157,11 +158,11 @@
     {
       "name": "Warrior",
       "icon": "classicon_warrior",
-      "had": "1 Arms, 1 Fury and 1 Protection",
-      "missing": "None"
+      "had": "2 Arms and 1 Protection",
+      "missing": "Fury"
     }
   ],
-  "_raid": "raidNow, raidDown, raidTotal, raidClose, raidBosses, raidClasses, logsUrl and logsDate are written by node tools/logs.mjs from the guild's public logs. Don't type them by hand: run it after a raid night, then node tools/build.mjs.",
+  "_raid": "raidNow, raidDown, raidTotal, raidClose, raidBosses, raidClasses, logsUrl, logsDate (the newest kill) and logsLast (the newest pull) come from the guild's public logs. Don't type them by hand. The raid-numbers workflow copies them from Big Yikes HQ three times a day; node tools/logs.mjs reads the logs itself, for a new raid.",
   "years": [
     {
       "when": "February 2026",

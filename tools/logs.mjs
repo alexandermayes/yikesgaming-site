@@ -6,13 +6,10 @@
 //
 // Needs WCL_CLIENT_ID and WCL_CLIENT_SECRET in the environment (a free API client from the Warcraft Logs profile page).
 // This repo is public: never write either value in a file here.
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { writeFacts } from './guild-facts.mjs';
 
 const HOST = 'https://forever.warcraftlogs.com', GUILD = 841572, ZONE = 3002, TZ = 'America/Los_Angeles';
 const CLASSES = ['Druid', 'Hunter', 'Mage', 'Paladin', 'Priest', 'Rogue', 'Shaman', 'Warlock', 'Warrior'];
-const file = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../content/guild.json');
 const { WCL_CLIENT_ID: id, WCL_CLIENT_SECRET: secret } = process.env;
 if (!id || !secret) { console.error('Set WCL_CLIENT_ID and WCL_CLIENT_SECRET first.'); process.exit(1); }
 
@@ -39,10 +36,11 @@ for (let page = 1, more = true; more && page < 20; page++) {
   reports.push(...r.data); more = r.has_more_pages;
 }
 const { zone } = base.worldData, pulls = new Map(), ours = new Set(zone.encounters.map(e => e.id));
-let newest = null;
+let newest = null, last = 0;
 for (const r of reports) for (const x of r.fights || []) {
   if (!ours.has(x.encounterID)) continue;      // trash, and bosses from another raid on the same night
   const at = r.startTime + x.startTime, b = pulls.get(x.encounterID) || { best: 100 };
+  last = Math.max(last, at);
   if (x.kill) b.down = Math.min(b.down ?? Infinity, at); else b.best = Math.min(b.best, x.bossPercentage ?? 100);
   pulls.set(x.encounterID, b);
   if (x.kill && (!newest || at > newest.at)) newest = { at, code: r.code, fight: x.id };
@@ -69,14 +67,12 @@ const classes = CLASSES.map(name => {
   return { name, icon: 'classicon_' + name.toLowerCase(), had: list(all.filter(s => mine[s]).map(s => `${mine[s]} ${s}`)) || 'None', missing: list(missing) || 'None' };
 });
 
-const was = fs.readFileSync(file, 'utf8'), guild = JSON.parse(was);
-Object.assign(guild, {
+const guild = {
   raidNow: zone.name, raidTotal: String(bosses.length), raidDown: String(bosses.filter(b => b.state === 'Down').length),
   raidClose: close ? close.name : '', raidClosePct: close ? `${Math.max(1, Math.round(pulls.get(close.id).best))}%` : '',
-  raidBosses: bosses, logsUrl: `${HOST}/guild/id/${GUILD}`, logsDate: day(newest.at), raidClasses: classes,
+  raidBosses: bosses, logsUrl: `${HOST}/guild/id/${GUILD}`, logsDate: day(newest.at), logsLast: day(last), raidClasses: classes,
   raidSizeThen: String(size), raidTanks: String(seen.tanks?.length || 0), raidHealers: String(seen.healers?.length || 0), raidDamage: String(seen.dps?.length || 0),
-});
-const now = JSON.stringify(guild, null, 2) + '\n';
+};
 console.log(`${zone.name}: ${guild.raidDown} of ${guild.raidTotal} down, newest kill ${guild.logsDate}${close ? `, closest ${close.name} at ${guild.raidClosePct}` : ''}. ${size} players in that raid.`);
 if (process.argv.includes('--dry')) console.log(JSON.stringify({ bosses, classes }, null, 1));
-else if (now !== was) { fs.writeFileSync(file, now); console.log('wrote content/guild.json'); } else console.log('nothing new');
+else console.log(writeFacts(guild).length ? 'wrote content/guild.json' : 'nothing new');

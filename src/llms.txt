@@ -2,7 +2,7 @@
 
 > Big Yikes is a {{guild.faction}} raiding guild on {{guild.mainGame}}, a version of World of Warcraft, and we're recruiting. We've raided together since {{guild.founded}} and run {{guild.raidTeams}} on {{guild.raidNights}}, {{guild.raidTimes}}.
 
-The site's build writes this file from the same facts the pages show, and it last changed on {{page.updated}}. Raid progress comes from our public logs on {{guild.logsDate}}. The home page shows newer numbers when it has them.
+The site's build writes this file from the same facts the pages show, and it last changed on {{page.updated}}. Raid progress comes from our public logs on {{guild.logsLast}}. The home page shows newer numbers when it has them.
 
 ## The guild
 
