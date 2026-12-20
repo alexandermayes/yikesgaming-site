@@ -166,7 +166,7 @@ A page is bands, top to bottom. `.band` is one section with a 1px rule above it.
 
 - **Home** (`src/pages/index.html`) recruits for WoW, in this order: the camp hero, progress up the mountain, the class
   picker and open spots, the guild's years, the people and the other things they do, the four joining steps, and one
-  closing ask. Raid nights and times are said once, in the hero.
+  closing ask. Raid nights and times are said once, under the class picker.
 - **Inner pages** start with `.page-hero` (title, one lead line, the main button) or `.page` for a reading page.
 - **Link rows** (`.links`) are how a page offers several places to go: each row says what it does, and a `.badge`
   says where it leads when that is not this site ("Members", "In Discord", "On Wago").
@@ -187,8 +187,8 @@ December 17, 2026; a new one needs its own OK. `assets/scenes/README.md` explain
 - **The free seat** (home, closing ask): the camp with Beti's place on the log empty. `spot-wide-*` and `spot-phone-*`.
 
 **The camp moves** (`assets/js/camp.js`). Cut-out pieces sit over the still picture and play one gag: the marshmallow
-flares, Bing leans back, Beti shakes a claw. After it the fire keeps burning and throws an ember now and then. Bing and
-Beti are buttons, and a click pops one of the guild's emotes. It starts only when the fire is on screen, the tab is in
+flares, Bing leans back, Beti shakes a claw. After it the fire keeps burning and throws an ember now and then, and the gag
+comes round again after seven seconds' rest. Bing and Beti are buttons, and a click pops one of the guild's emotes. It starts only when the fire is on screen, the tab is in
 front, GSAP and every piece have loaded within three seconds, and the visitor has not asked for reduced motion. In every
 other case the still picture is the whole hero. The picture itself never scales or pans.
 
@@ -203,7 +203,9 @@ they are the still picture, so nothing jumps when they appear. The Valheim page 
 
 **The climb reads the page** (`assets/js/climb.js`). It draws one torch for each `<li data-state>` in the boss list, so
 the picture can never disagree with the words. The pair walk up the trail, a torch lights for each boss that is down, and
-the number in the title counts with them. It plays once. With reduced motion they are already standing where they got to.
+the number in the title counts with them. After six seconds' rest they set out from camp again, and keep doing so. On those
+later walks the torches stay lit and the number stays put: a loop never makes the page say less than the logs do. A torch
+just jumps as they pass. With reduced motion they are already standing where they got to.
 
 ## Motion
 
@@ -213,7 +215,8 @@ GSAP 3 core only, from jsDelivr with an integrity hash (`src/partials/gsap.html`
   never hidden first, so nothing flashes.
 - `[data-wipe]` opens a photo from the left in `--t-reveal`, once, when it comes into view or is dragged into the reel.
   Photos on screen at load are left alone. Used on the years reel.
-- The camp, the free seat, the lake and the climb above.
+- The camp, the free seat, the lake and the climb above. Scenes loop, with a rest between rounds so the words next to them
+  can be read. Reveals (`data-rise`, `data-wipe`) never loop: text and photos that have arrived stay put.
 - Things to press answer back: a class jumps when picked, an emote on the wall throws a few copies of itself, and Bing
   and Beti in the empty photo frame hop once when it comes into view and again when tapped.
 - Going between pages: the header stays put and the page under it fades over, the new one rising 12px (CSS view
@@ -222,6 +225,9 @@ GSAP 3 core only, from jsDelivr with an integrity hash (`src/partials/gsap.html`
 - `BYSite.ambient(scene)` adds the pause button to a scene that keeps moving. One press stops every scene on the page and
   is remembered for the visit. A scene off screen or in a background tab stops by itself.
 - Controls use CSS transitions at `--t-control`. The sheet uses `--t-sheet`.
+- A browser that asks for reduced motion gets a still page, and each scene carries a **Play animations** button. Pressing it
+  is kept in the browser until they pause. Many people turn animations off in Windows for speed, and browsers report that the
+  same way as a need for less motion, so the site never guesses: still first, motion if they ask.
 - `window.BYSite.motionOK` is the one place that answers "may this page animate".
 
 ## Seasonal theming

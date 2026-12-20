@@ -1,7 +1,8 @@
 // The climb: raid progress as a walk up the mountain. The boss list under the picture is the source. One torch per boss stands on
-// the trail, lit when the boss is down, and Bing and Beti walk from camp to where the raid is now. It plays once, when the picture
-// comes into view, then the lit torches keep flickering until you pause them or scroll away. With reduced motion everything is
-// simply in place. The stops come from tools/climb-scene.mjs (climb-points.json), in the drawing's own units.
+// the trail, lit when the boss is down, and Bing and Beti walk from camp to where the raid is now. The first time, when the picture
+// comes into view, the torches light and the number counts up as they pass. After a rest they set out from camp again, and from then
+// on the torches stay lit and the number stays put, so the picture never says less than the list. It all stops when you pause the
+// scenes or scroll away. With reduced motion everything is simply in place. The stops come from tools/climb-scene.mjs (climb-points.json), in the drawing's own units.
 (function () {
   var box = document.querySelector('[data-climb]'), rows = Array.prototype.slice.call(document.querySelectorAll('#bosses li'));
   if (!box || !rows.length) return;
@@ -18,7 +19,8 @@
     down = rows.map(function (r) { return r.getAttribute('data-state') === 'Down'; }); last = down.lastIndexOf(true); total = down.filter(Boolean).length;
   }
   read();
-  var small = window.matchMedia('(max-width: 700px)'), played = false, now = null;
+  var small = window.matchMedia('(max-width: 700px)'), played = false, now = null, root = document.documentElement;
+  var REST = 6;   // seconds they stand where the raid is before they set out again
 
   function el(name, attrs, parent) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
   // Parts are moved by their transform attribute, about their own foot, so nothing depends on how a browser measures a nested group.
@@ -50,7 +52,7 @@
   }
 
   function build() {
-    if (now) { if (now.tl) now.tl.kill(); now.svg.remove(); }
+    if (now) { if (now.tl) now.tl.kill(); if (now.rest) now.rest.kill(); now.svg.remove(); }
     var S = small.matches ? SCENES.tall : SCENES.wide, n = rows.length;
     var svg = el('svg', { viewBox: '0 0 ' + S.w + ' ' + S.h, 'class': 'climb-live', 'aria-hidden': 'true', focusable: 'false' }, box);
     var glow = el('radialGradient', { id: 'torch-glow' }, el('defs', {}, svg));
@@ -120,7 +122,7 @@
       }
       return best;
     }
-    var extra = apart(goal), ease = Math.max(360, extra * 2.2);
+    var time = Math.min(4.2, 1.2 + 0.5 * (last + 1)), extra = apart(goal), ease = Math.max(360, extra * 2.2);
     function walk(v, moving) {
       var step = v / 46, k = moving ? 1 : 0;
       // She falls back to that distance over the last stretch, slowly enough that she never walks backwards.
@@ -135,21 +137,25 @@
       steps.forEach(function (s) { s.el.setAttribute('visibility', s.l < v - 40 ? 'visible' : 'hidden'); });
     }
     function hop(w) { tween(w.body, lift, [0, [34, 0.16, 'power2.out'], [0, 0.26, 'bounce.out']]); }
-    function settle() {
-      walk(goal, false);
+    // Every torch that should be lit is, and the number is the real one.
+    var told = true;
+    function tell() {
+      told = true;
       torches.forEach(function (t, i) { if (down[i]) t.show.forEach(function (e) { e.setAttribute('visibility', 'visible'); }); });
       if (counter) counter.textContent = total;
     }
+    function settle() { walk(goal, false); tell(); }
     function play() {
       var o = { v: 0 }, n = 0, done = {};
+      told = false;
       torches.forEach(function (t, i) { if (down[i]) t.show.forEach(function (e) { e.setAttribute('visibility', 'hidden'); }); });
       if (counter) counter.textContent = 0;
       walk(0, false);
-      var tl = gsap.timeline({ onComplete: settle });
-      tl.to(o, { v: goal, duration: Math.min(4.2, 1.2 + 0.5 * (last + 1)), ease: 'sine.inOut', onUpdate: function () {
+      var tl = gsap.timeline({ onComplete: function () { settle(); queue(); } });
+      tl.to(o, { v: goal, duration: time, ease: 'sine.inOut', onUpdate: function () {
         walk(o.v, true);
         torches.forEach(function (t, i) {
-          if (!down[i] || done[i] || o.v < t.at) return;
+          if (told || !down[i] || done[i] || o.v < t.at) return;
           done[i] = true; n++;
           t.show.forEach(function (e) { e.setAttribute('visibility', 'visible'); });
           tween(t.show[1], size, [0.1, [1, 0.5, 'back.out(3)']]);
@@ -159,7 +165,25 @@
       } }, 0.2);
       tl.call(hop, [bing], '>').call(hop, [beti], '>0.12');
       now.tl = tl;
+      sync();
     }
+    // The walk again: they fade out where they stand, set out from camp, and each lit torch jumps as they pass it.
+    function again() {
+      var o = { v: 0 }, done = {}, who = [bing.g, beti.g, prints];
+      var tl = gsap.timeline({ onComplete: function () { settle(); queue(); } });
+      tl.to(who, { opacity: 0, duration: 0.3 }).call(function () { walk(0, false); }).to(who, { opacity: 1, duration: 0.3 });
+      tl.to(o, { v: goal, duration: time, ease: 'sine.inOut', onUpdate: function () {
+        walk(o.v, true);
+        torches.forEach(function (t, i) {
+          if (!down[i] || done[i] || o.v < t.at) return;
+          done[i] = true; tween(t.show[1], size, [1, [1.35, 0.14, 'power2.out'], [1, 0.4]]);
+        });
+      } });
+      tl.call(hop, [bing], '>').call(hop, [beti], '>0.12');
+      now.tl = tl;
+      sync();
+    }
+    function queue() { if (goal > 0) { now.rest = gsap.delayedCall(REST, again); sync(); } }
     [[bing, 'bingsmile'], [beti, 'beti']].forEach(function (w) {
       w[0].g.addEventListener('click', function () {
         if (!moves || !site.pop) return;
@@ -167,8 +191,17 @@
         if (!now.tl || !now.tl.isActive()) hop(w[0]);
       });
     });
-    now = { svg: svg, play: play, settle: settle, torches: torches, tl: null };
+    now = { svg: svg, play: play, settle: settle, tell: tell, queue: queue, torches: torches, tl: null, rest: null };
     settle();
+    if (played) queue();
+  }
+
+  // Paused, or off screen: they stop where they are. A pause in the middle of the first walk still shows the real number.
+  function paused() { return root.classList.contains('still'); }
+  function sync() {
+    var r = paused() || box.classList.contains('away');
+    if (paused()) now.tell();
+    [now.tl, now.rest].forEach(function (t) { if (t) t.paused(r); });
   }
 
   // Pointing at a boss in the list nudges its torch.
@@ -186,10 +219,12 @@
   document.addEventListener('by:bosses', function () { read(); build(); point(); });
   if (!moves || !('IntersectionObserver' in window)) return;
   if (site.ambient) site.ambient(box);
+  [root, box].forEach(function (e) { new MutationObserver(sync).observe(e, { attributes: true, attributeFilter: ['class'] }); });
   // It plays the first time most of the picture is on screen. A reader who lands past it finds it already done.
   var io = new IntersectionObserver(function (es) {
     if (!es[0].isIntersecting || document.hidden || played) return;
     played = true; io.disconnect();
+    if (paused()) { now.queue(); return; }
     try { now.play(); } catch (e) { now.settle(); }
   }, { threshold: 0.45 });
   io.observe(box);

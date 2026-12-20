@@ -7,7 +7,13 @@
   root.classList.add('js');
   var live = document.getElementById('live');
   var gsap = window.gsap;
-  var motionOK = !!gsap && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  // A browser that asks for reduced motion gets a still page, with a button on each scene to play them anyway. That choice is kept
+  // until they pause. Plenty of people turned animations off in Windows for speed, and browsers pass that on as reduced motion.
+  var calm = !window.matchMedia('(prefers-reduced-motion: no-preference)').matches, chose = false;
+  function choose(on) { try { if (on) localStorage.setItem('by-motion', 'on'); else localStorage.removeItem('by-motion'); return true; } catch (e) { return false; } }
+  try { chose = localStorage.getItem('by-motion') === 'on'; } catch (e) {}
+  var motionOK = !!gsap && (!calm || chose);
+  if (calm && motionOK) root.classList.add('motion-on');
 
   // ---- parts marked data-rise come up once, the first time they are seen. Parts already on screen are left alone.
   function rise() {
@@ -82,13 +88,21 @@
     b.type = 'button'; b.className = 'motion'; label(b);
     b.addEventListener('click', function () {
       root.classList.toggle('still');
-      try { sessionStorage.setItem('by-still', still() ? '1' : ''); } catch (e) {}
+      try { sessionStorage.setItem('by-still', still() && !calm ? '1' : ''); } catch (e) {}
+      if (calm) choose(!still());
       document.querySelectorAll('.motion').forEach(label);
     });
     scene.appendChild(b);
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { scene.classList.toggle('away', !es[0].isIntersecting); }).observe(scene);
   }
   try { if (sessionStorage.getItem('by-still')) root.classList.add('still'); } catch (e) {}
+  if (gsap && calm && !chose) document.querySelectorAll('[data-camp], [data-climb], [data-lake]').forEach(function (scene) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'motion ask'; b.innerHTML = PLAY + 'Play animations';
+    // The scenes set themselves up as the page loads, so it loads again, at the same place.
+    b.addEventListener('click', function () { try { sessionStorage.removeItem('by-still'); } catch (e) {} if (choose(true)) location.reload(); });
+    scene.appendChild(b);
+  });
   window.BYSite = { count: count, motionOK: motionOK, pop: pop, ambient: ambient, still: still };
 
   // ---- what do you play: the nine classes become buttons and the list shows the one you picked

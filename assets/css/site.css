@@ -102,6 +102,13 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--su
 .flick { transform-box: fill-box; transform-origin: 50% 100%; animation: flick 1.1s steps(4) infinite; }
 .flick:nth-of-type(2n) { animation-duration: .9s; } .flick:nth-of-type(3n) { animation-duration: .74s; }
 .still .flick, .away .flick { animation-play-state: paused; }
+/* The browser asked for reduced motion: the button says what it does, and the fires burn only for someone who pressed it. */
+.motion.ask { width: auto; display: flex; align-items: center; gap: var(--s2); padding-inline: var(--s3) var(--s4); font: inherit; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .motion-on .flick { animation: flick 1.1s steps(4) infinite !important; }
+  .motion-on .flick:nth-of-type(2n) { animation-duration: .9s !important; } .motion-on .flick:nth-of-type(3n) { animation-duration: .74s !important; }
+  .motion-on.still .flick, .motion-on .away .flick { animation-play-state: paused !important; }
+}
 .pop { position: fixed; z-index: 60; width: 72px; height: 72px; object-fit: contain; pointer-events: none; }
 @media (min-width: 701px) {
   .camp { aspect-ratio: auto; height: min(56.25vw, 1100px); }
