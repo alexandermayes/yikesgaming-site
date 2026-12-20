@@ -125,7 +125,7 @@
       </div>
       <div class="stack" data-rise>
         <div id="spots"><!--@if guild.openings-->
-          <h3>What we need this week</h3>
+          <h3>What we need</h3>
           <ul class="rows spots"><!--@each guild.openings-->
             <li><b>{{item.count}}</b><span>{{item.spec}}</span></li><!--@end-->
           </ul>
@@ -269,8 +269,8 @@
 
 <!--@include footer-->
 <script>
-// Live numbers from Big Yikes HQ: Discord counts, the Valheim server, raid progress (raids.js), and this week's open raid
-// spots when HQ sends them. The page is complete without them, so a failed request changes nothing.
+// Live numbers from Big Yikes HQ: Discord counts, the Valheim server, raid progress (raids.js), and the specs we're
+// recruiting when HQ sends them. The page is complete without them, so a failed request changes nothing.
 document.addEventListener('DOMContentLoaded', function () {
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ago = function (t) { var h = Math.round((Date.now() / 1000 - t) / 3600); return h < 1 ? 'in the last hour' : h < 24 ? h + (h === 1 ? ' hour ago' : ' hours ago') : Math.round(h / 24) + (h < 36 ? ' day ago' : ' days ago'); };
@@ -289,10 +289,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var needs = d.wow && d.wow.needs;
     if (needs && Array.isArray(needs.top)) {
       var rows = needs.top.filter(function (t) { return t && t.count > 0 && t.spec; });
-      if (rows.length) document.getElementById('spots').innerHTML = '<h3>What we need this week</h3><ul class="rows spots">'
+      var hint = (needs.also && needs.also.length ? 'Also wanted: ' + esc(needs.also.join(', ')) + '. ' : '')
+        + (needs.at ? 'Checked ' + ago(needs.at) + '.' : '');
+      if (rows.length) document.getElementById('spots').innerHTML = '<h3>What we need</h3><ul class="rows spots">'
         + rows.map(function (t) { return '<li><b>' + esc(t.count) + '</b><span>' + esc(t.spec) + '</span></li>'; }).join('') + '</ul>'
-        + '<p class="hint">' + (needs.also && needs.also.length ? 'Also wanted: ' + esc(needs.also.join(', ')) + '. ' : '')
-        + 'From this week\'s signups' + (needs.at ? ', checked ' + ago(needs.at) : '') + '.</p>';
+        + (hint ? '<p class="hint">' + hint.trim() + '</p>' : '');
     }
   }).catch(function () {});
 });
