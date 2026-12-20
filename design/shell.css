@@ -3,13 +3,17 @@
    Wide screens: a menu down the left side, which folds to icons. Under 900px: one 56px row whose button opens the menu. */
 
 /* ---- page area */
-.app { --pad: var(--s6); --pad-top: var(--s6); min-height: 100vh; min-height: 100dvh; }
+/* Pages use the whole window: each page flows into more columns as it gets wider, and long text keeps its own measure. Steps to
+   design for: 640 (a big phone), 900 (the menu comes in), 1200 (a side column), 1600 (more columns), 2100 (a third column). */
+.app { --pad: var(--s6); --pad-top: var(--s6); --page-max: 3200px; min-height: 100vh; min-height: 100dvh; }
 .content { min-width: 0; }
 .view { min-width: 0; padding: var(--pad-top) var(--pad) var(--s9); }
 .view:focus { outline: none; }
-.view > * { max-width: 1280px; }
+.view > * { max-width: var(--page-max); }
 @media (min-width: 900px) { .app { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); align-items: start; } }
 @media (max-width: 899.98px) { .app { --pad: var(--s4); --pad-top: var(--s4); } }
+@media (min-width: 1600px) { .app { --pad: var(--s7); } }
+@media (min-width: 2100px) { .app { --pad: var(--s8); } }
 
 /* ---- the menu */
 .rail { position: sticky; top: 0; z-index: 20; display: flex; flex-direction: column; gap: var(--s5); height: 100vh; height: 100dvh; padding: var(--s5) var(--s4); border-right: 1px solid var(--line); background: var(--ground); overflow-y: auto; scrollbar-width: thin; }

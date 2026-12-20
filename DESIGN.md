@@ -124,6 +124,10 @@ The same thing is said the same way in every project.
 
 - **900px** is the one line between "phone or small tablet" and "wide". Below it HQ and the raid tool fold the menu into
   a bar with a sheet, and tables stack. The website's header folds a little sooner, at 860px.
+- **HQ and the raid tool use the whole window.** A page has no width cap: it takes another column as it gets wider, at
+  **1200px** (a side column), **1600px** (more columns, more air) and **2100px** (a third column). A row never just
+  stretches across a wide screen, and long text keeps its own measure (about 70 characters). Look at 390, 768, 1280,
+  1920 and 2560.
 - **640px** and below, a dialog becomes a sheet and its buttons stack full width.
 - Everything works at **320px** wide. Nothing is hidden on a phone that a raider needs mid-raid.
 - **Pictures** ship in the sizes the page shows them. `python tools/photos.py` writes the AVIF and WebP copies beside
@@ -297,7 +301,8 @@ One source and one folder, so every WoW page shows the same art.
   on every page (interrupt is `ability_kick`, magic dispel is `spell_holy_dispelmagic`).
 - **Look**: square, hard corners, a 1px outline, shown at 16 to 56px. Round only inside a map token. Icons sit
   beside words and never replace them, so they carry `alt=""`.
-- **Credit**: the art is Blizzard's. Any page that uses it says so and links Wowhead.
+- **Credit**: the art is Blizzard's, and the website's footer says so. HQ and raid pages carry no credits, sources or
+  "where this comes from" lines (the guild owner, 2026-12-19). Who made what is written down in the repo instead.
 
 
 ## In the game
