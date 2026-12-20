@@ -62,7 +62,7 @@
       <li><b>Beti is a bit under three heads tall</b> and comes up to Bing's hairline when they stand side by side.</li>
       <li><b>Short legs, long arms.</b> With an arm down, the hand reaches past the hip. Never stretch the legs to make a pose work: move the hips.</li>
       <li><b>Beti is wide, Bing is tall.</b> Her shoulders are much wider than her head. Bing's are about as wide as his.</li>
-      <li><b>Elbows bend, arms don't stretch.</b> The shoulder turns first and the forearm follows. The shoulder stays covered in fur.</li>
+      <li><b>An arm is one bent shape.</b> There's never a joint to see. The upper arm goes first, then the forearm, then the hand, and the fingers drag behind.</li>
       <li><b>The outline is the same thickness on both</b>, about 13 units of the 1,080 unit drawing. A head shown bigger gets a thicker line with it.</li>
     </ul>
   </section>
@@ -88,20 +88,27 @@
 
   <section class="sheet" id="talking" aria-labelledby="h-ta">
     <h2 id="h-ta">Talking</h2>
-    <p>Sounds that look alike share a mouth, so six shapes cover a sentence. Vowels open wide and the head marks every other one.</p>
+    <p>Sounds that look alike share a mouth, so six shapes cover a sentence. One shape flows into the next. Vowels open wide, and the head and brows mark every other one.</p>
     <ul class="cells six" data-talk="bing"></ul>
     <ul class="cells six" data-talk="beti" style="margin-top: var(--s2)"></ul>
   </section>
 
   <section class="sheet" id="hands" aria-labelledby="h-ha">
     <h2 id="h-ha">Hands and holding things</h2>
-    <p>Whatever they hold sits across the palm with the fingers over it. Bing grips with a closed fist. Beti hooks it with her claws and thumb. A mug stays level when the arm moves.</p>
+    <p>Whatever they hold sits across the palm with the fingers over it. The wrist stays straight and the elbow stays low. A mug stays level when the arm moves.</p>
     <ul class="cells" data-hold></ul>
   </section>
 
+  <section class="sheet" id="poses" aria-labelledby="h-po">
+    <h2 id="h-po">Poses</h2>
+    <p>Each one has to read as a black shape before the face helps. The two arms are never exactly the same, and the spine curves into a lean.</p>
+    <ul class="cells" data-poses="bing"></ul>
+    <ul class="cells" data-poses="beti" style="margin-top: var(--s2)"></ul>
+  </section>
+
   <section class="sheet" id="moves" aria-labelledby="h-mo">
-    <h2 id="h-mo">Poses and moves</h2>
-    <p>Every move winds up first, goes a little too far, then settles. Fur, the pack and whatever they're holding arrive late. Bing moves in small quick steps. Beti uses her whole body.</p>
+    <h2 id="h-mo">Moves</h2>
+    <p>Every move winds up first, goes a little too far, then settles. Nothing on a body starts or stops at the same time. Fur, the pack and whatever they're holding arrive late. Bing moves in small quick steps. Beti uses her whole body.</p>
     <ul class="cells" data-moves></ul>
   </section>
 
@@ -127,7 +134,7 @@
 {
   const M = window.BYMascots, $ = s => document.querySelector(s), names = { bing: 'Bing', beti: 'Beti' };
   const FACE_BOX = { bing: [80, 95, 400, 400], beti: [505, 175, 370, 370] }, BUST = { bing: [60, 90, 470, 520], beti: [390, 170, 620, 686] };
-  const LABEL = { sideeye: 'side-eye', warcry: 'war cry', caught: 'caught out', wow: 'amazed', soft: 'fond', blow: 'blowing', relieved: 'phew', wince: 'ouch' };
+  const LABEL = { me: 'who, me?', palm: 'can’t look', fret: 'fretting', thumbs: 'thumbs up', hello: 'wave', pointLaugh: 'point and laugh', pump: 'charge', hips: 'hands on hips', sideeye: 'side-eye', warcry: 'war cry', caught: 'caught out', wow: 'amazed', soft: 'fond', blow: 'blowing', relieved: 'phew', wince: 'ouch' };
   // A figure in a box. It rests while it is off screen. ready() runs once it is in the page.
   const seen = new IntersectionObserver(es => es.forEach(e => { if (e.target.mascot) e.target.mascot.resting = !e.isIntersecting; }), { rootMargin: '80px' });
   async function put(into, who, pose, box, ready) {
@@ -142,39 +149,47 @@
   const again = (m, go, every) => { const run = () => { if (!m.resting) go(); setTimeout(run, every); }; setTimeout(run, 400 + Math.random() * 1200); };
 
   for (const list of document.querySelectorAll('[data-faces]')) { const who = list.dataset.faces;
-    for (const f in M.faces[who]) put(cell(list, LABEL[f] || f), who, 'sit', FACE_BOX[who], m => { if (who === 'beti') m.arms(1, 0.01); m.express(f, true); }); }
+    for (const f in M.faces[who]) put(cell(list, LABEL[f] || f), who, 'sit', FACE_BOX[who], m => { m.express(f, true); }); }
 
   const TURNS = [['Left', -1.7, 0, 0], ['Half left', -0.8, 0, 0], ['Front', 0, 0, 0], ['Half right', 0.8, 0, 0], ['Up', 0.2, -1.9, 3], ['Down', -0.2, 1.8, -3]];
   for (const list of document.querySelectorAll('[data-angles]')) { const who = list.dataset.angles;
-    for (const [t, hx, hy, tilt] of TURNS) put(cell(list, t), who, 'sit', FACE_BOX[who], m => { if (who === 'beti') m.arms(1, 0.01); m.face(who === 'bing' ? 'happy' : 'soft', true); m.look(Math.max(-1, Math.min(1, hx)), Math.max(-1, Math.min(1, hy / 1.6))); m.line().to(m.p, { hx, hy, tilt, duration: 0.2 }); }); }
+    for (const [t, hx, hy, tilt] of TURNS) put(cell(list, t), who, 'sit', FACE_BOX[who], m => { m.face(who === 'bing' ? 'happy' : 'soft', true); m.look(Math.max(-1, Math.min(1, hx)), Math.max(-1, Math.min(1, hy / 1.6))); m.line().to(m.p, { hx, hy, tilt, duration: 0.2 }); }); }
 
   const SAY = [['a', 'A, I', 'cat'], ['e', 'E, Y', 'see'], ['o', 'O', 'go'], ['u', 'U, W, Q', 'you'], ['m', 'M, B, P', 'boom'], ['f', 'F, V, S, D, K', 'five']];
   for (const list of document.querySelectorAll('[data-talk]')) { const who = list.dataset.talk;
-    for (const [s, t, word] of SAY) put(cell(list, t, '“' + word + '”'), who, 'sit', FACE_BOX[who], m => { if (who === 'beti') m.arms(1, 0.01); m.face(who === 'bing' ? 'uneasy' : 'soft', true); setTimeout(() => m.say(M.sounds[who][s]), 500); }); }
+    for (const [s, t, word] of SAY) put(cell(list, t, '“' + word + '”'), who, 'sit', FACE_BOX[who], m => { m.face(who === 'bing' ? 'uneasy' : 'soft', true); setTimeout(() => m.say(M.sounds[who][s]), 500); }); }
 
-  const HOLD = [['bing', 'sit', 'stick', { armL: 4 }, 'happy', 'Marshmallow stick'], ['bing', 'sit', 'mug', { armL: 14 }, 'uneasy', 'Mug'], ['bing', 'free', 'sword', { armL: 44 }, 'proud', 'Sword'], ['bing', 'free', 'torch', { armL: 48 }, 'sideeye', 'Torch'],
-    ['beti', 'wave', 'sign', { dropL: 1 }, 'grin', 'Sign'], ['beti', 'sit', 'mug', { dropL: 1, dropR: .1 }, 'soft', 'Mug'], ['beti', 'wave', 'sword', { dropL: .45, armR: 8 }, 'warcry', 'Sword'], ['beti', 'wave', 'torch', { dropL: 1 }, 'scheming', 'Torch']];
-  const WHOLE = { bing: [-290, 40, 900, 900], beti: [190, -50, 980, 980] };
-  for (const [who, pose, what, par, face, t] of HOLD) put(cell($('[data-hold]'), t, names[who]), who, pose, WHOLE[who], m => { m.hold(what); m.express(face, true); Object.assign(m.p, par); again(m, () => { const k = who === 'bing' ? 'armL' : 'armR', at = par[k] || 0; m.line().to(m.p, { [k]: at + 9, duration: 0.5, ease: 'sine.inOut' }).to(m.p, { [k]: at - 5, duration: 0.5, ease: 'sine.inOut' }).to(m.p, { [k]: at, duration: 0.4, ease: 'sine.inOut' }); }, 3600); });
+  const HOLD = [['bing', 'sit', 'stick', 'happy', 'Marshmallow stick'], ['bing', 'sit', 'mug', 'uneasy', 'Mug'], ['bing', 'free', 'sword', 'proud', 'Sword'], ['bing', 'free', 'torch', 'sideeye', 'Torch'],
+    ['beti', 'wave', 'sign', 'grin', 'Sign'], ['beti', 'sit', 'mug', 'soft', 'Mug'], ['beti', 'wave', 'sword', 'warcry', 'Sword'], ['beti', 'wave', 'torch', 'scheming', 'Torch']];
+  const WHOLE = { bing: [-250, 0, 1100, 940], beti: [20, -40, 1250, 980] };
+  for (const [who, pose, what, face, t] of HOLD) put(cell($('[data-hold]'), t, names[who]), who, pose, WHOLE[who], m => { m.hold(what); m.express(face, true); again(m, () => { const k = who === 'bing' ? 'armL' : 'armR'; m.line().to(m.p, { [k]: 12, duration: 0.45, ease: 'sine.inOut' }).to(m.p, { [k]: -6, duration: 0.45, ease: 'sine.inOut' }).to(m.p, { [k]: 0, duration: 0.4, ease: 'sine.inOut' }); }, 3600); });
 
-  const walk = m => { m.p.stride = 1; gsap.to(m.p, { step: 2000, duration: 900, ease: 'none' }); };
+  // The pose library: from at ease into the pose, and back, so the way in can be checked as well as the pose.
+  const STILL = location.search === '?still';   // mascot-sheets.mjs asks for this: hold each pose for the picture
+  const POSE = { fret: ['Fretting', 'worry'], knee: ['Hand on his knee', 'sad'], stop: ['Keep it away', 'shock'], me: ['Me?', 'shock'], palm: ['Can’t look', 'wince'], phew: ['Phew', 'relieved'], hips: ['Hands on hips', 'proud', 'grin'], yay: ['Yes!', 'laugh'], thumb: ['Thumbs up', 'happy', 'wink'], shrug: ['Who knows', 'uneasy', 'caught'], point: ['Pointing', 'annoyed', 'laugh'], hug: ['Belly laugh', 'laugh'],
+    claws: ['Claws', 'fierce', 'fierce'], high: ['Big claws', '', 'warcry'], wave: ['Wave', '', 'grin'], belly: ['Belly laugh', '', 'laugh'], fists: ['Come on!', '', 'grin'], pump: ['Charge', '', 'warcry'], plot: ['Plotting', '', 'scheming'], shout: ['Shouting across', '', 'wow'], reach: ['Reaching over', '', 'soft'], knees: ['Hands on knees', '', 'smirk'] };
+  for (const list of document.querySelectorAll('[data-poses]')) { const who = list.dataset.poses;
+    for (const n in M.poses[who]) { if (n === 'hang' || !POSE[n]) continue; const f = POSE[n][who === 'bing' ? 1 : 2]; put(cell(list, POSE[n][0]), who, who === 'bing' ? 'free' : 'wave', WHOLE[who], m => { if (STILL) { m.rest(n, true); m.face(f, true); return; } let on = false; again(m, () => { on = !on; if (on) { m.strike(n); m.face(f); } else { m.settle(); m.face(who === 'bing' ? 'worry' : 'soft'); } }, 2200); }); } }
+
+  const walk = m => { m.p.stride = 1.5; gsap.to(m.p, { step: 2000, duration: 900, ease: 'none' }); };
+  const then = (m, go, face, after, every) => again(m, () => { go(); setTimeout(() => { m.face(face); m.settle(); }, after); }, every);
   const MOVES = [
-    ['beti', 'sit', 'Claws up', 'The master pose', m => { m.calm = null; m.arms(0, .01); again(m, () => m.claws(), 3200); }],
-    ['beti', 'sit', 'Hands down', 'At ease', m => { m.express('soft', true); m.arms(1, .01); again(m, () => m.toes(), 4200); }],
-    ['beti', 'sit', 'Shrug', '', m => { m.express('soft', true); m.arms(1, .01); again(m, () => m.shrug(), 2800); }],
-    ['beti', 'wave', 'Cheer', '', m => again(m, () => m.cheer(), 3200)],
-    ['beti', 'wave', 'Wave', '', m => { m.express('grin', true); m.arms(1, .01, 0); again(m, () => m.hello(), 3200); }],
-    ['beti', 'wave', 'Dance', '', m => again(m, () => m.dance(), 3400)],
+    ['beti', 'wave', 'Wave', '', m => then(m, () => m.hello(), 'grin', 1900, 3600)],
+    ['beti', 'wave', 'Cheer', '', m => then(m, () => m.cheer(), 'soft', 2400, 4000)],
+    ['beti', 'wave', 'Got him', 'Pointing and laughing', m => then(m, () => m.pointLaugh(), 'smirk', 2000, 3800)],
+    ['beti', 'wave', 'Plotting', '', m => then(m, () => m.plot(), 'smirk', 2000, 3800)],
+    ['beti', 'wave', 'Dance', '', m => again(m, () => m.dance(), 3800)],
+    ['beti', 'wave', 'Charge', '', m => then(m, () => m.pump(), 'grin', 1300, 3200)],
+    ['beti', 'sit', 'Claws', '', m => then(m, () => m.claws(), 'grin', 1700, 3600)],
     ['beti', 'stand', 'March', 'With the flag', m => { m.express('grin', true); walk(m); }],
-    ['beti', 'wave', 'Laugh', '', m => { m.arms(1, .01); again(m, () => m.laugh(), 3400); }],
-    ['bing', 'sit', 'Recoil', 'Then settle', m => again(m, () => { m.face('shock', true); m.recoil(); setTimeout(() => { m.face('worry'); m.settle(); }, 1100); }, 3000)],
-    ['bing', 'sit', 'Blow it out', '', m => again(m, () => { m.blow(); setTimeout(() => { m.face('relieved'); m.settle(); }, 1700); }, 4200)],
-    ['bing', 'sit', 'Who, me?', '', m => { m.hold(null); m.p.armL = -55; again(m, () => { m.me(); setTimeout(() => m.face('worry'), 1500); }, 3200); }],
-    ['bing', 'free', 'Sigh', '', m => { m.p.armL = -95; again(m, () => m.sigh(), 3800); }],
+    ['bing', 'sit', 'Recoil', 'Then settle', m => then(m, () => { m.face('shock', true); m.recoil(); }, 'worry', 1200, 3200)],
+    ['bing', 'sit', 'Blow it out', '', m => then(m, () => m.blow(), 'relieved', 1700, 4200)],
+    ['bing', 'free', 'Who, me?', '', m => then(m, () => m.me(), 'worry', 1700, 3600)],
+    ['bing', 'free', 'Can’t look', '', m => then(m, () => m.palm(), 'uneasy', 1900, 3800)],
+    ['bing', 'free', 'Phew', '', m => then(m, () => m.phew(), 'happy', 1700, 3600)],
+    ['bing', 'free', 'Fretting', '', m => then(m, () => m.fret(), 'uneasy', 2300, 4200)],
     ['bing', 'stand', 'Hike', 'Pack, staff and lantern', m => { m.face('uneasy', true); walk(m); }],
-    ['bing', 'row', 'Row', '', m => { m.face('wince', true); m.p.row = 1; again(m, () => { m.face(M.pick(['wince', 'uneasy', 'worry'])); }, 2600); }],
-    ['bing', 'free', 'Hop', '', m => { m.p.armL = -70; m.face('happy', true); again(m, () => m.hop(60), 2600); }],
-    ['bing', 'free', 'Shiver', '', m => { m.p.armL = -95; again(m, () => { m.face('wince'); m.shiver(1); setTimeout(() => m.face('worry'), 1300); }, 3000); }],
+    ['bing', 'row', 'Row', '', m => { m.p.row = 1; again(m, () => { m.face(M.pick(['wince', 'uneasy', 'worry'])); }, 2600); }],
   ];
   for (const [who, pose, t, note, go] of MOVES) put(cell($('[data-moves]'), t, note || names[who]), who, pose, pose === 'stand' && who === 'bing' ? [-130, 40, 900, 900] : WHOLE[who], go);
 
@@ -182,18 +197,18 @@
   { const s = $('#lineup'), W = 1500, H = 840, K = .9, GROUND = 815, HEAD = { bing: [140, 497, 900], beti: [202, 457, 893] };
     const at = { bing: [190, 'free'], beti: [365, 'wave'] };
     for (const who in at) { const [ox, pose] = at[who], box = WHOLE[who], [top, chin, foot] = HEAD[who], oy = GROUND - foot * K;
-      M.make(who, pose, { box }).then(m => { m.curious = false; m.canvas.style.cssText = `left:${(ox + box[0] * K) / W * 100}%;top:${(oy + box[1] * K) / H * 100}%;width:${box[2] * K / W * 100}%`; s.append(m.canvas); M.fit(m); if (who === 'bing') m.p.armL = -95; else m.arms(1, .01); m.face(who === 'bing' ? 'worry' : 'soft', true); });
+      M.make(who, pose, { box }).then(m => { m.curious = false; m.canvas.style.cssText = `left:${(ox + box[0] * K) / W * 100}%;top:${(oy + box[1] * K) / H * 100}%;width:${box[2] * K / W * 100}%`; s.append(m.canvas); M.fit(m); m.face(who === 'bing' ? 'worry' : 'soft', true); });
       const h = (chin - top) * K, x = who === 'bing' ? 1 : 89; for (let i = 0; i <= Math.floor((foot - top) / (chin - top)); i++) s.insertAdjacentHTML('beforeend', `<div class="mark" style="left:${x}%;width:10%;top:${(oy + top * K + i * h) / H * 100}%">${i ? i + (i > 1 ? ' heads' : ' head') : 'Top of ' + names[who]}</div>`); }
     s.insertAdjacentHTML('afterbegin', `<div class="rule" style="top:${GROUND / H * 100}%"></div>`); }
 
   for (const who of ['bing', 'beti']) { const box = document.createElement('div'), stage = document.createElement('div'); stage.className = 'stage'; box.append(stage); $('#try-them').append(box);
-    const big = who === 'bing' ? [-170, 60, 830, 830] : [240, 60, 890, 890];
-    M.make(who, who === 'bing' ? 'sit' : 'wave', { box: big }).then(m => { stage.append(m.canvas); M.fit(m); if (who === 'bing') m.home(); else m.arms(1, .01, 1); window[who] = m;
+    const big = who === 'bing' ? [-300, 0, 1000, 880] : [20, 0, 1250, 940];
+    M.make(who, who === 'bing' ? 'sit' : 'wave', { box: big }).then(m => { stage.append(m.canvas); M.fit(m); m.home(); window[who] = m;
       const keys = (list, go, cls) => { const d = document.createElement('div'); d.className = 'keys'; for (const n of list) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small ' + cls; b.textContent = LABEL[n] || n; b.onclick = () => go(n); d.append(b); } box.append(d); };
       const form = document.createElement('form'); form.className = 'say'; form.innerHTML = `<input id="say-${who}" aria-label="What ${names[who]} says" value="${who === 'bing' ? 'Are we sure about this?' : 'Pull it! Pull the whole room!'}"><button class="btn small">Say it</button>`;
       form.onsubmit = e => { e.preventDefault(); m.talk(form.querySelector('input').value); }; box.append(form);
       keys(Object.keys(M.faces[who]), n => m.express(n), 'ghost');
-      keys((who === 'bing' ? ['nod', 'no', 'hop', 'shiver', 'recoil', 'settle', 'blow', 'sigh', 'me', 'ears', 'toes'] : ['nod', 'no', 'hop', 'laugh', 'claws', 'cheer', 'hello', 'shrug', 'pat', 'dance', 'nudge', 'settle']), n => m[n](), 'text');
+      keys((who === 'bing' ? ['nod', 'no', 'hop', 'shiver', 'recoil', 'blow', 'sigh', 'me', 'palm', 'phew', 'fret', 'yay', 'thumbs', 'shrug', 'laugh', 'toes', 'settle'] : ['nod', 'no', 'hop', 'laugh', 'claws', 'cheer', 'hello', 'shrug', 'pointLaugh', 'plot', 'pump', 'shout', 'hips', 'thumbs', 'pat', 'dance', 'nudge', 'settle']), n => m[n](), 'text');
       keys(['nothing', ...M.props[who]], n => m.hold(n === 'nothing' ? null : n), 'text');
     }); }
 

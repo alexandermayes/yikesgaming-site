@@ -2,7 +2,7 @@
 // Needs the site served on :4180 and Playwright from the raid tool. From a worktree, set BY_HOME. Then: node tools/cameo-stills.mjs [name,name]
 import path from 'node:path'; import fs from 'node:fs'; import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url';
 const home = process.env.BY_HOME || path.resolve(import.meta.dirname, '../..'), out = path.resolve(import.meta.dirname, '../assets/scenes');
-const SIZE = { photo: [960, 537], join: [960, 549], ready: [960, 555], lost: [560, 541] }, only = (process.argv[2] || Object.keys(SIZE).join(',')).split(',');
+const SIZE = { photo: [960, 575], join: [960, 575], ready: [960, 539], lost: [560, 542] }, only = (process.argv[2] || Object.keys(SIZE).join(',')).split(',');
 const { chromium } = createRequire(pathToFileURL(path.join(home, 'raid/package.json')))('playwright');
 const b = await chromium.launch({ args: process.platform === 'win32' ? ['--use-angle=d3d11', '--ignore-gpu-blocklist'] : [] });
 for (const n of only) {

@@ -211,7 +211,9 @@ just jumps as they pass. While the scenes are paused they stand where they are.
 
 ## Bing and Beti in motion
 
-`design/mascots.html` is their character sheet: proportions, sixteen faces each, head angles, mouth shapes, hands and props, and
+**Read `design/ANIMATION.md` first.** It's the method: how a move is built, how the arms, hands and faces work, and what to check.
+
+`design/mascots.html` is their character sheet: proportions, sixteen faces each, head angles, mouth shapes, hands and props, poses and
 moves. It draws the real puppets, so it can't show something a scene can't do. Open it before writing a new act, and after any change
 to the puppets. `node tools/mascot-sheets.mjs <outdir>` saves it as pictures.
 
@@ -222,7 +224,9 @@ sure of herself, uses her whole body and likes winding him up. They like each ot
 
 - Both are always drawn at one scale. Bing is just over two heads tall, Beti a bit under three, and her horns reach his hairline.
 - Heads, hands and fur come from the approved master. Anything drawn new uses its tones and about 13 units of ink. Never edit the master.
-- Elbows bend and arms don't stretch. To change a pose move the hips, never lengthen the legs.
+- An arm is one bent shape with no joint to see. It stretches a little when it's quick and is always the same length at rest.
+- The head is solid and the body bends along a spine. Never slant or squash the picture. To go down, bend the knees. To change a pose,
+  move the hips, never lengthen the legs.
 - What they hold sits across the palm with the fingers over it.
 - The head turns about a third of the way to each side. A side or back view needs a new drawing.
 
@@ -235,9 +239,10 @@ sure of herself, uses her whole body and likes winding him up. They like each ot
 5. Keep one of them quiet while the other is busy, and leave two or three seconds between acts.
 6. End with `calm()` (or a cameo's `rest`), so the next act starts from a known place.
 
-`BYMascots.make(who, pose, { scene })` gives a puppet. `face('smirk')` changes the face, `express('smirk')` takes the head and eyes with
-it, `look(x, y)` aims the eyes, `hold('mug')` puts something in the hand and `talk('some words')` moves the mouth to the words. The moves
-are in `DO` in `assets/js/mascots.js`. `puppet.js` only draws. The cut parts are in `assets/puppets/` (see its `README.md`).
+`BYMascots.make(who, pose, { scene })` gives a puppet. `strike('hips')` goes to a pose, `rest('hips')` makes it the one they come back to,
+and `settle()` goes back. `face('smirk')` changes the face, `express('smirk')` takes the head and eyes with
+it, `look(x, y)` aims the eyes, `hold('mug')` puts something in the hand and `talk('some words')` moves the mouth to the words. The poses
+are in `POSES` and the moves in `DO` in `assets/js/mascots.js`. `puppet.js` only draws. The cut parts are in `assets/puppets/` (see its `README.md`).
 
 ## Motion
 

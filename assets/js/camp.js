@@ -12,6 +12,7 @@
   var K = 0.86, SEATS = { bing: [1346, 380], beti: [1430, 400] };   // how big the pair are drawn, and where each one's drawing starts
   var MARSH = [1208, 735];                            // where the marshmallow burns at rest
   var MARSH_AT = [(MARSH[0] - SEATS.bing[0]) / K, (MARSH[1] - SEATS.bing[1]) / K];   // the same point in Bing's own units
+  var MARSH_UP = 251;                                 // and how far up the stick from his fist
   var SCENES = {
     camp: { back: 'camp-patch', front: 'camp-fore', beti: true, emotes: ['bingoof', 'bingyikes', 'bingsurprised', 'bingwink'] },
     seat: { back: 'spot-patch', front: null, beti: false, emotes: ['lfg', 'joinvc', 'bingwink', 'bingsmile'] }
@@ -33,10 +34,7 @@
 
     function image(name) {
       if (!name) return null;
-      var img = new Image();
-      img.alt = ''; img.decoding = 'async'; img.src = dir + name + '.webp' + v;
-      place(img, PATCH[0], PATCH[1], PATCH[2], PATCH[3]);
-      return (img.decode ? img.decode() : new Promise(function (ok, no) { img.onload = ok; img.onerror = no; })).then(function () { return img; });
+      return cast.picture(dir + name + '.webp' + v).then(function (img) { place(img, PATCH[0], PATCH[1], PATCH[2], PATCH[3]); return img; });
     }
     function sit(who) {
       return cast.make(who, 'sit', { scene: camp }).then(function (m) {
@@ -72,7 +70,7 @@
       near.disconnect();
       timer = setTimeout(function () { late = true; }, WAIT);
       Promise.all([image(cfg.back), image(cfg.front), sit('bing'), cfg.beti ? sit('beti') : null,
-        fetch(dir + 'camp-flames.svg' + v).then(function (r) { if (!r.ok) throw new Error('flames'); return r.text(); })
+        cast.twice(function () { return fetch(dir + 'camp-flames.svg' + v).then(function (r) { if (!r.ok) throw new Error('flames'); return r.text(); }); })
       ]).then(function (got) {
         clearTimeout(timer);
         if (late) throw new Error('late');
@@ -99,12 +97,14 @@
 
       // The flame stays on the marshmallow wherever the stick goes, and trails behind when it is quick.
       bing.after = function (dt) {
-        var q = bing.point('stick', MARSH_AT[0], MARSH_AT[1]), x = SEATS.bing[0] + K * q[0], y = SEATS.bing[1] + K * q[1];
+        var q = bing.prop(0, -MARSH_UP), x = SEATS.bing[0] + K * q[0], y = SEATS.bing[1] + K * q[1];
         if (flame.was && dt) flame.lean += ((flame.was[0] - x) / dt * 0.09 - flame.lean) * Math.min(1, dt * 9);
         flame.was = [x, y];
         m.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') skewX(' + Math.max(-38, Math.min(38, -flame.lean + (flame.blow || 0))).toFixed(1) + ') scale(' + Math.max(0.001, flame.s).toFixed(3) + ') translate(' + -MARSH[0] + ' ' + -MARSH[1] + ')');
       };
       bing.after(0);
+      // Beti starts in the pose the picture shows, so nothing jumps when the live pair takes over. Then she sits back down.
+      if (beti) { beti.rest('claws', true); beti.face('fierce', true); beti.tick(0.016); beti.line().call(function () { beti.rest('knees'); beti.face('grin'); }, null, 1.3); }
 
       var embers = p.embers, next = 0;
       function ember(hot) {
@@ -134,8 +134,8 @@
           .call(function () { flare(2, 0.16); sparks(6); bing.face('shock', true); bing.recoil(); if (beti) { beti.look(-1, 0); beti.face('wow', true); } }, null, 0.45)
           .call(function () { flare(1, 0.6, 'power2.out'); }, null, 1.5)
           .call(function () { bing.face('uneasy'); bing.settle(); }, null, 1.8);
-        if (beti) tl.call(function () { beti.laugh(6); }, null, 1.9).call(function () { bing.look(1, -0.1); bing.face('deadpan'); }, null, 2.9).call(function () { beti.shrug(); }, null, 3.5);
-        tl.call(function () { bing.calm(); if (beti) beti.calm(); }, null, beti ? 4.9 : 3.6);
+        if (beti) tl.call(function () { beti.pointLaugh(); }, null, 1.9).call(function () { bing.look(1, -0.1); bing.face('deadpan'); }, null, 2.9).call(function () { bing.palm(); beti.settle(); }, null, 3.6);
+        tl.call(function () { bing.calm(); if (beti) beti.calm(); }, null, beti ? 5.2 : 3.6);
       }
       function blowsItOut(tl) {   // he blows it out, is pleased with himself, and it lights again
         tl.call(function () { bing.look(-1, 0.1); bing.face('uneasy'); }, null, 0)
@@ -146,7 +146,7 @@
         if (beti) tl.call(function () { beti.peek(); }, null, 2.6);
         tl.call(function () { flare(1.6, 0.22, 'back.out(3)'); sparks(4); bing.look(-1, 0.2); bing.face('shock', true); bing.recoil(); }, null, 4.2)
           .call(function () { flare(1, 0.5, 'power2.out'); if (beti) beti.laugh(5); }, null, 4.8)
-          .call(function () { bing.settle(); bing.look(0, 0); bing.face('deadpan'); }, null, 5.5)
+          .call(function () { bing.look(0, 0); bing.palm(); }, null, 5.5)
           .call(function () { bing.calm(); if (beti) beti.calm(); }, null, 7.4);
       }
       function nudge(tl) {   // she bumps him and looks at the sky
@@ -164,15 +164,15 @@
           .call(function () { bing.look(1, 0); bing.face('shock', true); bing.recoil(); bing.line().to(bing.p, { lean: -8, duration: 0.18, ease: 'power3.out' }); bing.shiver(0.9); }, null, 0.3)
           .call(function () { beti.settle(); beti.laugh(6); }, null, 1.7)
           .call(function () { bing.settle(); bing.look(0, 0); bing.face('uneasy'); }, null, 2)
-          .call(function () { bing.sigh(); }, null, 2.8)
-          .call(function () { bing.calm(); beti.calm(); }, null, 5);
+          .call(function () { bing.phew(); }, null, 2.8)
+          .call(function () { bing.calm(); beti.calm(); }, null, 4.6);
       }
       function cheersUp(tl) {   // he sighs; she looks over and gets a smile out of him
         tl.call(function () { bing.look(-0.6, 0.6); bing.sigh(); }, null, 0)
           .call(function () { beti.look(-1, 0.1); beti.pat(); }, null, 1.1)
           .call(function () { bing.look(1, 0); }, null, 2)
           .call(function () { beti.look(0, 0); beti.dance(); }, null, 3.3)
-          .call(function () { bing.face('happy'); bing.nod(3); bing.toes(); }, null, 4)
+          .call(function () { bing.face('happy'); bing.thumbs(); bing.toes(); }, null, 4)
           .call(function () { bing.calm(); beti.calm(); }, null, 5.8);
       }
       function hello(tl) {   // she waves at you; he notices
@@ -190,7 +190,7 @@
           .call(function () { bing.calm(); }, null, 6);
       }
       function roasting(tl) {   // minding the marshmallow
-        tl.call(function () { bing.look(-1, 0.1); bing.face('uneasy'); bing.turnStick(); }, null, 0).call(function () { bing.toes(); }, null, 1.5).call(function () { bing.calm(); }, null, 2.8);
+        tl.call(function () { bing.look(-1, 0.1); bing.fret(); bing.turnStick(); }, null, 0).call(function () { bing.toes(); }, null, 2.2).call(function () { bing.calm(); }, null, 3.4);
       }
       var prog = cast.show(camp, beti ? [flares, blowsItOut, nudge, scares, cheersUp, hello] : [lonely, roasting, flares, blowsItOut], { first: beti ? flares : lonely, start: 0.8, rest: 2.6 });
 

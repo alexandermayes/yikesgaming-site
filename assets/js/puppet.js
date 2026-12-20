@@ -11,9 +11,10 @@
   function shader(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
   function setup() {
     prog = gl.createProgram();
-    gl.attachShader(prog, shader(gl.VERTEX_SHADER, 'attribute vec2 p,t;uniform vec4 box;varying vec2 uv;varying float side;void main(){uv=t;vec2 q=(p-box.xy)/box.zw;side=q.x;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0.,1.);}'));
-    // glow: how much the fire lights the side it is on. Colours in the sheet already carry their alpha.
-    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D s;uniform float cut,glow;varying vec2 uv;varying float side;void main(){vec4 c=texture2D(s,uv);if(cut>.5&&c.a<.5)discard;c.rgb+=c.rgb*vec3(.42,.16,-.1)*glow*(1.-smoothstep(0.,.8,side));gl_FragColor=c;}'));
+    gl.attachShader(prog, shader(gl.VERTEX_SHADER, 'attribute vec3 p;attribute vec2 t;uniform vec4 box;varying vec2 uv;varying float side,show;void main(){uv=t;show=p.z;vec2 q=(p.xy-box.xy)/box.zw;side=q.x;gl_Position=vec4(q.x*2.-1.,1.-q.y*2.,0.,1.);}'));
+    // glow: how much the fire lights the side it is on. show: a layer can be there at one end and gone at the other, with a ragged edge
+    // like fur between, which is how the light on an arm changes sides. Colours in the sheet already carry their alpha.
+    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, 'precision mediump float;uniform sampler2D s;uniform float cut,glow;varying vec2 uv;varying float side,show;void main(){vec4 c=texture2D(s,uv);if(show<.999)c*=clamp((show-.5+(abs(fract(uv.y*48.)-.5)-.25)*.5)*14.+.5,0.,1.);if(cut>.5&&c.a<.5)discard;c.rgb+=c.rgb*vec3(.42,.16,-.1)*glow*(1.-smoothstep(0.,.8,side));gl_FragColor=c;}'));
     gl.bindAttribLocation(prog, 0, 'p'); gl.bindAttribLocation(prog, 1, 't'); gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('puppet shader');
     gl.useProgram(prog); ['box', 'cut', 'glow'].forEach(function (n) { loc[n] = gl.getUniformLocation(prog, n); });
@@ -37,47 +38,68 @@
     stage.addEventListener('webglcontextrestored', function () { dead = false; setup(); Object.keys(sheets).forEach(function (k) { if (sheets[k].img) sheets[k].tex = texture(sheets[k].img); }); all.forEach(function (f) { f.upload(); }); });
     return true;
   }
+  // Downloads sometimes drop. One more try, a moment later, before a scene gives up and keeps its still picture.
+  function twice(get) { return get().catch(function () { return new Promise(function (ok) { setTimeout(ok, 700); }).then(get); }); }
+  function picture(src) {
+    return twice(function () {
+      var img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = src;
+      return (img.decode ? img.decode() : new Promise(function (ok, no) { img.onload = ok; img.onerror = no; })).then(function () { return img; });
+    });
+  }
   function sheet(who) {
     if (!sheets[who]) {
-      var img = new Image(), s = sheets[who] = { img: null, tex: null };
-      img.decoding = 'async'; img.src = dir + who + '.webp' + ver;
-      s.ready = Promise.all([parts || (parts = fetch(dir + 'parts.json' + ver).then(function (r) { if (!r.ok) throw new Error('parts'); return r.json(); })),
-        img.decode ? img.decode() : new Promise(function (ok, no) { img.onload = ok; img.onerror = no; })]).then(function (got) {
+      var s = sheets[who] = { img: null, tex: null };
+      s.ready = Promise.all([parts || (parts = twice(function () { return fetch(dir + 'parts.json' + ver).then(function (r) { if (!r.ok) throw new Error('parts'); return r.json(); }); })), picture(dir + who + '.webp' + ver)]).then(function (got) {
         if (!open()) throw new Error('no WebGL');
-        s.img = img; s.map = got[0][who]; s.tex = texture(img); return s;
+        s.img = got[1]; s.map = got[0][who]; s.tex = texture(s.img); return s;
       });
     }
     return sheets[who].ready;
   }
 
-  // layers: [{ name, step (size of a grid square), bend (x, y, out), mask ('set' or 'in'), when () }], back to front.
+  // layers: [{ name, step (size of a grid square), bend (point), mask ('set' or 'in'), when (), order () }], back to front. A point is
+  // [x, y, how much of it shows]. order: where it goes in the stack now, when that changes (an arm can pass behind the body or over the face).
+  // live: { box, key (), paint (context) } instead of a picture: drawn fresh whenever key changes, which is how the mouths move.
   // box: the part of the figure's own drawing its canvas shows, [left, top, width, height].
   function Figure(s, layers, box) {
     var self = this, cv = document.createElement('canvas'), ctx = cv.getContext('2d'), rest = [], uvs = [], idx = [], S = s.map.scale;
     this.canvas = cv; this.box = box; this.glow = 0; cv.setAttribute('aria-hidden', 'true'); cv.className = 'puppet';
-    this.layers = layers.map(function (l) {
-      var m = s.map.layers[l.name], w = m[2] / S, h = m[3] / S, nx = Math.max(1, Math.round(w / (l.step || 26))), ny = Math.max(1, Math.round(h / (l.step || 26))), from = rest.length / 2, first = idx.length;
-      for (var j = 0; j <= ny; j++) for (var i = 0; i <= nx; i++) { rest.push(m[4] + w * i / nx, m[5] + h * j / ny); uvs.push((m[0] + m[2] * i / nx) / s.map.size[0], (m[1] + m[3] * j / ny) / s.map.size[1]); }
+    this.layers = layers.map(function (l, at) {
+      var m = l.live ? [0, 0, 1, 1, l.live.box[0], l.live.box[1]] : s.map.layers[l.name], w = l.live ? l.live.box[2] : m[2] / S, h = l.live ? l.live.box[3] : m[3] / S, sw = l.live ? 1 : s.map.size[0], sh = l.live ? 1 : s.map.size[1];
+      var nx = Math.max(1, Math.round(w / (l.step || 26))), ny = Math.max(1, Math.round(h / (l.step || 26))), from = rest.length / 2, first = idx.length;
+      for (var j = 0; j <= ny; j++) for (var i = 0; i <= nx; i++) { rest.push(m[4] + w * i / nx, m[5] + h * j / ny); uvs.push((m[0] + m[2] * i / nx) / sw, (m[1] + m[3] * j / ny) / sh); }
       for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) { var a = from + j * (nx + 1) + i, b = a + nx + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
-      return { name: l.name, bend: l.bend, mask: l.mask, when: l.when, from: from, to: rest.length / 2, first: first, count: idx.length - first };
+      return { name: l.name, bend: l.bend, mask: l.mask, when: l.when, order: l.order, live: l.live, at: at, from: from, to: rest.length / 2, first: first, count: idx.length - first };
     });
-    rest = new Float32Array(rest); var now = new Float32Array(rest.length), q = [0, 0], vao, pb;
+    rest = new Float32Array(rest); var now = new Float32Array(rest.length * 1.5), q = [0, 0, 1], vao, pb, unit = 0;
     this.upload = function () {
       vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-      pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, now, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, now, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvs), gl.STATIC_DRAW); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+      self.layers.forEach(function (l) { l.tex = l.was = null; });
     };
     this.upload(); all.push(this);
     // Its size on screen, in CSS pixels. Drawn two pixels to one even on an ordinary screen, or the edge of a half-shut eye looks torn.
     this.size = function (w) {
       var d = w > 900 ? Math.min(2, window.devicePixelRatio || 1) : 2, W = Math.max(2, Math.round(w * d)), H = Math.max(2, Math.round(W * box[3] / box[2]));
+      unit = W / box[2];
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; if (stage.width < W) stage.width = W; if (stage.height < H) stage.height = H; }
     };
+    // A live layer is painted on a small canvas of its own, at the size it will be seen.
+    function paint(l) {
+      var key = l.live.key() + '|' + unit; if (key === l.was) return; l.was = key;
+      var c = l.cv || (l.cv = document.createElement('canvas')), b = l.live.box, k = Math.max(1, Math.min(3, unit * 1.15)), w = Math.ceil(b[2] * k), h = Math.ceil(b[3] * k), x = l.cx || (l.cx = c.getContext('2d', { willReadFrequently: true }));
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; l.tex = null; }
+      x.setTransform(w / b[2], 0, 0, h / b[3], 0, 0); x.clearRect(0, 0, b[2], b[3]); x.translate(-b[0], -b[1]); l.live.paint(x);
+      if (!l.tex) { l.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, l.tex); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (a) { gl.texParameteri(gl.TEXTURE_2D, a[0], a[1]); }); }
+      gl.bindTexture(gl.TEXTURE_2D, l.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    }
     this.draw = function () {
       if (dead || cv.width < 3) return;
-      var W = cv.width, H = cv.height, live = self.layers.filter(function (l) { l.on = !l.when || l.when(); return l.on; });
-      live.forEach(function (l) { for (var i = l.from; i < l.to; i++) { q[0] = rest[i * 2]; q[1] = rest[i * 2 + 1]; l.bend(q); now[i * 2] = q[0]; now[i * 2 + 1] = q[1]; } });
+      var W = cv.width, H = cv.height, live = self.layers.filter(function (l) { l.on = !l.when || l.when(); if (l.on) l.z = l.order ? l.order() : l.at; return l.on; });
+      live.sort(function (a, b) { return a.z - b.z; });
+      live.forEach(function (l) { for (var i = l.from; i < l.to; i++) { q[0] = rest[i * 2]; q[1] = rest[i * 2 + 1]; q[2] = 1; l.bend(q); now[i * 3] = q[0]; now[i * 3 + 1] = q[1]; now[i * 3 + 2] = q[2]; } if (l.live) paint(l); });
       gl.viewport(0, stage.height - H, W, H); gl.clearColor(0, 0, 0, 0); gl.stencilMask(255); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
       gl.bindTexture(gl.TEXTURE_2D, s.tex); gl.uniform4f(loc.box, box[0], box[1], box[2], box[3]); gl.uniform1f(loc.glow, self.glow);
       gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, now);
@@ -85,7 +107,7 @@
         if (l.mask === 'set') { gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); }
         else if (l.mask === 'in') { gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP); }
         else gl.disable(gl.STENCIL_TEST);
-        gl.uniform1f(loc.cut, 0);
+        gl.bindTexture(gl.TEXTURE_2D, l.live ? l.tex : s.tex); gl.uniform1f(loc.cut, 0);
         if (l.mask === 'set') {   // once for the shape the pupil must stay inside, once for its soft edge
           gl.uniform1f(loc.cut, 1); gl.drawElements(gl.TRIANGLES, l.count, gl.UNSIGNED_SHORT, l.first * 2); gl.uniform1f(loc.cut, 0); gl.disable(gl.STENCIL_TEST);
         }
@@ -95,5 +117,5 @@
       ctx.clearRect(0, 0, W, H); ctx.drawImage(stage, 0, 0, W, H, 0, 0, W, H);
     };
   }
-  window.BYPuppet = { sheet: sheet, Figure: Figure };
+  window.BYPuppet = { sheet: sheet, Figure: Figure, twice: twice, picture: picture };
 })();

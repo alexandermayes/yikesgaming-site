@@ -29,11 +29,7 @@
     live.style.width = (W * k) + 'px'; live.style.height = (H * k) + 'px';
   }
 
-  function load(name) {
-    var p = new Image();
-    p.alt = ''; p.decoding = 'async'; p.src = dir + name + '.webp' + v;
-    return (p.decode ? p.decode() : new Promise(function (ok, no) { p.onload = ok; p.onerror = no; })).then(function () { return p; });
-  }
+  function load(name) { return cast.picture(dir + name + '.webp' + v); }
 
   function crew(who) {
     var c = CREW[who], b = c[3];
@@ -90,18 +86,18 @@
 
     function wobble(big) { gsap.fromTo(tip, { rotation: 0 }, { keyframes: [{ rotation: -2.4 * (big || 1), duration: 0.14, ease: 'power2.out' }, { rotation: 1.6 * (big || 1), duration: 0.3, ease: 'sine.inOut' }, { rotation: -0.8, duration: 0.3, ease: 'sine.inOut' }, { rotation: 0, duration: 0.4, ease: 'sine.out' }], overwrite: true }); }
     // Little things that happen on board. Bing never stops rowing.
-    function calm() { bing.p.row = 1; bing.home(); bing.face(cast.pick(['uneasy', 'worry'])); bing.settle(); beti.look(0, 0); beti.face(cast.pick(['grin', 'smirk', 'soft'])); beti.settle(); beti.arms(1); }
+    function calm() { bing.p.row = 1; bing.home(); bing.face(cast.pick(['uneasy', 'worry'])); bing.settle(); beti.look(0, 0); beti.face(cast.pick(['grin', 'smirk', 'soft'])); beti.settle(); }
     function hello(tl) { tl.call(function () { beti.look(0, 0); beti.hello(); }, null, 0).call(function () { bing.look(0, 0); bing.face('happy'); bing.nod(2); }, null, 1).call(calm, null, 3); }
     function dances(tl) {   // she rocks the boat
       tl.call(function () { beti.look(0, 0); beti.dance(); }, null, 0).call(wobble, [0.7], 0.3).call(function () { bing.look(1, 0); bing.face('panic', true); bing.recoil(); }, null, 0.5)
         .call(wobble, [0.9], 1).call(function () { beti.laugh(5); }, null, 1.8).call(function () { bing.face('annoyed'); bing.settle(); }, null, 2.2).call(calm, null, 4);
     }
     function orders(tl) {   // land ahead, and she has opinions about the rowing
-      tl.call(function () { beti.look(-1, -0.1); beti.arms(0.45, 0.3, 1); beti.face('wow'); }, null, 0).call(function () { beti.talk('faster row faster'); }, null, 0.8).call(function () { bing.look(1, 0); bing.face('sideeye'); }, null, 1.6)
+      tl.call(function () { beti.look(-1, -0.1); beti.point(); beti.face('wow'); }, null, 0).call(function () { beti.shout(); beti.talk('faster row faster'); }, null, 0.8).call(function () { bing.look(1, 0); bing.face('sideeye'); }, null, 1.6)
         .call(function () { bing.talk('you row'); }, null, 2.7).call(function () { beti.look(-0.6, 0); beti.shrug(); }, null, 3.6).call(calm, null, 5.2);
     }
     function tired(tl) { tl.call(function () { bing.look(-0.4, 0.6); bing.sigh(); }, null, 0).call(function () { bing.face('sleepy'); }, null, 2).call(function () { beti.look(-1, 0); beti.claws(); }, null, 2.9).call(function () { bing.face('shock', true); bing.hop(20); wobble(0.6); }, null, 3.1).call(function () { beti.laugh(5); }, null, 4.2).call(calm, null, 6); }
-    calm();
+    beti.rest('hips', true); calm();   // the captain
     var prog = cast.show(lake, [hello, dances, orders, tired], { first: hello, start: 0.8, rest: 2.4 });
     var ASK = {
       'Poke Bing': function (tl) { tl.call(function () { bing.look(0, 0); bing.me(); }, null, 0).call(function () { beti.look(-1, 0); beti.laugh(4); }, null, 0.8).call(calm, null, 2.6); },

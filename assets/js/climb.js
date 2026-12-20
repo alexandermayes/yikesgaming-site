@@ -112,7 +112,7 @@
       w.way = ahead.x >= path.point(Math.max(0, len) - 12).x ? 1 : -1;
       if (!m) return;
       if (walking && far > 0 && far < 200) {   // feet keep time with the ground they cover, and they lean the way they are going
-        m.p.step += far / (S.size * 0.34 * k);
+        m.p.step += far / (S.size * (w === bing ? 0.2 : 0.16) * k); m.p.walk += (w.way - m.p.walk) * 0.15;
         m.p.lean += ((w === bing ? -5 : 4 * w.way) - m.p.lean) * 0.12;
         if (w === beti) m.p.lx += (w.way * 0.8 - m.p.lx) * 0.1;
       }
@@ -133,7 +133,7 @@
     }
     var walking = false;
     function stride(on) { walking = on; if (pups) ['bing', 'beti'].forEach(function (n) { gsap.to(pups[n].p, { stride: on ? 1.5 : 0, duration: on ? 0.2 : 0.25, overwrite: 'auto' }); }); }
-    var gap = S.size * 0.92;
+    var gap = S.size * 1.02;
     // Beti follows Bing by a distance measured along the trail. Round a switchback that can put her straight below him, one drawn
     // over the other, so she drops back until there is clear ground between them. Where they stop she mustn't hide a torch either.
     function apart(v, stop) {
@@ -189,15 +189,15 @@
       var b = pups.bing, e = pups.beti;
       tl.call(function () { e.look(0, 0); e.cheer(); b.settle(); }, null, 0)
         .call(function () { b.home(); b.face('relieved'); b.sigh(); }, null, 0.3)
-        .call(function () { e.arms(1); e.face('grin'); e.settle(); }, null, 2);
+        .call(function () { e.face('grin'); e.hips(); }, null, 2);
     }
     var CHAT = [
-      function (tl) { tl.call(function () { up(pups.beti); pups.beti.face('wow'); }, null, 0).call(function () { pups.beti.face('grin'); pups.beti.talk('that one next'); }, null, 0.9).call(function () { up(pups.bing); pups.bing.face('panic'); pups.bing.shiver(0.8); }, null, 1.7).call(function () { pups.bing.home(); pups.bing.face('uneasy'); pups.bing.no(); }, null, 2.9); },
+      function (tl) { tl.call(function () { up(pups.beti); pups.beti.face('wow'); }, null, 0).call(function () { pups.beti.face('grin'); pups.beti.talk('that one next'); }, null, 0.9).call(function () { up(pups.bing); pups.bing.face('panic'); pups.bing.shiver(0.8); }, null, 1.7).call(function () { pups.bing.home(); pups.bing.palm(); }, null, 2.9); },
       function (tl) { tl.call(function () { pups.bing.home(); pups.bing.talk('are we there yet'); }, null, 0).call(function () { pups.beti.look(0, 0); pups.beti.laugh(6); }, null, 1.4).call(function () { pups.bing.face('annoyed'); }, null, 2.4); },
-      function (tl) { tl.call(function () { pups.beti.look(0, 0); pups.beti.dance(); }, null, 0).call(function () { pups.bing.face('sideeye'); }, null, 0.6).call(function () { pups.bing.face('happy'); pups.bing.nod(3); }, null, 1.9); },
-      function (tl) { tl.call(function () { pups.bing.face('wince'); pups.bing.shiver(1.2); }, null, 0).call(function () { pups.beti.look(0, 0); pups.beti.face('soft'); pups.beti.nod(1); }, null, 0.9).call(function () { pups.bing.face('sulk'); }, null, 1.8); }
+      function (tl) { tl.call(function () { pups.beti.look(0, 0); pups.beti.dance(); }, null, 0).call(function () { pups.bing.face('sideeye'); }, null, 0.6).call(function () { pups.bing.face('happy'); pups.bing.thumbs(); }, null, 1.9); },
+      function (tl) { tl.call(function () { pups.bing.fret(); pups.bing.shiver(1.2); }, null, 0).call(function () { pups.beti.look(0, 0); pups.beti.face('soft'); pups.beti.nod(1); }, null, 0.9).call(function () { pups.bing.face('sulk'); }, null, 1.8); }
     ], said = Math.floor(Math.random() * CHAT.length);
-    function off() { stride(true); if (pups) { pups.bing.express('uneasy'); pups.beti.express('grin'); pups.beti.arms(0.1); } }
+    function off() { stride(true); if (pups) { pups.bing.express('uneasy'); pups.beti.express('grin'); pups.beti.settle(); } }
     function play() {
       var o = { v: 0 }, n = 0, done = {};
       told = false;
