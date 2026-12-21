@@ -38,7 +38,7 @@
     stage.addEventListener('webglcontextlost', function (e) { e.preventDefault(); dead = true; });
     stage.addEventListener('webglcontextrestored', function () {
       setup();
-      Promise.all(Object.keys(sheets).map(function (k) { var s = sheets[k]; return s.pic && s.pic.again().then(function (src) { s.tex = texture(src); if (src.close) src.close(); }); }))
+      Promise.all(Object.keys(sheets).map(function (k) { var s = sheets[k]; return s.pics && Promise.all(s.pics.map(function (pic, i) { return pic.again().then(function (src) { s.tex[i] = texture(src); if (src.close) src.close(); }); })); }))
         .then(function () { all.forEach(function (f) { f.upload(); }); dead = false; });
     });
     return true;
@@ -66,10 +66,10 @@
   }
   function sheet(who) {
     if (!sheets[who]) {
-      var s = sheets[who] = { img: null, tex: null };
-      s.ready = Promise.all([parts || (parts = twice(function () { return fetch(dir + 'parts.json' + ver).then(function (r) { if (!r.ok) throw new Error('parts'); return r.json(); }); })), card(dir + who + '.webp' + ver, true)]).then(function (got) {
+      var s = sheets[who] = { pics: null, tex: [] };   // Bing has a second sheet: his head, at every step of its turn
+      s.ready = Promise.all([parts || (parts = twice(function () { return fetch(dir + 'parts.json' + ver).then(function (r) { if (!r.ok) throw new Error('parts'); return r.json(); }); })), Promise.all((who === 'bing' ? ['bing', 'bing-turn'] : [who]).map(function (n) { return card(dir + n + '.webp' + ver, true); }))]).then(function (got) {
         if (!open()) throw new Error('no WebGL');
-        s.pic = got[1]; s.map = got[0][who]; s.tex = texture(s.pic.src); s.pic.done(); return s;
+        s.pics = got[1]; s.map = got[0][who]; s.tex = s.pics.map(function (pic) { var x = texture(pic.src); pic.done(); return x; }); return s;
       });
     }
     return sheets[who].ready;
@@ -86,11 +86,11 @@
     var self = this, top = null, topx = null, used = false, cv = document.createElement('canvas'), ctx = cv.getContext('2d'), rest = [], uvs = [], idx = [], S = s.map.scale;
     this.canvas = cv; this.box = box; this.glow = this.rim = this.shade = 0; cv.setAttribute('aria-hidden', 'true'); cv.className = 'puppet';
     this.layers = layers.map(function (l, at) {
-      var m = l.live ? [0, 0, 1, 1, l.live.box[0], l.live.box[1]] : s.map.layers[l.name], w = l.live ? l.live.box[2] : m[2] / S, h = l.live ? l.live.box[3] : m[3] / S, sw = l.live ? 1 : s.map.size[0], sh = l.live ? 1 : s.map.size[1];
+      var m = l.live ? [0, 0, 1, 1, l.live.box[0], l.live.box[1]] : s.map.layers[l.name], w = l.live ? l.live.box[2] : m[2] / S, h = l.live ? l.live.box[3] : m[3] / S, on = l.live ? 0 : m[6] || 0, sw = l.live ? 1 : s.map.sheets[on][1], sh = l.live ? 1 : s.map.sheets[on][2];
       var nx = Math.max(1, Math.round(w / (l.step || 26))), ny = Math.max(1, Math.round(h / (l.step || 26))), from = rest.length / 2, first = idx.length;
       for (var j = 0; j <= ny; j++) for (var i = 0; i <= nx; i++) { rest.push(m[4] + w * i / nx, m[5] + h * j / ny); uvs.push((m[0] + m[2] * i / nx) / sw, (m[1] + m[3] * j / ny) / sh); }
       for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) { var a = from + j * (nx + 1) + i, b = a + nx + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
-      return { name: l.name, bend: l.bend, when: l.when, order: l.order, live: l.live, at: at, from: from, to: rest.length / 2, first: first, count: idx.length - first };
+      return { name: l.name, sheet: on, bend: l.bend, when: l.when, order: l.order, live: l.live, at: at, from: from, to: rest.length / 2, first: first, count: idx.length - first };
     });
     rest = new Float32Array(rest); var now = new Float32Array(rest.length * 1.5), q = [0, 0, 1], vao, pb, unit = 0;
     this.upload = function () {
@@ -134,7 +134,7 @@
       to.clearRect(0, 0, W, H); if (!list.length) return;
       gl.clear(gl.COLOR_BUFFER_BIT);
       list.forEach(function (l) {
-        gl.bindTexture(gl.TEXTURE_2D, l.live ? l.tex : s.tex);
+        gl.bindTexture(gl.TEXTURE_2D, l.live ? l.tex : s.tex[l.sheet]);
         gl.drawElements(gl.TRIANGLES, l.count, gl.UNSIGNED_SHORT, l.first * 2);
       });
       to.drawImage(stage, 0, 0, W, H, 0, 0, W, H);

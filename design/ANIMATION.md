@@ -65,13 +65,20 @@ The order is feet, hips, chest, head. The feet stay where they are, the hips mov
   mouth can go a little way under it. Only the fur's inner edge gives, about a third of the way (`brink`).
 - **Every lock is on its own spring** (`LOCKS`): the hair, mane, beard, flanks and elbows. Each is late when they move, swings past when they
   stop, and takes the wind. Stiffness differs from lock to lock, or a head of hair swings like a board.
-- **To turn a head, move the pieces and never bend them.** Each sits on a ball, the nose furthest out, the ears behind (`out` in `BODY`).
+- **To turn Beti's head, move the pieces and never bend them.** Each sits on a ball, the nose furthest out, the ears behind (`out` in `BODY`).
   When the head turns, each slides round as one piece and gets a little narrower at the side. The ink stays as thick as it was drawn.
-- **Bing has two heads, and he turns through the front.** The master shows him turned to our left; the mirrored copy, relit from the left,
-  faces Beti. As he turns, both heads are pulled to the same front view (`FRONT` landmarks and a thin-plate spline, `plate()`), so at the
-  middle they match and a 0.14 s fade swaps them with nothing jumping. The ears slide behind the skull as they turn away. Beti faces front,
-  so she needs only one. Check a turn with a sweep of held turns, not one frame.
-- **A head turn is a smooth curve.** The aim is smoothed first, then sprung with hardly any bounce, so a fast change never snaps.
+- **Bing's head turns through drawings.** There are seven: the master (turned to our left), two in between, one from the front, and the same
+  back out to our right. `tools/turn.mjs` makes them. Only one is ever on screen and nothing fades, because two heads faded over each other
+  look like clipping. Between drawings, the points of the nearest one are carried the rest of the way (`flow`), so the next one starts where
+  it left off. Fur, ears and hair are one picture, so nothing can come apart. Beti faces front, so she needs only one drawing.
+- **The drawing changes while he turns, never while he is still.** It comes in slightly ahead of the motion. Nearly still, he keeps the one he
+  has, or breathing would flick him between two.
+- **A head turn is a decision.** It takes about half a second and then he stays for at least another half. If a scene asks for the other side
+  sooner, his eyes go at once and his head waits (`neck`). Quick looks are for the eyes.
+- **Swap a figure for its mirror image only when he faces front.** `square: 1` brings his head to the front wherever he was looking. The
+  bends in the climb use it.
+- **A head turn is a smooth curve.** The aim is smoothed first, then sprung with hardly any bounce, so a fast change never snaps. Check a turn
+  frame by frame in both directions, then held at a dozen angles.
 - **`look(1, 0)` from Bing is a full turn to Beti.** The eyes get there first, then the head swings round with a dip and a blink. Below about
   0.45 he only looks across. Once he's turned, his face is nearer to her: check her hands stay off it.
 - **Going down is the knees.** `squash` lowers the hips and the legs fold. Only the belly gets a little wider. Below 0 the legs

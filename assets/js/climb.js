@@ -130,12 +130,12 @@
       if (bing.to === dir) return;
       bing.to = dir; if (bing.turn) bing.turn.kill();
       var m = pups && pups.bing; if (m) m.flip = dir;
-      if (!m || !walking) { bing.dir = dir; if (m) dress(bing, m); return; }
+      if (!m || !walking) { bing.dir = dir; if (m) { m.p.square = 0; dress(bing, m); } return; }
       var was = bing.dir < 0 ? -1 : 1;
-      bing.turn = gsap.timeline({ onUpdate: function () { dress(bing, m); } }).to(m.p, { squash: 0.07, duration: 0.07, ease: 'sine.out' }, 0).to(m.p, { hx: 1, tilt: 4, duration: 0.17, ease: 'sine.in' }, 0)
+      bing.turn = gsap.timeline({ onUpdate: function () { dress(bing, m); } }).to(m.p, { squash: 0.07, duration: 0.07, ease: 'sine.out' }, 0).to(m.p, { square: 1, tilt: 4, duration: 0.17, ease: 'sine.inOut' }, 0)
         .to(m.p, { up: 34, squash: -0.03, duration: 0.12, ease: 'power2.out' }, 0.06).to(bing, { dir: was * 0.82, duration: 0.11, ease: 'sine.in' }, 0.06)
         .call(function () { bing.dir = dir * 0.82; m.p.tilt = -4; }, null, 0.175).to(bing, { dir: dir, duration: 0.14, ease: 'sine.out' }, 0.18)
-        .to(m.p, { hx: 0, tilt: 0, duration: 0.3, ease: 'back.out(1.6)' }, 0.18).to(m.p, { up: 0, duration: 0.13, ease: 'power2.in' }, 0.2).to(m.p, { squash: 0.08, duration: 0.06 }, 0.33).to(m.p, { squash: 0, duration: 0.3, ease: 'back.out(2)' }, 0.39);
+        .to(m.p, { square: 0, duration: 0.42, ease: 'sine.inOut' }, 0.2).to(m.p, { tilt: 0, duration: 0.3, ease: 'back.out(1.6)' }, 0.18).to(m.p, { up: 0, duration: 0.13, ease: 'power2.in' }, 0.2).to(m.p, { squash: 0.08, duration: 0.06 }, 0.33).to(m.p, { squash: 0, duration: 0.3, ease: 'back.out(2)' }, 0.39);
     }
     var walking = false;
     function stride(on) { walking = on; if (pups) ['bing', 'beti'].forEach(function (n) { gsap.to(pups[n].p, { stride: on ? 1.5 : 0, duration: on ? 0.2 : 0.25, overwrite: 'auto' }); }); }

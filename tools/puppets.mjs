@@ -12,6 +12,7 @@ import path from 'node:path';
 import { INK, openMaster, img, ink, wood, browser, MASCOTS } from './scene-kit.mjs';
 import { BFUR, EFUR, ESKIN, rot, CLIPS, FE, FB, stick, SIDE, shank, sole, pack, strap, lantern, lanternGlow, staff, flag, pole, oar } from './pair.mjs';
 import { limbs, legs, OFF } from './limbs.mjs';
+import { TURN, FLOW, turned, save } from './turn.mjs';
 
 const out = path.resolve(process.argv[2] || 'puppet-out'), only = (process.argv[3] || '').split(',').filter(Boolean);
 fs.mkdirSync(out, { recursive: true });
@@ -20,24 +21,10 @@ const { part, done } = await openMaster(MASCOTS);
 
 // --- Bing -------------------------------------------------------------------------------------------------------------------
 // The fur is in front of the face, and the face looks out through it. So a head is cut in two: the skin, which slides about underneath,
-// and the fur round it (the ruff: skull, beard, the ink round the face and the locks along its edge) with a hole where the face shows.
-// The near ear and the hair over the forehead go on top of that. The master only shows him turned
-// to our left, so there are two of each: 'l' as drawn, and 'r', which mascots.js mirrors to turn him the other way. The light still has
-// to come from our left there, so on those the lit edges go dark and the dark ones are lit.
-const FURS = { dark: '#4B2E18', mid: '#C08247', lit: '#FFB833', deep: '#8A5A30' };
-const inked = (ids, w = 26) => part(ids, undefined, [[ids, { style: `fill:${INK};stroke:${INK};stroke-width:${w};stroke-linejoin:round` }]]);
+// and the fur round it (skull, beard, ears, hair, the ink round the face and the locks along its edge) with a hole where the face shows.
+// The master only shows him turned to our left. turn.mjs draws him from the front, and every step from there to either side.
+const B = { body: await part('141-145,245-269'), mouth: await part('187-192,212-215') };
 const paint = (ids, c, w = 0) => [ids, { style: `fill:${c}` + (w ? `;stroke:${c};stroke-width:${w};stroke-linejoin:round` : '') }];
-const ring = await inked('158'), more = [await part('158', undefined, [paint('158', FURS.dark, 26)]), await part('158', undefined, [paint('158', FURS.lit, 26)])],
-  rim = [await part('158', undefined, [paint('158', FURS.dark)]), await part('158', undefined, [paint('158', FURS.lit)]), await part('158', undefined, [paint('158', FURS.deep)])];   // the ink round his face, and the fur just inside it: dark, lit, half lit
-const B = {
-  body: await part('141-145,245-269'), browL: await part('172,183,185'), browR: await part('184,186'), mouth: await part('187-192,212-215'),
-  skull: [await part('157'), await part('195-202,208-210'), ring], ear: [await inked('193', 22), await part('193,194,211')],
-  face: [await part('158-166,174,175')], hair: [await inked('203', 24), await part('203-207')], nose: [await part('171,173,177-179')],
-  skullR: [await part('157'), await part('195-202,208-210', undefined, [paint('197-199,201,209', FURS.mid), paint('210,196', FURS.lit)]), ring],
-  earR: [await inked('193', 22), await part('193,194,211', undefined, [paint('211', FURS.lit)])],
-  faceR: [await part('158-166,174,175', undefined, [paint('161-166', FURS.deep), paint('175', FURS.lit)])],
-  hairR: [await inked('203', 24), await part('203-207', undefined, [paint('205-207', FURS.mid)])], noseR: [await part('171,173,177-179', undefined, [paint('171,173', FURS.deep)])],
-};
 // --- Beti: the sticker edge (1) is trimmed off and the face lifted out. 19-25 and 64-72 are the feet.
 const E = {
   body: await part('1-16,19-26,38-49,54-74,123-132', 1), armL: await part('76-94'), armR: await part('95-112,114'),
@@ -102,14 +89,12 @@ const ruff = (art, hole, shade, over = '') => `<defs><filter id="not" ${WIDE} fi
   <mask id="hole" maskUnits="userSpaceOnUse" ${WIDE}>${hole}</mask><mask id="fur" maskUnits="userSpaceOnUse" ${WIDE}><g filter="url(#not)"><rect ${WIDE}/>${hole}</g></mask>
   <filter id="cast" ${WIDE} filterUnits="userSpaceOnUse"><feOffset dx="5" dy="5" in="SourceAlpha" result="a"/><feFlood flood-color="${shade[0]}" flood-opacity="${shade[1]}"/><feComposite operator="in" in2="a"/></filter><g id="ruff"><g mask="url(#fur)">${art}</g>${over}</g></defs>
   <g mask="url(#hole)"><use href="#ruff" filter="url(#cast)"/></g><use href="#ruff"/>`;
-const ruffB = (all, s) => ruff(`${all.map(i => img(i)).join('')}${img(rim[s === 'l' ? 0 : 1])}<clipPath id="lt"><path d="M100 200H216V${s === 'l' ? '438L204 452' : 520}H100Z"/></clipPath><g clip-path="url(#lt)">${img(rim[s === 'l' ? 1 : 2])}</g><g fill="none" stroke-width="7"><path d="M322 228${BRIGHT}" stroke="${s === 'l' ? '#6E4522' : '#D98F2B'}"/><path d="${BLEFT}" stroke="${s === 'l' ? '#E09A2C' : '#6E4522'}"/></g>`, `<path d="${BHOLE}" fill="#fff"/>`, [FURS.dark, .5]);
 const ETOP = 'M654 292C660 306 667 314 678 320C676 313 676 309 678 304C682 316 688 324 697 329C696 320 697 313 700 307C705 313 711 317 718 319C721 311 724 303 726 292', ECHEEK = 'M578 340C582 356 591 368 607 374C601 378 595 379 587 379';
 const tuft = (d, c, t = '') => `<path ${t} d="${d}" fill="${c}"/><path ${t} d="${d}" fill="none" stroke="${INK}" stroke-width="7" stroke-linejoin="miter" stroke-miterlimit="6"/>`;
 const ruffE = ruff(img(E.mane, 'e-head') + img(E.ring), img(E.hole), [INK, .26], tuft(ETOP, EFUR[1]) + tuft(ECHEEK, EFUR[1]) + tuft(ECHEEK, EFUR[0], 'transform="matrix(-1 0 0 1 1381 0)"'));
 
 const layers = {
-  ...Object.fromEntries(['skull', 'ear', 'face', 'hair', 'nose'].flatMap(n => [['l', B[n]], ['r', B[n + 'R']]].map(([s, all]) => ['bing-' + n + '-' + s, n === 'skull' ? ruffB(all, s) : (n === 'face' ? `<clipPath id="rt"><path d="M300 244H420V470H300Z"/></clipPath><g clip-path="url(#rt)">${img(more[s === 'l' ? 0 : 1])}</g>` : '') + all.map(i => img(i)).join('')]))),
-  'bing-brow-l': img(B.browL), 'bing-brow-r': img(B.browR), 'bing-own': img(B.mouth),
+  'bing-own': img(B.mouth),
   // his own brows can only worry. These two are for when he has had enough.
   'bing-cross-l': `<path d="M196 318C212 313 230 318 246 333C247 338 243 342 238 340C224 330 210 327 197 328C192 326 192 320 196 318Z" fill="${INK}"/>`, 'bing-cross-r': `<path d="M316 303C300 301 283 309 270 326C270 331 274 335 279 332C291 321 303 315 316 313C321 310 320 304 316 303Z" fill="${INK}"/>`,
   // on the log
@@ -140,5 +125,10 @@ for (const [name, s] of Object.entries(layers)) if (!only.length || only.include
   await page.screenshot({ path: path.join(out, name + '.png'), omitBackground: true });
   await page.close();
 }
-fs.writeFileSync(path.join(out, 'layers.json'), JSON.stringify({ box: BOX, scale: SCALE, names: Object.keys(layers) }));
+// Bing's head, at every step of its turn
+const steps = (await Promise.all(TURN.flatMap(n => ['l', 'r'].map(async s => {
+  const cut = `bing-${n}-${s}`; if (only.length && !only.includes(cut)) return fs.readdirSync(out).filter(f => f.startsWith(cut) || (s === 'l' && f === `bing-${n}-f.png`)).map(f => f.slice(0, -4));
+  const page = await browser.newPage(), got = []; for (const [name, picture] of await turned(page, MASCOTS, BHOLE, n, s, SCALE)) { await save(page, picture, path.join(out, `bing-${name}.png`), BOX, SCALE); got.push('bing-' + name); } await page.close(); return got;
+})))).flat();
+fs.writeFileSync(path.join(out, 'layers.json'), JSON.stringify({ box: BOX, scale: SCALE, names: [...Object.keys(layers), ...steps], turn: FLOW }));
 await browser.close();

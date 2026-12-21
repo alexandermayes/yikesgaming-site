@@ -45,34 +45,37 @@
   // it is late when the head goes, swings past when it stops, and the wind gets into it. Near the root it stays put. Stiffness differs
   // from lock to lock, or the whole head of hair would swing like one board.
   var LOCKS = {
-    bing: [['hair', 236, 226, 306, 139, 50, 250], ['hair', 292, 222, 356, 176, 34, 330], ['hair', 334, 232, 403, 203, 36, 290], ['skull', 372, 262, 428, 266, 36, 270], ['skull', 388, 432, 426, 470, 26, 380],
-      ['skull', 196, 462, 181, 531, 24, 230], ['skull', 222, 490, 250, 579, 32, 190], ['skull', 284, 498, 283, 590, 30, 165], ['skull', 330, 494, 320, 580, 34, 205], ['skull', 372, 470, 402, 515, 30, 260], ['skull', 186, 356, 151, 361, 24, 420], ['skull', 188, 398, 154, 392, 24, 400],
+    bing: [['fur', 236, 226, 306, 139, 50, 250], ['fur', 292, 222, 356, 176, 34, 330], ['fur', 334, 232, 403, 203, 36, 290], ['fur', 372, 262, 428, 266, 36, 270], ['fur', 388, 432, 426, 470, 26, 380],
+      ['fur', 196, 462, 181, 531, 24, 230], ['fur', 222, 490, 250, 579, 32, 190], ['fur', 284, 498, 283, 590, 30, 165], ['fur', 330, 494, 320, 580, 34, 205], ['fur', 372, 470, 402, 515, 30, 260], ['fur', 186, 356, 151, 361, 24, 420], ['fur', 188, 398, 154, 392, 24, 400],
       ['sit-body', 440, 530, 480, 562, 22, 240], ['sit-body', 446, 604, 492, 640, 24, 210], ['sit-body', 440, 676, 478, 704, 22, 250], ['sit-body', 186, 690, 182, 742, 30, 260], ['sit-body', 300, 700, 310, 742, 34, 240]],
     beti: [['mane', 652, 246, 609, 206, 34, 300], ['mane', 690, 242, 712, 200, 26, 360], ['mane', 742, 244, 716, 202, 30, 320], ['mane', 572, 296, 536, 268, 28, 280], ['mane', 552, 384, 532, 426, 28, 230], ['mane', 590, 420, 581, 458, 24, 260],
       ['mane', 644, 470, 630, 512, 26, 210], ['mane', 682, 466, 672, 544, 36, 160], ['mane', 730, 476, 728, 522, 28, 200], ['mane', 778, 448, 783, 492, 26, 220], ['mane', 806, 404, 816, 458, 26, 240],
       ['sit-body', 494, 512, 452, 542, 24, 220], ['sit-body', 498, 612, 468, 640, 24, 240], ['sit-body', 846, 430, 874, 478, 30, 220], ['sit-body', 846, 610, 858, 660, 26, 200],
       ['sit-body', 600, 580, 600, 628, 30, 190], ['sit-body', 676, 606, 702, 652, 40, 170], ['sit-body', 742, 580, 738, 634, 28, 200], ['sit-body', 522, 548, 518, 580, 22, 220], ['sit-body', 660, 706, 666, 764, 46, 180]]
   };
-  // Bing seen from the front. The master only draws him turned to our left, and turned to our right he wears the same head mirrored. Between
-  // the two, every point goes to the middle of where it is on one head and where its opposite number is on the other, so for a moment he has a
-  // real front view, the same from either side, and one head can hand over to the other without anything jumping. Each row is a point on the
-  // left and the point that answers it on the right; a point on its own is on the middle line. fur: the skull, the beard and the hair. skin: what's inside.
-  var FRONT = {
-    fur: [[300, 141], [200, 175, 356, 180], [175, 220, 400, 206], [166, 268, 426, 266], [151, 310, 420, 304], [152, 362, 424, 362], [163, 405, 420, 404], [153, 455, 426, 450], [160, 505, 402, 512], [183, 531, 386, 540], [216, 562, 352, 562], [252, 578, 304, 578], [283, 588],
-      [280, 490], [214, 478, 356, 456], [201, 440, 345, 440], [195, 395, 349, 395], [192, 350, 347, 350], [194, 297, 337, 292], [204, 250, 320, 246], [293, 238], [262, 520, 300, 520]],
-    skin: [[234, 258, 302, 248], [215, 290, 290, 288], [196, 310, 336, 310], [222.5, 351, 290.5, 341], [200, 385, 338, 372], [254, 364], [262, 430], [232, 440, 300, 440], [276, 474], [210, 455, 340, 455]]
+  // Bing's head turns through drawings, the way it is done by hand: as the master drew him, turned to our left (0), two on the way round, one
+  // from the front (3), and the same again to our right, relit and mirrored here. tools/turn.mjs makes them. Only one is ever on screen, the
+  // nearest, and its points are carried the last bit of the way (flow), so the next one takes over where this one has got to.
+  var MIDDLE = 1.35, STEPS = 3;   // how far he has turned when he faces us square on, and how many drawings it takes to get there
+  // What sits on his face: where it is as he was drawn, x, y and how it is tilted, then the same when he faces us. Last, how far out on the ball it is, for a nod.
+  var FEATURES = {
+    face: [268, 352, 0, 305.5, 352, 0, 112], mouth: [257, 402, -6, 294, 404, 0, 138], nose: [253.5, 364, 0, 294, 363.5, 0, 158],
+    eye0: [222.5, 351, -3, 256.5, 347, 7.5, 126], eye1: [290.5, 341, -18, 331.5, 347, -7.5, 126], brow0: [222, 308, 0, 258, 304, 0, 128], brow1: [288, 300, 0, 330, 304, 0, 128],
+    cross0: [221, 329, 0, 256, 324, 6, 128], cross1: [296, 318, 0, 332, 324, 6, 128]
   };
-  // A smooth stretch that carries each of those points where it has to go, and everything between them along (a thin plate spline).
-  function plate(rows, axis) {
-    var at = [], to = [[], []], n, A = [], i, j, k, w = [[], []];
-    rows.forEach(function (r) { if (r.length < 4) { at.push(r); to[0].push(axis - r[0]); to[1].push(0); return; } var x = (r[0] + 2 * axis - r[2]) / 2, y = (r[1] + r[3]) / 2; at.push([r[0], r[1]], [r[2], r[3]]); to[0].push(x - r[0], 2 * axis - x - r[2]); to[1].push(y - r[1], y - r[3]); });
-    n = at.length; function U(a, b) { var d = (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]); return d ? d * Math.log(d) / 2e4 : 0; }
-    for (i = 0; i < n + 3; i++) { A.push([]); for (j = 0; j < n + 3; j++) A[i].push(i < n && j < n ? U(at[i], at[j]) + (i === j ? 0.15 : 0) : i < n ? [1, at[i][0] / 100, at[i][1] / 100][j - n] : j < n ? [1, at[j][0] / 100, at[j][1] / 100][i - n] : 0); A[i].push(i < n ? to[0][i] : 0, i < n ? to[1][i] : 0); }
-    for (i = 0; i < n + 3; i++) { k = i; for (j = i; j < n + 3; j++) if (Math.abs(A[j][i]) > Math.abs(A[k][i])) k = j; var s = A[i]; A[i] = A[k]; A[k] = s; for (j = 0; j < n + 3; j++) if (j !== i) { var f = A[j][i] / A[i][i]; if (f) for (k = i; k < n + 5; k++) A[j][k] -= f * A[i][k]; } }
-    for (i = 0; i < n + 3; i++) { w[0].push(A[i][n + 3] / A[i][i]); w[1].push(A[i][n + 4] / A[i][i]); }
-    return function (x, y) { return w.map(function (v) { var s = v[n] + v[n + 1] * x / 100 + v[n + 2] * y / 100; for (var i = 0; i < n; i++) s += v[i] * U([x, y], at[i]); return s; }); };
+  // How each point of a drawing moves as he turns, from the points that answer each other on the master and the front view (a thin plate spline).
+  // The same for every Bing on the page, and worked out the first time a drawing is needed.
+  var flows = {};
+  function flow(marks, kind, k) {
+    var key = kind + k; if (flows[key]) return flows[key];
+    var rows = marks[kind], n = rows.length, at = rows.map(function (r) { return [r[0] + (r[2] - r[0]) * k / STEPS, r[1] + (r[3] - r[1]) * k / STEPS]; }), A = [], i, j, m, w = [[], []];
+    function U(x, y, b) { var d = (x - b[0]) * (x - b[0]) + (y - b[1]) * (y - b[1]); return d ? d * Math.log(d) / 2e4 : 0; }
+    for (i = 0; i < n + 3; i++) { A.push([]); for (j = 0; j < n + 3; j++) A[i].push(i < n && j < n ? U(at[i][0], at[i][1], at[j]) + (i === j ? 0.15 : 0) : i < n ? [1, at[i][0] / 100, at[i][1] / 100][j - n] : j < n ? [1, at[j][0] / 100, at[j][1] / 100][i - n] : 0); A[i].push(i < n ? rows[i][2] - rows[i][0] : 0, i < n ? rows[i][3] - rows[i][1] : 0); }
+    for (i = 0; i < n + 3; i++) { m = i; for (j = i; j < n + 3; j++) if (Math.abs(A[j][i]) > Math.abs(A[m][i])) m = j; var s = A[i]; A[i] = A[m]; A[m] = s; for (j = i + 1; j < n + 3; j++) { var f = A[j][i] / A[i][i]; if (f) for (m = i; m < n + 5; m++) A[j][m] -= f * A[i][m]; } }
+    for (i = n + 2; i >= 0; i--) for (m = 0; m < 2; m++) { var v = A[i][n + 3 + m]; for (j = i + 1; j < n + 3; j++) v -= A[i][j] * w[m][j]; w[m][i] = v / A[i][i]; }
+    return (flows[key] = function (x, y) { return w.map(function (v) { var s = v[n] + v[n + 1] * x / 100 + v[n + 2] * y / 100; for (var i = 0; i < n; i++) s += v[i] * U(x, y, at[i]); return s; }); });
   }
-  var MIDDLE = 1.35;   // how far he has turned when he faces us square on
+
   // The faces. A face is the whole attitude, so most carry a turn of the head as well; look: where the eyes go.
   // lid: 1 shut, below 0 wide. happy: shut eyes curve up, not down. low: the lower lid pushed up by a cheek. pup: pupil size. brow: turns both
   // brows, raise lifts them, pinch draws them together. Ending in L or R: that side only, as we see it. mouth: which drawing, then curl bends
@@ -274,7 +277,7 @@
   var MOODS = { shock: [0.34, 1.5, 0.7], panic: [0.24, 1.7, 1], wow: [0.6, 1.2, 0], uneasy: [0.7, 1, 0.2], worry: [0.8, 1, 0.12], wince: [0.6, 1.2, 0.4], laugh: [0.5, 1.5, 0], warcry: [0.5, 1.5, 0], angry: [0.6, 1.6, 0], annoyed: [0.8, 1.5, 0], relieved: [1.2, 2.2, 0], proud: [1.25, 1.8, 0], sad: [1.5, 1.6, 0], sleepy: [1.9, 1.9, 0], bored: [1.5, 1.5, 0], deadpan: [1.4, 1.2, 0] };
   var FLAT = { brow: 0, raise: 0, raiseL: 0, raiseR: 0, pinch: 0, lid: 0, lidL: 0, lidR: 0, low: 0, happy: 0, tight: 0, pup: 1, jaw: 0, curl: 0, skew: 0, wide: 0, long: 0, sweat: 0, tear: 0, cross: 0 };
   var FACE = {   // back to front. The skin and everything on it slide about underneath; the fur lies over their edge, with a hole to look out of
-    bing: ['ears', 'floor', 'face', 'lines', 'eye0', 'eye1', 'mouth', 'own', 'nose', 'brow-l', 'brow-r', 'cross-l', 'cross-r', 'skull', 'ear', 'hair', 'tear-l', 'tear-r', 'sweat'],
+    bing: ['skin', 'lines', 'eye0', 'eye1', 'mouth', 'own', 'nose', 'brow0', 'brow1', 'cross-l', 'cross-r', 'fur', 'tear-l', 'tear-r', 'sweat'],
     beti: ['face', 'lines', 'eye0', 'eye1', 'mouth', 'own', 'nose', 'brow-l', 'brow-r', 'mane', 'horn-l', 'horn-r', 'tear-l', 'tear-r', 'sweat']
   };
   var PROPS = { bing: ['stick', 'mug', 'sword', 'torch', 'sign'], beti: ['mug', 'sword', 'torch', 'sign'] };   // what a hand can hold
@@ -293,13 +296,13 @@
   function Mascot(who, pose, sheet, box) {
     var self = this, B = BODY[who], bing = who === 'bing', seated = pose === 'sit', t = any(0, 9), tls = [], standing = !seated && pose !== 'row';
     // What a scene sets. Angles are degrees, the rest are units of the drawing or 0 to 1.
-    var p = this.p = { lean: 0, tilt: 0, hx: 0, hy: 0, lx: B.home[0], ly: B.home[1], up: 0, squash: 0, puff: 0, bow: 0, tip: 0, up1: 0, x: 0, ear: 0, warm: 0, footL: 0, footR: 0, toes: 0, step: 0, stride: 0, row: 0,
+    var p = this.p = { lean: 0, tilt: 0, hx: 0, hy: 0, square: 0, lx: B.home[0], ly: B.home[1], up: 0, squash: 0, puff: 0, bow: 0, tip: 0, up1: 0, x: 0, ear: 0, warm: 0, footL: 0, footR: 0, toes: 0, step: 0, stride: 0, row: 0,
       foldL: 0, foldR: 0, uL: 16, gL: 4, wL: -8, uR: 14, gR: 2, wR: -6, armL: 0, armR: 0, prop: 0, open: 1, hip: 0, walk: 1, sL: 0, sR: 0 };   // sL, sR: where each foot has stepped to. hip: the hips to one side. walk: which way Beti is walking   // armL, armR: swings that whole arm from the shoulder
     Object.keys(FLAT).forEach(function (k) { p[k] = FLAT[k]; });
     var lip = {}, lipTween = null, turns = 0; Object.keys(SHUT).forEach(function (k) { lip[k] = SHUT[k]; });
     var held = CARRY[who][pose] || null, holder = bing ? 0 : 1;   // Bing holds things in the hand on our left, Beti in the one on our right
     var hands = [{ shape: 'rest', z: 1, lit: 0, pop: 1 }, { shape: 'rest', z: 1, lit: 0, pop: 1 }], arms = [{}, {}];
-    var beats = any(0, 6), calmness = 1, heave = 1, nerves = 0, weight = 0, rests = 0, shiftAt = any(1, 3), breath = 0, sway = 0, row = 0, nodv = 0, blink = 0, blinkAt = any(1, 3), blinking = -1, again = false, eye = [p.lx, p.ly], head = [0, 0], spin = [0, 0], aim = [0, 0], goal = [0, 0], turnTo = 0, seen = false, face = [0, 0], drift = [0, 0], wander = [0, 0], dart = [0, 0], dartAt = 0, mood = null, wind = any(0, 9), wide = 1, springs = {}, hair = LOCKS[who].map(function (k) { return { front: null, on: k[0], root: [k[1], k[2]], tip: [k[3], k[4]], wide: k[5], k: k[6], len: Math.hypot(k[3] - k[1], k[4] - k[2]), ox: 0, oy: 0, vx: 0, vy: 0, seed: any(0, 6) }; }), kick = any(0, 6), coals = 0, parted = 0;
+    var beats = any(0, 6), calmness = 1, heave = 1, nerves = 0, weight = 0, rests = 0, shiftAt = any(1, 3), breath = 0, sway = 0, row = 0, nodv = 0, blink = 0, blinkAt = any(1, 3), blinking = -1, again = false, eye = [p.lx, p.ly], head = [0, 0], spin = [0, 0], aim = [0, 0], goal = [0, 0], turnTo = 0, seen = false, neck = 0, turnedAt = -9, wayWas = 0, wayAt = 0, pace = 0, face = [0, 0], drift = [0, 0], wander = [0, 0], dart = [0, 0], dartAt = 0, mood = null, wind = any(0, 9), wide = 1, springs = {}, hair = LOCKS[who].map(function (k) { return { front: null, on: k[0], root: [k[1], k[2]], tip: [k[3], k[4]], wide: k[5], k: k[6], len: Math.hypot(k[3] - k[1], k[4] - k[2]), ox: 0, oy: 0, vx: 0, vy: 0, seed: any(0, 6) }; }), kick = any(0, 6), coals = 0;
     this.who = who; this.curious = true; this.paused = false; this.fire = 0; this.air = 1; this.across = 0.6; this.after = null;   // fire: how much a campfire lights it. air: how much wind gets to it, across: where in the picture it is. after: called once it is drawn
     // A spring that chases a target. What it returns is how far behind (or past) it is: that is what fur, fingers, a pack or a lamp swings by.
     function lag(name, target, k, c, dt, most) {
@@ -321,8 +324,15 @@
     function frame() {
       var go = Math.min(1, p.stride), over = go * Math.sin(p.step * Math.PI), low = p.squash, turnd;
       way = bing ? 1 + soft(p.hx + head[0] - 1, 2.5) : soft(p.hx + head[0], 2.1);
-      if (bing) { side = side ? +(way > MIDDLE - 0.06) : +(way > MIDDLE + 0.06); square = 1 - sm(Math.abs(way - MIDDLE) / 1.05); }
-      face[0] = way; face[1] = soft(p.hy + head[1], 1.5) + nodv; turnd = way * (bing ? 0.3 : 0.4); spread(); speak();
+      if (bing) {   // he lingers near the two ends of a turn and goes quickly through the front, as a head does
+        way += (MIDDLE - way) * p.square; if (t > wayAt) { pace = (way - wayWas) / (t - wayAt); wayWas = way; wayAt = t; }   // square: 1 faces him front wherever he was looking. pace: how fast he is turning
+        var was = side, w; side = side ? +(way > MIDDLE - 0.06) : +(way > MIDDLE + 0.06); w = (side ? 2 * MIDDLE - way : way) / MIDDLE; front = w < 0 ? w * 0.2 : w * (0.55 + 0.45 * w);
+        // The next drawing takes over while he is turning. Nearly still, he keeps the one he has, so breathing and small looks never flick between two.
+        // It comes in a little ahead of him, so the last one is up before he has settled.
+        var turning = Math.abs(pace) > 1.2, to = (front + (turning ? Math.max(-0.12, Math.min(0.12, pace * (side ? -0.045 : 0.045))) : 0)) * STEPS;
+        if (side !== was) { swap(); drawn = STEPS; } if (Math.abs(to - drawn) > (turning ? 0.55 : 0.95)) drawn = Math.max(0, Math.min(STEPS, Math.round(to)));
+      }
+      face[0] = way; face[1] = soft(p.hy + head[1], 1.5) + nodv; turnd = way * (bing ? 0.3 : 0.4); lay(); speak();
       var tall = TALL * (1 - low * (standing ? 0.3 : 1.1)) + 4.5 * breath + 9 * p.puff + 5 * Math.max(-1, p.long);
       var hipA = p.lean * (standing ? 0.12 : 0.3) - p.bow * 7 + over * 4 + weight * 2.4, chest = p.lean + sway + p.tip + p.bow * 7 - over * 5 - weight * 1.8 + off('chest') * 0.55;
       var x = H0[0] + p.x - (standing ? p.lean * 1.5 + p.tip * 1.6 : 0) + p.hip + weight * (standing ? 11 : 4) - over * (bing ? 5 : 12);
@@ -379,35 +389,57 @@
       };
     }
     function paw(i) { return function (q) { var A = B.leg[i][1], o = shins[i]; q[0] += o.A[0] - A[0]; q[1] += o.A[1] - A[1]; turn(q, o.A[0], o.A[1], o.deg); }; }   // a foot is stiff: it goes where the ankle goes
-    // The head is a stack of solid pieces: skull, face, eyes, nose, hair. None of them ever bends when it turns. Each sits on a ball, some
+    // Beti's head is a stack of solid pieces: skull, face, eyes, nose, hair. None of them ever bends when it turns. Each sits on a ball, some
     // further out than others, and slides round it as one piece, a little narrower as it goes round the side: that is what makes it turn
-    // and not slant. at: where a piece is, how far it has gone and how wide it is now.
-    var ats = [{}, {}], at = ats[0], way = 0, side = 0, over = 0, square = 0, mine = null, drop = 0, say = {}, stretch = bing ? { fur: plate(FRONT.fur, B.axis), skin: plate(FRONT.skin, B.axis) } : null;   // way: which way the whole head faces. side: 1 when Bing has turned round to our right, where he gets his other head, mirrored. over: how far the other head has come up over this one. square: 1 when he faces us square on (FRONT). mine: where FRONT sends the point being bent. ats: where the pieces are on each of his heads
-    function spot(name, x, y, out, tilt, other) {   // other: the piece that answers this one on the far side of the nose, where it is and how it is tilted
-      var F = B.face, o = at[name] || (at[name] = {}), a = (side ? 2 * MIDDLE - face[0] : face[0]) * 0.15, b = face[1] * 0.1, r = Math.abs(out) || 1, fx = Math.asin(Math.max(-0.8, Math.min(0.8, (x - F[0]) / r))), fy = Math.asin(Math.max(-0.6, Math.min(0.6, (y - F[1]) / (r * 1.1))));
+    // and not slant. at: where a piece is, how far it has gone and how wide it is now. Bing's turns through drawings (FEATURES, flow).
+    var at = {}, way = 0, drop = 0, say = {};   // way: which way the whole head faces
+    var side = 0, front = 0, drawn = 0, marks = bing ? sheet.map.turn : null;   // Bing. side: 1 when he is past the front, turned to our right, where everything on him is mirrored. front: 0 as the master drew him, 1 when he faces us. drawn: which drawing is up
+    function spot(name, x, y, out) {
+      var F = B.face, o = at[name] || (at[name] = {}), a = bing ? 0 : face[0] * 0.15, b = face[1] * 0.1, r = Math.abs(out) || 1, fx = Math.asin(Math.max(-0.8, Math.min(0.8, (x - F[0]) / r))), fy = Math.asin(Math.max(-0.6, Math.min(0.6, (y - F[1]) / (r * 1.1))));
       o.x = x; o.y = y; o.dx = out * (Math.sin(fx + a) - Math.sin(fx)); o.dy = out * 1.1 * (Math.sin(fy + b) - Math.sin(fy));
-      if (bing) { other = other || [x, y, tilt || 0]; o.fx = (x + 2 * B.axis - other[0]) / 2 - x; o.fy = (other[1] - y) / 2; o.turn = -((tilt || 0) + other[2]) / 2; }
       o.kx = out > 0 ? Math.max(0.74, Math.min(1.08, Math.cos(fx + a) / Math.cos(fx))) : 1; o.ky = out > 0 ? Math.max(0.86, Math.min(1.05, Math.cos(fy + b) / Math.cos(fy))) : 1;
     }
-    function spread() {
-      var now = side; if (bing) { side = 1 - now; at = ats[side]; lay(); side = now; at = ats[side]; } lay();
-    }
     function lay() {
-      var F = B.face, O = B.out, i, E = B.eyes, W = B.brows; spot('skull', F[0], F[1], 0); spot('face', F[0] - (bing ? 16 : 0), F[1], O.face); spot('mouth', B.mouth[0], B.mouth[1], O.mouth, B.mouth[2]); spot('nose', bing ? 254 : 694, bing ? 364 : 366, O.nose);
-      for (i = 0; i < 2; i++) { spot('eye' + i, E[i][0], E[i][1], O.eye, E[i][2], E[1 - i]); spot('brow' + i, W[i][0], W[i][1], O.brow, 0, [W[1 - i][0], W[1 - i][1], 0]); }
-      if (bing) { spot('ear', 394, 348, O.ear); spot('hair', 290, 250, O.hair); } else { spot('horn0', 606, 252, O.horn); spot('horn1', 758, 252, O.horn); }
+      var F = B.face, O = B.out, i, E = B.eyes, W = B.brows, k; if (bing) { for (k in FEATURES) spot(k, FEATURES[k][0], FEATURES[k][1], FEATURES[k][6]); return; }
+      spot('skull', F[0], F[1], 0); spot('face', F[0], F[1], O.face); spot('mouth', B.mouth[0], B.mouth[1], O.mouth); spot('nose', 694, 366, O.nose);
+      for (i = 0; i < 2; i++) { spot('eye' + i, E[i][0], E[i][1], O.eye); spot('brow' + i, W[i][0], W[i][1], O.brow); } spot('horn0', 606, 252, O.horn); spot('horn1', 758, 252, O.horn);
     }
-    function place(q, name) {
-      var o = at[name], k = 1 - square; if (square && !mine) turn(q, o.x, o.y, o.turn * square);
-      q[0] = o.x + (q[0] - o.x) * (1 + (o.kx - 1) * k) + o.dx * k; q[1] = o.y + (q[1] - o.y) * o.ky + o.dy; if (square) { q[0] += (mine ? mine[0] : o.fx) * square; q[1] += (mine ? mine[1] : o.fy) * square; } return seat(q);
+    function place(q, name, k) {   // k: which drawing of the turn this piece of Bing's was cut from, if it is drawn for each
+      var o = at[name], f = FEATURES[name], j, x, y;
+      if (!bing) { q[0] = o.x + (q[0] - o.x) * o.kx + o.dx; q[1] = o.y + (q[1] - o.y) * o.ky + o.dy; return seat(q); }
+      j = (k || 0) / STEPS; x = f[0] + (f[3] - f[0]) * j; y = f[1] + (f[4] - f[1]) * j; j = front - j; turn(q, x, y, (f[5] - f[2]) * j);
+      q[0] = x + (q[0] - x) * (1 + 0.4 * Math.min(0, front)) + (f[3] - f[0]) * j; q[1] = y + (q[1] - y) * o.ky + (f[4] - f[1]) * j + o.dy; seat(q);
     }
-    // Draws a piece as it is on one of his two heads, whichever one he is wearing now. The second comes up over the first while both are square on.
-    function worn(s, bend, see) { return function (q, i) { var a = at, k = side; side = s; at = ats[s]; bend(q, i); side = k; at = a; if (see) q[2] = see(); }; }
-    // An ear belongs to one side of him. Turned away it slips behind the head; turned to us it comes round and lies over the fur.
-    function eared(s) { return s ? 2 * MIDDLE - way : way; }
-    function ear(q) { var w = eared(side), o = at.ear, a = sm(w / MIDDLE), b = sm((w - MIDDLE) / 0.95); turn(q, 372, 362, p.ear); q[0] = o.x + (q[0] - o.x) * (1 - 0.14 * a - 0.2 * b) + 22 * a - 84 * b - 5 * Math.min(0, w); q[1] += 2 * a; seat(q); }
     function seat(q) { if (side) q[0] = 2 * B.axis - q[0]; skullcap(q); }
-    if (bing) hair.forEach(function (h) { if (h.on === 'skull' || h.on === 'hair') h.front = stretch.fur(h.tip[0], h.tip[1]); });
+    // His fur, and the skin behind it. ways: what a point of a drawing does, worked out once: where it is, how it moves as he turns, which locks
+    // it belongs to, how much of the near ear it is, and how near the edge of the hole he looks out of.
+    var EARED = [398, 348, 428, 344];
+    function drawing(kind, k) {
+      var ways = [[], []], K = k / STEPS, locks = hair.filter(function (h) { return h.on === kind; });
+      function know(x, y) {
+        if (k === STEPS && side) x = 2 * B.axis - x;   // one front view does for both ways round
+        var o = { x: x, y: y, locks: [] }, m = flow(marks, kind, k)(x, y); o.dx = m[0]; o.dy = m[1]; if (kind === 'skin') return o;
+        locks.forEach(function (h, i) { var rx = h.root[0] + h.rootFlow[0] * K, ry = h.root[1] + h.rootFlow[1] * K, dx = h.tip[0] + h.tipFlow[0] * K - rx, dy = h.tip[1] + h.tipFlow[1] * K - ry, len = Math.hypot(dx, dy), s, d, a; dx /= len; dy /= len; s = ((x - rx) * dx + (y - ry) * dy) / len; d = ((x - rx) * dy - (y - ry) * dx) / h.wide; a = s > 0 ? Math.pow(Math.min(1.25, s), 1.7) * Math.exp(-1.2 * d * d) : 0; if (a > 0.02) o.locks.push(h, a); });
+        var ex = EARED[0] + (EARED[2] - EARED[0]) * K, ey = EARED[1] + (EARED[3] - EARED[1]) * K; o.ear = 1 - sm((Math.hypot((x - ex) / 34, (y - ey) / 56) - 0.9) / 0.4); o.ex = ex - 26; o.ey = ey + 14;
+        o.rim = 0.35 * (1 - sm((Math.hypot((x - 266 - 28 * K) / (78 + 8 * K), (y - 360) / 125) - 1) / 0.45)); return o;
+      }
+      return function (q, i) {
+        var o = ways[k === STEPS ? side : 0][i] || (ways[k === STEPS ? side : 0][i] = know(q[0], q[1])), d = front - K, n; q[0] = o.x + o.dx * d; q[1] = o.y + o.dy * d;
+        if (kind === 'skin') { chin(q); q[1] += at.face.dy; return seat(q); }
+        if (o.ear > 0 && p.ear) turn(q, o.ex + o.dx * d, o.ey, p.ear * o.ear);
+        chin(q); q[1] += at.face.dy * o.rim; q[0] += off('hair') * 0.3 * sm((q[1] - 490) / 95) * (side ? -1 : 1); seat(q);
+        for (n = 0; n < o.locks.length; n += 2) { q[0] += o.locks[n].ox * o.locks[n + 1]; q[1] += o.locks[n].oy * o.locks[n + 1]; }
+      };
+    }
+    if (bing) hair.forEach(function (h) { if (h.on === 'fur') { var f = flow(marks, 'fur', 0); h.rootFlow = f(h.root[0], h.root[1]); h.tipFlow = f(h.tip[0], h.tip[1]); } });
+    // As he comes past the front he is mirrored, so every lock hands over what it is doing to the one that is now in its place.
+    function swap() {
+      var locks = hair.filter(function (h) { return h.on === 'fur'; }), now = locks.map(function (h) { return [h.ox, h.oy, h.vx, h.vy]; });
+      locks.forEach(function (h) {
+        if (h.twin == null) { var x = 2 * B.axis - h.tip[0] - h.tipFlow[0], y = h.tip[1] + h.tipFlow[1], best = 1e9; locks.forEach(function (o, i) { var d = Math.hypot(o.tip[0] + o.tipFlow[0] - x, o.tip[1] + o.tipFlow[1] - y); if (d < best) { best = d; h.twin = i; } }); }
+        var n = now[h.twin]; h.ox = n[0]; h.oy = n[1]; h.vx = n[2]; h.vy = n[3]; h.moved = true;
+      });
+    }
     // What the mouth is doing this frame: the shape it is in, and what the face and the voice add to it. A wide one pushes the chin down.
     function speak() {
       var k, j = p.jaw, o = p.open, sk = p.skew * 5 * (side ? -1 : 1); for (k in lip) say[k] = lip[k];
@@ -418,25 +450,26 @@
     // The loose locks (LOCKS). Once a frame each one's tip is let go after the place the head has carried it to. A point of fur then moves with
     // its lock, more the nearer it is to the tip.
     function loosen(dt) {
-      var w = puppet.wind(self.across) * self.air, f = side !== parted; parted = side;
+      var w = puppet.wind(self.across) * self.air;
       hair.forEach(function (h) {
         var T = [h.tip[0], h.tip[1]], c = 0.56 * Math.sqrt(h.k), most = h.len * 0.4, push = h.k * (w * (3.4 + 2.6 * Math.sin(t * 6.2 + h.seed)) * h.len / 70 + 0.7 * Math.sin(t * 1.7 + h.seed)), i;
-        mine = h.front; BEND[h.on](T); mine = null; if (h.x == null || f || !dt) { h.x = T[0] + h.ox; h.y = T[1] + h.oy; }
+        if (h.tipFlow) { T[0] += h.tipFlow[0] * front; T[1] += h.tipFlow[1] * front; chin(T); seat(T); } else BEND[h.on](T);
+        if (h.x == null || h.moved || !dt) { h.x = T[0] + h.ox; h.y = T[1] + h.oy; h.moved = false; }
         for (i = 0; i < 3 && dt; i++) { h.vx += ((T[0] - h.x) * h.k - h.vx * c + push) * dt / 3; h.vy += ((T[1] - h.y) * h.k - h.vy * c - push * 0.18) * dt / 3; h.x += h.vx * dt / 3; h.y += h.vy * dt / 3; }
         var ox = h.x - T[0], oy = h.y - T[1], far = Math.hypot(ox, oy); if (far > most) { var k = most * (1 + 0.35 * (1 - most / far)) / far; ox *= k; oy *= k; h.x = T[0] + ox; h.y = T[1] + oy; }
         h.ox = ox; h.oy = oy;
       });
     }
     function furry(name, bend) {
-      var locks = hair.filter(function (h) { return h.on === name; }), told = [], warp = bing && (name === 'skull' || name === 'hair' ? stretch.fur : name === 'face' || name === 'floor' ? stretch.skin : null), sent = [];
+      var locks = hair.filter(function (h) { return h.on === name; }), told = [];
       return function (q, i) {
-        var w = told[i], n; if (warp) mine = sent[i] || (sent[i] = warp(q[0], q[1])); if (!w) { w = told[i] = []; locks.forEach(function (h, at) { var dx = (h.tip[0] - h.root[0]) / h.len, dy = (h.tip[1] - h.root[1]) / h.len, x = q[0] - h.root[0], y = q[1] - h.root[1], s = (x * dx + y * dy) / h.len, d = (x * dy - y * dx) / h.wide, a = s > 0 ? Math.pow(Math.min(1.25, s), 1.7) * Math.exp(-1.2 * d * d) : 0; if (a > 0.02) w.push(at, a); }); }
-        bend(q); mine = null; for (n = 0; n < w.length; n += 2) { q[0] += locks[w[n]].ox * w[n + 1]; q[1] += locks[w[n]].oy * w[n + 1]; }
+        var w = told[i], n; if (!w) { w = told[i] = []; locks.forEach(function (h, at) { var dx = (h.tip[0] - h.root[0]) / h.len, dy = (h.tip[1] - h.root[1]) / h.len, x = q[0] - h.root[0], y = q[1] - h.root[1], s = (x * dx + y * dy) / h.len, d = (x * dy - y * dx) / h.wide, a = s > 0 ? Math.pow(Math.min(1.25, s), 1.7) * Math.exp(-1.2 * d * d) : 0; if (a > 0.02) w.push(at, a); }); }
+        bend(q); for (n = 0; n < w.length; n += 2) { q[0] += locks[w[n]].ox * w[n + 1]; q[1] += locks[w[n]].oy * w[n + 1]; }
       };
     }
     // The fur goes with the skull, not with the face. Only its inner edge gives a little when the face goes past behind it.
-    function brink(q) { var o = at.face, d = bing ? Math.hypot((q[0] - 266) / 78, (q[1] - 360) / 125) : Math.hypot((q[0] - 690) / 102, (q[1] - 372) / 88), w = (bing ? 0.35 : 0.35 + 0.35 * sm((q[1] - 380) / 40)) * (1 - sm((d - 1) / 0.45)); q[0] += o.dx * w * (1 - square); q[1] += o.dy * w; if (square && mine) { q[0] += mine[0] * square; q[1] += mine[1] * square; } }
-    function skull(q) { chin(q); brink(q); q[0] += off('hair') * 0.3 * sm((q[1] - (bing ? 490 : 450)) / 95) * (side ? -1 : 1); seat(q); }
+    function brink(q) { var o = at.face, d = Math.hypot((q[0] - 690) / 102, (q[1] - 372) / 88), w = (0.35 + 0.35 * sm((q[1] - 380) / 40)) * (1 - sm((d - 1) / 0.45)); q[0] += o.dx * w; q[1] += o.dy * w; }
+    function skull(q) { chin(q); brink(q); q[0] += off('hair') * 0.3 * sm((q[1] - 450) / 95); seat(q); }
     function eyed(i) { var k = side ? 1 - i : i; return Math.max(p.lid + (k ? p.lidR : p.lidL), blink); }
     var sees = [{}, {}];
     function peer(i) {   // what an eye looks like now
@@ -445,10 +478,10 @@
     function furrow() { return Math.max(0, Math.min(1, Math.max(p.pinch * 1.3 - 0.15, p.cross, p.tight, bing ? p.brow * 0.9 - 0.35 : 0))); }   // how hard the brows are pulled together
     function cheek() { return Math.max(0, Math.min(1, p.low * 1.4 + p.happy * 0.6 + p.curl * 0.3)) * (1 - 0.3 * blink); }
     function raised(i) { return p.raise + ((side ? 1 - i : i) ? p.raiseR : p.raiseL); }
-    function brow(i) { var e = B.brows[i]; return function (q) { turn(q, e[0], e[1], B.brow[i] * p.brow); q[0] += (i ? -7 : 7) * p.pinch; q[1] += blink * 2.5 + p.pinch * 3.5 + p.low * -1.5 - raised(i) * B.lift; place(q, 'brow' + i); }; }
+    function brow(i, k, name) { var e = B.brows[i], f = FEATURES['brow' + i], j = bing ? (f[3] - f[0]) * (k || 0) / STEPS : 0; name = name || 'brow' + i; return function (q) { turn(q, e[0] + j, e[1], B.brow[i] * p.brow); q[0] += (i ? -7 : 7) * p.pinch; q[1] += blink * 2.5 + p.pinch * 3.5 + p.low * -1.5 - raised(i) * B.lift; place(q, name, k); }; }
     function owned(q) { var m = B.mouth, o = p.open; q[0] = m[0] + (q[0] - m[0]) * (1 + (1 - o) * 0.28) * (1 + p.wide); q[1] = m[1] + (q[1] - m[1]) * o * (1 + p.jaw * 0.8); place(q, 'mouth'); }
     // Drops run down from where they start and come round again. Not there at all until a face asks for one.
-    function bead(x, y, fall, key, shift) { return function (q) { var r = (t * 0.55 + shift) % 1, s = p[key] * sm(r / 0.2) * sm((1 - r) / 0.25); q[0] = x + (q[0] - x) * s; q[1] = y + (q[1] - y) * s + fall * r * r; place(q, 'face'); }; }
+    function bead(x, y, fall, key, shift) { return function (q) { var r = (t * 0.55 + shift) % 1, s = p[key] * sm(r / 0.2) * sm((1 - r) / 0.25); q[0] = x + (q[0] - x) * s; q[1] = y + (q[1] - y) * s + fall * r * r; if (key === 'sweat' && bing) { if (side) q[0] = 2 * B.axis - q[0]; seat(q); } else place(q, 'face'); }; }
 
     // ---- the arms. Once a frame each arm becomes a curve: shoulder, elbow, wrist, with both bends rounded right off. The fur, the hand and
     // whatever is in it are then laid along that curve.
@@ -532,11 +565,12 @@
     }
     function foot(q, heel, deg) { var i = heel[0] > (bing ? 300 : 680) ? 1 : 0; deg += 2.4 * Math.sin(t * (0.8 + i * 0.23) + kick + i * 2) - off('bounce') * 0.35 * (i ? -1 : 1); var curl = sm((790 - q[1]) / 80); q[1] += curl * (p.toes * 9 + 2 * Math.max(0, Math.sin(t * 1.9 + kick + q[0] * 0.07))); turn(q, heel[0], heel[1], deg); perch(q); }
     function perch(q) { q[0] += p.x * 0.5; q[1] -= p.up * 0.7; }   // legs over the edge of a log go up with a bounce, a bit less than the rest
+    function nosed(k) { return function (q) { var x = at.nose.x + (bing ? (FEATURES.nose[3] - FEATURES.nose[0]) * k / STEPS : 0), f = 1 + 0.16 * Math.max(0, p.pinch) + 0.16 * p.cross + 0.05 * Math.max(0, breath) * heave + 0.1 * p.puff; q[0] = x + (q[0] - x) * f; q[1] -= p.low * 2.5 + p.happy * 2 - blink; place(q, 'nose', k); }; }
     var BEND = {
-      'sit-legs': perch, 'sit-body': trunk, skull: skull, mane: skull, strap: trunk, floor: function (q) { chin(q); brink(q); seat(q); }, face: function (q) { chin(q); if (bing) place(q, 'face'); else { brink(q); seat(q); } }, nose: function (q) { var n = at.nose, f = 1 + 0.16 * Math.max(0, p.pinch) + 0.16 * p.cross + 0.05 * Math.max(0, breath) * heave + 0.1 * p.puff; q[0] = n.x + (q[0] - n.x) * f; q[1] -= p.low * 2.5 + p.happy * 2 - blink; place(q, 'nose'); },
-      ear: ear, hair: function (q) { place(q, 'hair'); }, 'horn-l': function (q) { place(q, 'horn0'); }, 'horn-r': function (q) { place(q, 'horn1'); }, own: owned,
+      'sit-legs': perch, 'sit-body': trunk, mane: skull, strap: trunk, face: function (q) { chin(q); brink(q); seat(q); }, nose: nosed(0),
+      'horn-l': function (q) { place(q, 'horn0'); }, 'horn-r': function (q) { place(q, 'horn1'); }, own: owned,
       'tear-l': bing ? bead(216, 372, 46, 'tear', 0) : bead(632, 376, 46, 'tear', 0), 'tear-r': bing ? bead(296, 362, 46, 'tear', 0.45) : bead(756, 374, 46, 'tear', 0.45), sweat: bing ? bead(186, 300, 40, 'sweat', 0.2) : bead(596, 318, 40, 'sweat', 0.2),
-      'brow-l': brow(0), 'brow-r': brow(1), 'cross-l': brow(0), 'cross-r': brow(1),
+      'brow-l': brow(0), 'brow-r': brow(1), 'cross-l': brow(0, 0, bing && 'cross0'), 'cross-r': brow(1, 0, bing && 'cross1'),
       'foot-l': function (q) { foot(q, bing ? [138, 840] : [524, 842], p.footL); }, 'foot-r': function (q) { foot(q, bing ? [446, 842] : [792, 844], p.footR); },
       pack: function (q) { turn(q, 400, 470, off('pack') * 0.5); q[1] += off('belly') * 1.2; chest(q); }
     };
@@ -551,9 +585,13 @@
         else if (l === 'lines') live(l, bing ? [170, 250, 170, 160] : [590, 292, 206, 120], 'face', function () { return [furrow(), p.raise + p.raiseL, p.raise + p.raiseR, cheek()].map(function (v) { return Math.round(v * 12); }).join(); }, function (x) { paintLines(x, bing, furrow(), [raised(0), raised(1)], cheek()); }, function () { return furrow() > 0.05 || cheek() > 0.05 || raised(0) > 0.7 || raised(1) > 0.7; });
         else if (l === 'own') layers.push({ name: l, step: 400, bend: owned, when: function () { return lip.own >= 0.8; } });
         else if (/^eye/.test(l)) { var n = +l[3], E = B.eyes[n]; live(l, [E[0] - 46, E[1] - 42, 92, 80], l, function () { var o = peer(n); return [o.shut * 40, o.wide * 20, o.low * 20, o.happy * 20, o.tight * 4, o.pup * 20, o.px * 4, o.py * 4, o.spark * 3].map(Math.round).join(); }, function (x) { x.translate(E[0], E[1]); x.rotate(E[2] * Math.PI / 180); paintEye(x, bing, [E[3], E[4], E[5]], sees[n], n ? 1 : -1); }); }
-        else if (l === 'ear' || l === 'ears') [0, 1].forEach(function (s) { function see() { return l === 'ears' ? 1 : 2 - sm((eared(s) - 1.55) / 0.3); } layers.push({ name: 'ear' + (s ? '-r' : '-l'), step: 400, bend: worn(s, ear, see), when: function () { return l === 'ears' ? eared(s) > 0.7 && eared(s) < 2.5 : see() > 1.01; } }); });
-        else if (bing && /^(skull|face|floor|hair|nose)$/.test(l)) [0, 1].forEach(function (s) { layers.push({ name: (l === 'floor' ? 'face' : l) + (s ? '-r' : '-l'), step: /skull|hair/.test(l) ? 15 : /face|floor/.test(l) ? 20 : 400, bend: worn(s, furry(l, BEND[l]), function () { return s && over < 1 ? 1 + over : 1; }), when: function () { return s ? over > 0.01 : over < 1; } }); });
-        else if (/^(cross|brow)/.test(l) && bing) layers.push({ name: l, step: 400, bend: BEND[l], when: function () { return (p.cross > 0.5) === (l[0] === 'c'); } });
+        else if (bing && /^(skin|fur|nose|brow\d)$/.test(l)) [0, 1].forEach(function (s) {   // one of each for every drawing of the turn, and only the one that is up shows
+          for (var k = 0; k <= STEPS; k++) (function (k) {
+            var whole = l === 'skin' || l === 'fur', both = whole && k === STEPS; if (both && s) return;
+            layers.push({ name: l + (both ? '-f' : (s ? '-r' : '-l') + k), step: l === 'fur' ? 15 : l === 'skin' ? 20 : 400, bend: whole ? drawing(l, k) : l === 'nose' ? nosed(k) : brow(+l[4], k), when: function () { return drawn === k && (both || side === s) && (l[0] !== 'b' || p.cross <= 0.5); } });
+          })(k);
+        });
+        else if (/^cross/.test(l) && bing) layers.push({ name: l, step: 400, bend: BEND[l], when: function () { return p.cross > 0.5; } });
         else if (/^cross/.test(l)) return;
         else if (l === 'sweat' || l.indexOf('tear') === 0) layers.push({ name: l, step: 400, bend: BEND[l], when: function () { return p[l.slice(0, 5).replace('-', '')] > 0.02; } });
         else layers.push({ name: l, step: /^(nose|brow|horn)/.test(l) ? 400 : /^(mane|sit-body)$/.test(l) ? 16 : l === 'face' ? 21 : 26, bend: furry(l, BEND[l]) });
@@ -606,13 +644,15 @@
       if (watching) { var want = facing(lx); if (!seen || Math.abs(want - turnTo) > 0.35) turnTo = want; seen = true; } else seen = false;   // the eyes follow every move; the head only goes for a real one
       if (!watching && t > dartAt) { dartAt = t + any(0.7, bing ? 1.8 : 3.4); dart = Math.random() < 0.45 ? [0, 0] : [any(-0.4, 0.4), any(-0.35, 0.35)]; }
       if (!watching) { lx += dart[0]; ly += dart[1]; }
-      var quick = 1 - Math.exp(-dt * 22), ax = watching ? turnTo : aim[0] + dart[0] * 0.4, ay = watching ? ly * 0.7 : aim[1] + dart[1] * 0.35;
+      var quick = 1 - Math.exp(-dt * 22), ax = watching ? turnTo : aim[0] + dart[0] * (bing ? 0.2 : 0.4), ay = watching ? ly * 0.7 : aim[1] + dart[1] * 0.35;
       lx = Math.max(-1, Math.min(1, lx)); ly = Math.max(-1, Math.min(1, ly));
       // the eyes get there first, the head swings round after them with a small dip on the way, and the eyes ease back to the middle
+      // Bing's eyes flick about as they like, but his head means it: a real turn gets there and stays a moment before it goes anywhere else.
+      if (bing) { if (Math.abs(ax - neck) < 0.9) neck = ax; else if (t - turnedAt > (watching ? 0.7 : 1.15)) { neck = ax; turnedAt = t; if (blinking < 0) blinking = 0; } ax = neck; }
       // The head goes there on a smooth curve: it eases out, travels, and settles with hardly any bounce, never a snap.
-      for (var n = 0; n < 2; n++) { goal[n] += ((n ? ay : ax) - goal[n]) * (1 - Math.exp(-dt * 11)); spin[n] += ((goal[n] - head[n]) * (bing ? 72 : 58) - spin[n] * (bing ? 15.5 : 14)) * dt; head[n] += spin[n] * dt; }
+      for (var n = 0; n < 2; n++) { goal[n] += ((n ? ay : ax) - goal[n]) * (1 - Math.exp(-dt * (bing ? 9 : 11))); spin[n] += ((goal[n] - head[n]) * (bing ? 54 : 58) - spin[n] * 14) * dt; head[n] += spin[n] * dt; }
       nodv += Math.min(0.85, Math.abs(spin[0]) * 0.09);
-      eye[0] += (lx - head[0] * (bing ? 0.2 : 0.22) - eye[0]) * quick; eye[1] += (ly - eye[1]) * quick;
+      eye[0] += (Math.max(-1.2, Math.min(1.2, lx - head[0] * (bing ? 0.2 : 0.22))) - eye[0]) * quick; eye[1] += (ly - eye[1]) * quick;
       // a poke knocks them about on springs of their own, on top of whatever else is going on
       for (var k in JOLT) { var o = JOLT[k]; o.v += (-o.x * 150 - o.v * 11) * dt; o.x += o.v * dt; p[k] += o.x; }
       // fur, pack, lamp and stick catch up late
@@ -620,7 +660,6 @@
       lag('hair', ang * 1.3 + p.x * 0.4, 190, 11, dt); lag('bounce', high, 260, 13, dt); lag('belly', -high, 230, 10, dt); lag('brow', (p.raise + p.brow) * 20, 300, 14, dt); lag('prop', swung * 0.5 + p.lean * 2 + high * 0.2, 150, 8, dt);
       lag('pack', p.lean * 2 + p.x * 0.2 + high * 0.5, 110, 8, dt); lag('lamp', (p.uR + p.gR + p.armR) * 0.7 + p.stride * Math.sin(p.step * Math.PI + 0.4) * 12 + p.lean * 3 + p.x * 0.4 + high * 0.6, 60, 3.2, dt); lag('stick', swung * 1.2 + p.lean * 1.5, 240, 8, dt); lag('flag', p.gR * 2 + p.x, 60, 5, dt);
       lag('chest', p.lean + p.tip, 300, 22, dt, 14); lag('head', p.lean * 0.8 + p.tilt, 260, 19, dt, 14);   // the chest is late for the hips and the head is late for the chest
-      over = Math.max(0, Math.min(1, over + (side ? dt : -dt) / 0.14));
       if (self.idle && t > fidgetAt) { fidgetAt = t + any(3.5, 7.5); if (!tls.length && !(self.scene && self.scene.acting) && !self.poked) fidget(); }
       setArm(0, dt); setArm(1, dt); if (standing) { setLeg(0, dt); setLeg(1, dt); } loosen(dt);
       coals = puppet.burn(); fig.glow = p.warm + self.fire * (0.6 + 0.5 * coals); fig.rim = self.fire ? 0.85 * coals : 0; fig.shade = self.fire ? 0.15 - 0.07 * coals : 0;
@@ -696,7 +735,7 @@
     function fidget() {
       var l = run(moves()), back = mood;
       switch (pick(bing ? ['glance', 'glance', 'ear', 'smile', 'sigh', 'toes', 'blink'] : ['glance', 'glance', 'smirk', 'tilt', 'toes', 'blink', 'stretch'])) {
-        case 'glance': var x = any(-1, 1), y = any(-0.4, 0.5); l.call(function () { self.look(x, y); }).call(function () { if (Math.random() < 0.5) self.look(-x * 0.6, y); }, null, any(0.9, 1.4)).call(function () { self.home(); }, null, any(2, 2.6)); break;
+        case 'glance': var x = any(-1, 1), y = any(-0.4, 0.5); l.call(function () { self.look(x, y); }).call(function () { if (Math.random() < 0.5) self.look(bing ? x * 0.3 : -x * 0.6, y); }, null, any(0.9, 1.4)).call(function () { self.home(); }, null, any(2, 2.6)); break;
         case 'ear': l.add(DO.ears()); break;
         case 'smile': case 'smirk': l.call(function () { self.face(bing ? 'happy' : 'smirk'); }).call(function () { if (mood !== 'neutral') self.face(back); }, null, any(1.2, 2)); break;
         case 'sigh': l.to(p, { puff: 0.5, up1: 6, duration: 0.6, ease: 'sine.inOut' }).to(p, { puff: 0, up1: 0, duration: 0.7, ease: 'sine.inOut' }); break;
@@ -738,7 +777,7 @@
     this.mood = function () { return mood; };
     // Where to look, -1 to 1. The head goes too. Bing's face is drawn turned to our left, so it takes a turn just to face us.
     function facing(x) { return bing ? 0.55 + x * (x > 0 ? 2.15 : 1.6) : x * 1.6; }   // past about 0.45 he turns right round to our right
-    function gaze(x, y, hx) { if (Math.abs(hx - aim[0]) > 0.7 && blinking < 0) blinking = 0; p.lx = x; p.ly = y; aim = [hx, y * 0.75]; dart = [0, 0]; dartAt = t + 1; }
+    function gaze(x, y, hx) { if (!bing && Math.abs(hx - aim[0]) > 0.7 && blinking < 0) blinking = 0; p.lx = x; p.ly = y; aim = [hx, y * 0.75]; dart = [0, 0]; dartAt = t + 1; }
     this.look = function (x, y) { gaze(x, y || 0, facing(x)); };
     this.home = function () { gaze(B.home[0], B.home[1], 0); };
     function wag(l, at, n, key, size, s) {   // a hand goes back and forth about where it is: the forearm leads and the wrist is dragged along
@@ -746,7 +785,7 @@
     }
     var DO = {
       nod: function (n) { var l = moves(); l.to(p, { hy: -0.35, duration: 0.1, ease: 'sine.out' }); for (var i = 0; i < (n || 2); i++) l.to(p, { hy: 0.95 - i * 0.2, duration: 0.13, ease: 'power2.in' }).to(p, { hy: -0.2, duration: 0.17, ease: 'sine.out' }); return l.to(p, { hy: 0, duration: 0.25, ease: 'back.out(2)' }); },
-      no: function () { return moves().to(p, { hx: -0.9, tilt: -2, duration: 0.14, ease: 'sine.out' }).to(p, { hx: 0.9, tilt: 2, duration: 0.2, repeat: 3, yoyo: true, ease: 'sine.inOut' }).to(p, { hx: 0, tilt: 0, duration: 0.3, ease: 'back.out(2)' }); },
+      no: function () { var f = bing ? 0.55 : 0.9; return moves().to(p, { hx: -f, tilt: -2, duration: 0.14, ease: 'sine.out' }).to(p, { hx: f, tilt: 2, duration: 0.2, repeat: 3, yoyo: true, ease: 'sine.inOut' }).to(p, { hx: 0, tilt: 0, duration: 0.3, ease: 'back.out(2)' }); },
       hop: function (h) {   // down first, then up long, hang a moment, then a squash where it lands
         h = h || 46;
         return moves().to(p, { squash: 0.12, hy: 0.4, duration: 0.14, ease: 'power2.out' }).to(p, { squash: -0.09, hy: -0.4, duration: 0.08, ease: 'power2.in' }).to(p, { up: h, duration: 0.21, ease: 'power3.out' }, '<0.04').to(p, { squash: 0, duration: 0.14 }, '<0.1').to(p, { up: 0, duration: 0.18, ease: 'power3.in' }, '>0.02')
