@@ -364,7 +364,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (d.wow && d.wow.progress && window.BYRaids) BYRaids.progress(d.wow.progress);
     var needs = d.wow && d.wow.needs;
     if (needs && Array.isArray(needs.top)) {
-      var rows = needs.top.filter(function (t) { return t && t.count > 0 && t.spec; });
+      // Which specs, never how many (Zev, Dec 22, 2026).
+      var rows = needs.top.filter(function (t) { return t && t.count !== 0 && t.spec; });
       // The bot's "also" list is made for the in-game ad, which names only four specs, so it can repeat one from the list
       // above. Skip those, as the addon does.
       var listed = rows.map(function (t) { return t.spec; });
@@ -372,7 +373,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var hint = (also.length ? 'Also wanted: ' + esc(also.join(', ')) + '. ' : '')
         + (needs.at ? 'Checked ' + ago(needs.at) + '.' : '');
       if (rows.length) document.getElementById('spots').innerHTML = '<h3>What we need</h3><ul class="rows spots">'
-        + rows.map(function (t) { return '<li><b>' + esc(t.count) + '</b><span>' + esc(t.spec) + '</span></li>'; }).join('') + '</ul>'
+        + rows.map(function (t) { return '<li>' + esc(t.spec) + '</li>'; }).join('') + '</ul>'
         + (hint ? '<p class="hint">' + hint.trim() + '</p>' : '');
     }
   }).catch(function () {});

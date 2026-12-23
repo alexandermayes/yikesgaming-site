@@ -98,7 +98,7 @@
   ],
   "logsUrl": "https://forever.warcraftlogs.com/guild/id/841572",
   "openings": [],
-  "_openings": "Specs the raid is short on, used when Big Yikes HQ has no live list: [{\"count\":\"1\",\"spec\":\"Restoration Shaman\"}]. Leave empty when nobody has checked this week; the page then points to Discord.",
+  "_openings": "Specs the raid is short on, used when Big Yikes HQ has no live list: [{\"spec\":\"Restoration Shaman\"}]. Never say how many. Leave empty when nobody has checked this week; the page then points to Discord.",
   "openingsChecked": "",
   "raidTotal": "13",
   "raidDown": "9",

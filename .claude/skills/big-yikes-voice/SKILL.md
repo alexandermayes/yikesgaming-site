@@ -106,6 +106,8 @@ human. Two facts that belong together can share a sentence with "and", "so" or "
 5. Sentence case. No all caps. No full stop on headings, buttons or labels. No exclamation marks on the website or in
    the tools. A Discord welcome can have one. No emoji as icons. No em dashes.
 6. Never put the server password in this repo. Point to the pinned post in #valheim.
+7. **Never say how many people we're recruiting.** Name the specs, with no counts and no "a few spots left". Zev's rule,
+   December 22, 2026. It covers the website, Discord posts and the ads in game.
 
 ## Words we use
 

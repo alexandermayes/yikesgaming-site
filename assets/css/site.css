@@ -171,8 +171,7 @@ html:has([data-main-cta]):not(.cta-away) .head-join:hover { background: var(--fi
 @media (min-width: 900px) { .bosses { columns: 2; column-gap: var(--s8); } }
 
 /* ---- open raid spots */
-.spots li { display: flex; align-items: baseline; gap: var(--s4); padding-block: 14px; font-size: 1.1875rem; }
-.spots b { min-width: 2ch; font-variant-numeric: tabular-nums; }
+.spots li { padding-block: 14px; font-size: 1.1875rem; }
 
 #spots:empty { display: none; }
 #spots .hint { margin-top: var(--s3); } #spots h3 { margin-bottom: var(--s3); }
