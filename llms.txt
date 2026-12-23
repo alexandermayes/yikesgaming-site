@@ -2,7 +2,7 @@
 
 > Big Yikes is a Horde raiding guild on WoW Forever, a version of World of Warcraft, and we're recruiting. We've raided together since 2019 and run two teams of 20 on Tuesday, Thursday and Sunday, 7 to 11pm PST.
 
-The site's build writes this file from the same facts the pages show, and it last changed on 2026-12-22. Raid progress comes from our public logs on December 17. The home page shows newer numbers when it has them.
+The site's build writes this file from the same facts the pages show, and it last changed on 2026-12-23. Raid progress comes from our public logs on December 22. The home page shows newer numbers when it has them.
 
 ## The guild
 
@@ -10,7 +10,7 @@ The site's build writes this file from the same facts the pages show, and it las
 - Faction: Horde
 - Raid nights: Tuesday, Thursday and Sunday, 7 to 11pm PST
 - Raid teams: two teams of 20
-- Raiding now: Hyjal Summit, 9 of 13 bosses down
+- Raiding now: Hyjal Summit, 10 of 13 bosses down
 - Started: 2019, in WoW Classic
 - Discord: https://discord.gg/bigyikes, with ~400 guildies
 - Logs: https://forever.warcraftlogs.com/guild/id/841572
@@ -36,9 +36,9 @@ If you're here for a PUG, you don't need a rank, so skip the form and say in Wel
 - Time-Lost Battalion: Down (December 17)
 - Sylvestris Dusksong: Down (December 17)
 - Anara Chillwind: Down (December 17)
-- Elder Minderel: In progress (Best pull, 100% left)
+- Elder Minderel: Down (December 22)
 - Tracker Stillwind: Down (December 17)
-- Council of Thorns: Not yet
+- Council of Thorns: In progress (Best pull, 49% left)
 - Nythus the Dreambound: Not yet
 - The Wild King: Not yet
 

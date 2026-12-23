@@ -68,8 +68,8 @@
     {
       "n": "9",
       "name": "Elder Minderel",
-      "state": "In progress",
-      "note": "Best pull, 100% left"
+      "state": "Down",
+      "note": "December 22"
     },
     {
       "n": "10",
@@ -80,8 +80,8 @@
     {
       "n": "11",
       "name": "Council of Thorns",
-      "state": "Not yet",
-      "note": ""
+      "state": "In progress",
+      "note": "Best pull, 49% left"
     },
     {
       "n": "12",
@@ -101,23 +101,23 @@
   "_openings": "Specs the raid is short on, used when Big Yikes HQ has no live list: [{\"spec\":\"Restoration Shaman\"}]. Never say how many. Leave empty when nobody has checked this week; the page then points to Discord.",
   "openingsChecked": "",
   "raidTotal": "13",
-  "raidDown": "9",
-  "raidClose": "",
-  "raidClosePct": "",
-  "logsDate": "December 17",
-  "logsLast": "December 17",
+  "raidDown": "10",
+  "raidClose": "Council of Thorns",
+  "raidClosePct": "49%",
+  "logsDate": "December 22",
+  "logsLast": "December 22",
   "raidClasses": [
     {
       "name": "Druid",
       "icon": "classicon_druid",
-      "had": "1 Feral and 1 Guardian",
-      "missing": "Balance and Restoration"
+      "had": "1 Guardian",
+      "missing": "Balance, Feral and Restoration"
     },
     {
       "name": "Hunter",
       "icon": "classicon_hunter",
-      "had": "1 Beast Mastery",
-      "missing": "Marksmanship and Survival"
+      "had": "1 Beast Mastery and 2 Marksmanship",
+      "missing": "Survival"
     },
     {
       "name": "Mage",
@@ -134,13 +134,13 @@
     {
       "name": "Priest",
       "icon": "classicon_priest",
-      "had": "2 Holy",
-      "missing": "Discipline and Shadow"
+      "had": "2 Holy and 1 Shadow",
+      "missing": "Discipline"
     },
     {
       "name": "Rogue",
       "icon": "classicon_rogue",
-      "had": "1 Combat and 4 Subtlety",
+      "had": "1 Combat and 2 Subtlety",
       "missing": "Assassination"
     },
     {
@@ -152,13 +152,13 @@
     {
       "name": "Warlock",
       "icon": "classicon_warlock",
-      "had": "1 Affliction",
+      "had": "2 Affliction",
       "missing": "Demonology and Destruction"
     },
     {
       "name": "Warrior",
       "icon": "classicon_warrior",
-      "had": "2 Arms and 1 Protection",
+      "had": "1 Arms and 1 Protection",
       "missing": "Fury"
     }
   ],
